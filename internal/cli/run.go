@@ -121,6 +121,8 @@ func run(args []string) error {
 		return runMailGroup(args[1:])
 	case "analytics":
 		return runAnalyticsGroup(args[1:])
+	case "vpn":
+		return runVPNGroup(args[1:])
 	case "domains", "domain":
 		return runDomainsGroup(args[1:])
 	case "logs":
@@ -169,7 +171,7 @@ func run(args []string) error {
 var topLevelCommands = []string{
 	"auth", "login", "logout", "whoami", "projects", "orgs", "project", "container", "vm",
 	"start", "stop", "restart", "stats", "env", "volume", "stream", "realtime", "db",
-	"storage", "analytics", "mail", "domains", "logs", "ssh", "exec", "tunnel", "stack", "build",
+	"storage", "analytics", "vpn", "mail", "domains", "logs", "ssh", "exec", "tunnel", "stack", "build",
 	"deploy", "compose", "config", "update", "version", "help",
 }
 
@@ -409,6 +411,12 @@ func printUsage() {
 	fmt.Println("  hubfly analytics stats <site> [--period 30d] [--by <dimension>]")
 	fmt.Println("  hubfly analytics realtime <site> [--watch] | export <site> --from <date> --to <date>")
 	fmt.Println("  hubfly analytics usage [<project>] | keys [list|create|revoke] <site>")
+	fmt.Println("")
+	fmt.Println("VPN (private networks between machines, Boxes and code; details: hubfly vpn help):")
+	fmt.Println("  hubfly vpn networks [create <name>|show|delete] | nodes <network> | keys <network> [create|revoke]")
+	fmt.Println("  hubfly vpn links <network> | links add <network> --from <a> --to <b> [--port tcp:22] [--until 2h]")
+	fmt.Println("  hubfly vpn check <network> <from> <to> [--tcp --port <n>] | top|metrics|events|activity <network>")
+	fmt.Println("  hubfly vpn up [<network>] | down | status [--json] | doctor")
 	fmt.Println("")
 	fmt.Println("Mail (details: hubfly mail help):")
 	fmt.Println("  hubfly mail domains [list|status <domain> [--check]]")
