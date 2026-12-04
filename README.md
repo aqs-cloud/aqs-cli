@@ -104,6 +104,7 @@ image builds; installation and remote management commands can run without it.
 - Managed Databases (PostgreSQL, MySQL, SQLite/libSQL): create, connect, query, users, network, app bindings, export/import (`db`)
 - Object Storage: storage projects, buckets, object upload/download, S3 access keys, published assets and video encoding (`storage`)
 - Web Analytics: sites for external websites or HubFly domains, install snippets, stats, realtime visitors, exports, usage and ingest keys (`analytics`)
+- Hubfly space VPN: private networks, nodes, enrollment keys, links, reachability checks, traffic and joining this machine (`vpn`)
 - Built-in version and self-update commands
 - Tunnel service mode (`service`)
 - GitHub Pages documentation page in `index.html`
@@ -143,6 +144,7 @@ hubfly stream <list|info|create|delete|speed|start|stop|settings|live|usage|inpu
 hubfly db <list|engines|info|create|delete|start|stop|restart|resize|url|env|connect|shell|query|users|databases|network|bind|export|import|...> [options]
 hubfly storage <list|create|info|usage|buckets|ls|put|get|rm|url|keys|publish|share|encode|...> [options]
 hubfly analytics <sites|verify|snippet|stats|realtime|export|usage|keys> [options]
+hubfly vpn <networks|nodes|keys|links|check|top|metrics|events|activity|up|down|status|doctor> [options]
 ```
 
 Diagnose connection, auth, proxy, clock-skew and version problems:
@@ -748,6 +750,43 @@ site's time zone. Filtered reports read raw events, which are kept for the
 site's retention (30 to 365 days). An export returns at most 8 MB per call;
 split longer ranges. Goals, funnels, segments and shared dashboards are
 managed in the Dashboard or with the SDK (`client.analytics`).
+
+## VPN
+
+`hubfly vpn` manages Hubfly space VPN: private networks between your machines,
+Boxes and code. Nothing can talk until a link says so. `<network>` is an id,
+slug or name and may be left out when you have exactly one; `--org <id|slug>`
+selects an organization's networks; every list takes `--json`.
+
+Hubfly space VPN is an invite-only beta (live since 2026-12-04); your account
+must be invited before these commands can create a network. The `vpn` commands
+are not in the published CLI release yet (v6.0.1 has none). Build the CLI from
+source (`go build -o hubfly .`) until the next release. `hubfly vpn up` joins
+Linux machines only, and the agent needs kernel WireGuard.
+
+```bash
+hubfly vpn networks create office                        # a network; `hubfly vpn networks` lists them
+hubfly vpn up office                                     # join this machine (installs the agent when missing; uses sudo)
+hubfly vpn keys create office --name ci --reusable --expires 24h --tag ci   # prints the key once, with the install command
+hubfly vpn links add office --from tag:ci --to db-1 --port tcp:5432 --until 2h   # validated first; issues in plain words
+hubfly vpn check office laptop db-1 --tcp --port 5432    # the answer, why, the route and the live path
+```
+
+`hubfly vpn nodes <network>` shows every node with its live state (online,
+paths, traffic, roles, tags); `nodes role <node> --router|--exit|--hop on|off`
+asks to confirm and is recorded in `hubfly vpn activity`. `links add` also
+takes `--what node|internet|<cidr,...>`, `--localhost`, `--through <h1,h2>`,
+`--path auto|direct|relay`, `--enable-roles` and `--dry-run`. Watch traffic
+with `hubfly vpn top|metrics|events <network>` (`events --follow` tails), and
+this machine with `hubfly vpn status|doctor|down`.
+
+`keys create --kind sdk` prints the SDK snippet for `@hubfly/vpn`; `--json`
+adds `secret`, `installCommand` and `sdkSnippet`. Only `keys create` prints a
+secret; lists show the `hfvk_…` prefix. `keys revoke` on a key that is already
+revoked says so and changes nothing. When a link name matches more than one
+link, `links rm|enable|disable` lists the matching link ids; pass one of them.
+Removing, revoking and deleting ask to confirm; pass `--yes` when there is no
+terminal. Run `hubfly vpn help` for every command and flag.
 
 ## Windows build and deploy
 
