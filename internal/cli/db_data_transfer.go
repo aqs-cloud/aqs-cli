@@ -11,7 +11,7 @@ import (
 	"time"
 )
 
-// `hubfly db export|exports|import`: manual exports to a file and imports
+// `aqs db export|exports|import`: manual exports to a file and imports
 // from one. Files move through presigned object storage URLs; the CLI never
 // sends them through the Dashboard. Exports are kept for 7 days.
 
@@ -70,7 +70,7 @@ func dbdDatabasePhrase(target dbdTarget, database string) string {
 // ---------------------------------------------------------------------------
 
 func dbExportFlow(args []string) error {
-	const usage = "hubfly db export <db> [--database <name>] [--format native|sql] [--output <file|->] [--no-wait] [--project <id|name>]"
+	const usage = "aqs db export <db> [--database <name>] [--format native|sql] [--output <file|->] [--no-wait] [--project <id|name>]"
 	fs := newRealtimeFlags("db export")
 	projectRef := fs.String("project", "", "")
 	database := fs.String("database", "", "")
@@ -111,15 +111,15 @@ func dbExportFlow(args []string) error {
 	exportID := created.Export.ID
 	if *noWait {
 		_, _ = fmt.Fprintf(rtOut, "Export %s of %s started (operation %s).\n", exportID, dbdDatabasePhrase(target, databaseName), created.OperationID)
-		_, _ = fmt.Fprintf(rtOut, "Download it when it is ready with: hubfly db exports download %s %s\n", target.name(), exportID)
+		_, _ = fmt.Fprintf(rtOut, "Download it when it is ready with: aqs db exports download %s %s\n", target.name(), exportID)
 		return nil
 	}
 	if _, err := waitForManagedOperation(target.token, target.instance, created.OperationID, "Exporting "+dbdDatabasePhrase(target, databaseName), dbdTransferTimeout, false, false); err != nil {
-		return fmt.Errorf("%w\nThe export may still finish on the server; check with: hubfly db exports %s, then download it with: hubfly db exports download %s %s", target.apiError(err), target.name(), target.name(), exportID)
+		return fmt.Errorf("%w\nThe export may still finish on the server; check with: aqs db exports %s, then download it with: aqs db exports download %s %s", target.apiError(err), target.name(), target.name(), exportID)
 	}
 	path, size, err := dbdDownloadExport(target, exportID, outputPath)
 	if err != nil {
-		return fmt.Errorf("%w\nThe export is kept for 7 days; retry the download with: hubfly db exports download %s %s", err, target.name(), exportID)
+		return fmt.Errorf("%w\nThe export is kept for 7 days; retry the download with: aqs db exports download %s %s", err, target.name(), exportID)
 	}
 	if path != "-" {
 		_, _ = fmt.Fprintf(rtOut, "Exported %s to %s (%s).\n", dbdDatabasePhrase(target, databaseName), path, formatBytes(size))
@@ -195,7 +195,7 @@ func dbdDownloadToFile(ctx context.Context, source transferLink, path string) (i
 // ---------------------------------------------------------------------------
 
 func dbdExportsListFlow(args []string) error {
-	const usage = "hubfly db exports [list] <db> [--project <id|name>] [--json]"
+	const usage = "aqs db exports [list] <db> [--project <id|name>] [--json]"
 	fs := newRealtimeFlags("db exports list")
 	projectRef := fs.String("project", "", "")
 	asJSON := fs.Bool("json", false, "")
@@ -231,7 +231,7 @@ func dbdExportsListFlow(args []string) error {
 		}
 	}
 	if len(transfers.Items) == 0 {
-		_, _ = fmt.Fprintf(rtOut, "No exports or imports on '%s'. Create one with: hubfly db export %s\n", target.name(), target.name())
+		_, _ = fmt.Fprintf(rtOut, "No exports or imports on '%s'. Create one with: aqs db export %s\n", target.name(), target.name())
 		return nil
 	}
 	tw := tabwriter.NewWriter(rtOut, 0, 2, 2, ' ', 0)
@@ -262,7 +262,7 @@ func dbdExportsListFlow(args []string) error {
 }
 
 func dbdExportsDownloadFlow(args []string) error {
-	const usage = "hubfly db exports download <db> <exportId> [--output <file|->] [--project <id|name>]"
+	const usage = "aqs db exports download <db> <exportId> [--output <file|->] [--project <id|name>]"
 	fs := newRealtimeFlags("db exports download")
 	projectRef := fs.String("project", "", "")
 	output := fs.String("output", "", "")
@@ -323,7 +323,7 @@ func dbdDetectImportFormat(target dbdTarget, fileName string) (string, error) {
 }
 
 func dbImportFlow(args []string) error {
-	const usage = "hubfly db import <db> <file> [--database <name>] [--format native|sql] [--yes] [--no-wait] [--project <id|name>]"
+	const usage = "aqs db import <db> <file> [--database <name>] [--format native|sql] [--yes] [--no-wait] [--project <id|name>]"
 	fs := newRealtimeFlags("db import")
 	projectRef := fs.String("project", "", "")
 	database := fs.String("database", "", "")
@@ -411,11 +411,11 @@ func dbImportFlow(args []string) error {
 	}
 	if *noWait {
 		_, _ = fmt.Fprintf(rtOut, "Import %s into %s started (operation %s).\n", upload.ImportID, dbdDatabasePhrase(target, databaseName), operationID)
-		_, _ = fmt.Fprintf(rtOut, "Follow it with: hubfly db operations %s\n", target.name())
+		_, _ = fmt.Fprintf(rtOut, "Follow it with: aqs db operations %s\n", target.name())
 		return nil
 	}
 	if _, err := waitForManagedOperation(target.token, target.instance, operationID, "Importing into "+dbdDatabasePhrase(target, databaseName), dbdTransferTimeout, false, false); err != nil {
-		return fmt.Errorf("%w\nThe import runs on the server and is not rolled back: statements before a failure stay applied. Check it with: hubfly db operations %s\nBefore importing again, restore a backup in the Dashboard or clean up the partly imported data, since an import does not empty the database first.", target.apiError(err), target.name())
+		return fmt.Errorf("%w\nThe import runs on the server and is not rolled back: statements before a failure stay applied. Check it with: aqs db operations %s\nBefore importing again, restore a backup in the Dashboard or clean up the partly imported data, since an import does not empty the database first.", target.apiError(err), target.name())
 	}
 	_, _ = fmt.Fprintf(rtOut, "Imported %s into %s.\n", filepath.Base(filePath), dbdDatabasePhrase(target, databaseName))
 	return nil

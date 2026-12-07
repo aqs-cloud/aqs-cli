@@ -39,8 +39,8 @@ func dbdTestDetail(id, name, engine string) map[string]any {
 		"extensions": engine == "postgresql", "insights": true, "sessions": true, "export": true, "import": true,
 	}
 	detail["defaultDatabase"] = "app"
-	detail["adminUsername"] = "hubfly_admin"
-	detail["endpoint"] = map[string]any{"host": name + ".db.hubfly.test", "port": 5432}
+	detail["adminUsername"] = "aqs_admin"
+	detail["endpoint"] = map[string]any{"host": name + ".db.aqs.test", "port": 5432}
 	switch engine {
 	case "postgresql":
 		detail["engineLabel"] = "PostgreSQL"
@@ -50,7 +50,7 @@ func dbdTestDetail(id, name, engine string) map[string]any {
 		detail["engineLabel"] = "SQLite (libSQL)"
 		detail["defaultDatabase"] = nil
 		detail["adminUsername"] = nil
-		detail["endpoint"] = map[string]any{"host": name + ".db.hubfly.test", "port": nil}
+		detail["endpoint"] = map[string]any{"host": name + ".db.aqs.test", "port": nil}
 		for _, key := range []string{"databases", "users", "config", "certificate", "insights", "sessions"} {
 			caps[key] = false
 		}
@@ -250,9 +250,9 @@ func TestDBQueryTruncationNotice(t *testing.T) {
 func TestDBDatabasesListCreateDelete(t *testing.T) {
 	env := setupDBDTest(t)
 	env.dash.ok("GET", dbdTestPG+"/databases", map[string]any{"items": []map[string]any{
-		{"name": "app", "owner": "hubfly_admin", "sizeBytes": 8 * 1024 * 1024, "encoding": "UTF8", "collation": "C", "isDefault": true, "isSystem": false},
+		{"name": "app", "owner": "aqs_admin", "sizeBytes": 8 * 1024 * 1024, "encoding": "UTF8", "collation": "C", "isDefault": true, "isSystem": false},
 		{"name": "postgres", "owner": "postgres", "sizeBytes": nil, "encoding": "UTF8", "collation": "C", "isDefault": false, "isSystem": true},
-		{"name": "shop", "owner": "hubfly_admin", "sizeBytes": 1024, "encoding": "UTF8", "collation": "C", "isDefault": false, "isSystem": false},
+		{"name": "shop", "owner": "aqs_admin", "sizeBytes": 1024, "encoding": "UTF8", "collation": "C", "isDefault": false, "isSystem": false},
 	}})
 	mustRun(t, "db", "databases", "pg")
 	out := env.out.String()
@@ -293,7 +293,7 @@ func TestDBDataCapabilityErrors(t *testing.T) {
 	dbdRunErr(t, "access tokens are only used by SQLite", "db", "tokens", "pg")
 	dbdRunErr(t, "extensions are available for PostgreSQL only", "db", "extensions", "my")
 	dbdRunErr(t, "publicly trusted certificate", "db", "cert", "lite")
-	dbdRunErr(t, "HubFly manages its settings", "db", "config", "lite")
+	dbdRunErr(t, "AQS Cloud manages its settings", "db", "config", "lite")
 	dbdRunErr(t, "available for PostgreSQL and MySQL", "db", "sessions", "lite")
 	dbdRunErr(t, "database 'chat' not found", "db", "users", "chat")
 	for _, request := range env.dash.find("GET", dbdTestLibSQL+"/users") {
@@ -307,7 +307,7 @@ func TestDBDataCapabilityErrors(t *testing.T) {
 
 func dbdTestUsers() map[string]any {
 	return map[string]any{"items": []map[string]any{
-		{"name": "hubfly_admin", "preset": "admin", "databases": []string{}, "allDatabases": true, "isPrimary": true, "canLogin": true},
+		{"name": "aqs_admin", "preset": "admin", "databases": []string{}, "allDatabases": true, "isPrimary": true, "canLogin": true},
 		{"name": "reader", "preset": "read_only", "databases": []string{"app"}, "allDatabases": false, "isPrimary": false, "canLogin": true},
 	}}
 }
@@ -358,23 +358,23 @@ func TestDBUsersUpdateDeleteRotate(t *testing.T) {
 		t.Fatalf("update keeps preset: %#v", body)
 	}
 	dbdRunErr(t, "nothing to update", "db", "users", "update", "pg", "reader")
-	dbdRunErr(t, "primary admin", "db", "users", "update", "pg", "hubfly_admin", "--preset", "read_only")
+	dbdRunErr(t, "primary admin", "db", "users", "update", "pg", "aqs_admin", "--preset", "read_only")
 
 	deletePath := dbdTestPG + "/users/reader/delete"
 	env.dash.ok("DELETE", deletePath, map[string]any{"dropped": true})
-	dbdRunErr(t, "cannot be deleted", "db", "users", "delete", "pg", "hubfly_admin", "--yes")
+	dbdRunErr(t, "cannot be deleted", "db", "users", "delete", "pg", "aqs_admin", "--yes")
 	dbdRunErr(t, "--yes", "db", "users", "delete", "pg", "reader")
 	rtInteractive = func() bool { return true }
 	setTestStdin("y\n")
-	mustRun(t, "db", "users", "delete", "pg", "reader", "--reassign-to", "hubfly_admin")
-	if deletes := env.dash.find("DELETE", deletePath); len(deletes) != 1 || deletes[0].Query.Get("reassignOwnedTo") != "hubfly_admin" {
+	mustRun(t, "db", "users", "delete", "pg", "reader", "--reassign-to", "aqs_admin")
+	if deletes := env.dash.find("DELETE", deletePath); len(deletes) != 1 || deletes[0].Query.Get("reassignOwnedTo") != "aqs_admin" {
 		t.Fatalf("delete requests = %+v", deletes)
 	}
 
 	rtInteractive = func() bool { return false }
 	rotatePath := dbdTestPG + "/users/reader/password/rotate"
 	env.dash.ok("POST", rotatePath, map[string]any{"name": "reader", "password": "new-pw-456"})
-	dbdRunErr(t, "credentials rotate", "db", "users", "rotate", "pg", "hubfly_admin", "--yes")
+	dbdRunErr(t, "credentials rotate", "db", "users", "rotate", "pg", "aqs_admin", "--yes")
 	env.out.buf.Reset()
 	mustRun(t, "db", "users", "rotate", "pg", "reader", "--yes", "--json")
 	var decoded map[string]any
@@ -400,7 +400,7 @@ func TestDBTokensLibSQL(t *testing.T) {
 	if body := env.dash.find("POST", dbdTestLibSQL+"/tokens/create")[0].Body; !reflect.DeepEqual(body, map[string]any{"name": "ci", "access": "read_only", "expiresInDays": float64(30)}) {
 		t.Fatalf("token body = %v", body)
 	}
-	if strings.Count(env.out.String(), "eyJ.token.value") != 1 || !strings.Contains(env.out.String(), "libsql://lite.db.hubfly.test") {
+	if strings.Count(env.out.String(), "eyJ.token.value") != 1 || !strings.Contains(env.out.String(), "libsql://lite.db.aqs.test") {
 		t.Fatalf("token output:\n%s", env.out.String())
 	}
 	mustRun(t, "db", "tokens", "create", "lite", "app")
@@ -512,7 +512,7 @@ func TestDBExportDownloadsFile(t *testing.T) {
 
 	env.dash.ok("POST", dbdTestMySQL+"/exports/create", map[string]any{"export": map[string]any{"id": "mex_9", "kind": "export", "status": "pending", "format": "sql", "createdAt": "2026-10-20T10:00:00Z"}, "operationId": "op_my"})
 	mustRun(t, "db", "export", "my", "--database", "shop", "--no-wait")
-	if !strings.Contains(env.out.String(), "hubfly db exports download my mex_9") {
+	if !strings.Contains(env.out.String(), "aqs db exports download my mex_9") {
 		t.Fatalf("--no-wait output:\n%s", env.out.String())
 	}
 	if body := env.dash.find("POST", dbdTestMySQL+"/exports/create")[0].Body; !reflect.DeepEqual(body, map[string]any{"databaseName": "shop", "format": "sql"}) {
@@ -637,12 +637,12 @@ func TestDBSessions(t *testing.T) {
 	env.dash.ok("GET", dbdTestPG+"/sessions", map[string]any{"items": []map[string]any{
 		{"id": "4242", "user": "app", "database": "app", "clientAddress": "10.0.0.5", "viaProxy": true, "state": "active",
 			"query": "SELECT *\n  FROM orders", "startedAt": nil, "durationMs": 65000, "waitEvent": nil, "platform": false},
-		{"id": "7", "user": "hubfly_monitor", "database": "postgres", "clientAddress": nil, "viaProxy": false, "state": "idle",
+		{"id": "7", "user": "aqs_monitor", "database": "postgres", "clientAddress": nil, "viaProxy": false, "state": "idle",
 			"query": nil, "startedAt": nil, "durationMs": nil, "waitEvent": nil, "platform": true},
 	}})
 	mustRun(t, "db", "sessions", "pg")
 	out := env.out.String()
-	for _, fragment := range []string{"10.0.0.5 (via HubFly proxy)", "1m 5s", "SELECT * FROM orders", "hubfly_monitor (HubFly)"} {
+	for _, fragment := range []string{"10.0.0.5 (via AQS Cloud proxy)", "1m 5s", "SELECT * FROM orders", "aqs_monitor (AQS Cloud)"} {
 		if !strings.Contains(out, fragment) {
 			t.Fatalf("sessions missing %q:\n%s", fragment, out)
 		}
@@ -651,7 +651,7 @@ func TestDBSessions(t *testing.T) {
 	env.dash.ok("POST", dbdTestPG+"/sessions/4242/terminate", map[string]any{"ok": true})
 	mustRun(t, "db", "sessions", "cancel", "pg", "4242")
 	dbdRunErr(t, "--yes", "db", "sessions", "terminate", "pg", "4242")
-	dbdRunErr(t, "belongs to HubFly", "db", "sessions", "terminate", "pg", "7", "--yes")
+	dbdRunErr(t, "belongs to AQS Cloud", "db", "sessions", "terminate", "pg", "7", "--yes")
 	mustRun(t, "db", "sessions", "terminate", "pg", "4242", "--yes")
 	if len(env.dash.find("POST", dbdTestPG+"/sessions/4242/cancel")) != 1 || len(env.dash.find("POST", dbdTestPG+"/sessions/4242/terminate")) != 1 {
 		t.Fatalf("signal requests:\n%s", env.dash.allRaw())
@@ -744,7 +744,7 @@ func TestDBConfigSetValidatesConfirmsAndApplies(t *testing.T) {
 	}
 	out := env.out.String()
 	if !strings.Contains(out, "shared_buffers  256MB  ->  (default)  (needs a restart)") || !strings.Contains(out, "Applied revision #3") ||
-		!strings.Contains(out, "Waiting for a restart: shared_buffers (run: hubfly db restart pg)") {
+		!strings.Contains(out, "Waiting for a restart: shared_buffers (run: aqs db restart pg)") {
 		t.Fatalf("config set output:\n%s", out)
 	}
 	if !strings.Contains(env.errOut.String(), "Warning: work_mem: large value") {
@@ -794,7 +794,7 @@ func TestDBDataAPIErrorHints(t *testing.T) {
 	})
 	err := run([]string{"db", "databases", "pg"})
 	var apiErr *apiError
-	if err == nil || !errors.As(err, &apiErr) || !strings.Contains(err.Error(), "hubfly db start pg") {
+	if err == nil || !errors.As(err, &apiErr) || !strings.Contains(err.Error(), "aqs db start pg") {
 		t.Fatalf("error = %v", err)
 	}
 }

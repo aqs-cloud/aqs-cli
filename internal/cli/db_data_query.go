@@ -11,10 +11,10 @@ import (
 	"unicode/utf8"
 )
 
-// `hubfly db query`: runs SQL through the Dashboard's SQL console (the same
+// `aqs db query`: runs SQL through the Dashboard's SQL console (the same
 // endpoint as the web console). Read-only unless --write.
 
-const dbdQueryUsage = "hubfly db query <db> [<sql>|--file <path|->] [--database <name>] [--write] [--max-rows <n>] [--timeout <duration>] [--format table|json|csv] [--project <id|name>]"
+const dbdQueryUsage = "aqs db query <db> [<sql>|--file <path|->] [--database <name>] [--write] [--max-rows <n>] [--timeout <duration>] [--format table|json|csv] [--project <id|name>]"
 
 const (
 	// dbdMaxSQLBytes is the Dashboard's limit for one console request.
@@ -148,7 +148,7 @@ func readDBDQuerySQL(sqlArg string, hasSQLArg bool, file string) (string, error)
 		return "", errors.New("invalid arguments: the SQL is empty")
 	}
 	if len(sql) > dbdMaxSQLBytes {
-		return "", errors.New("the SQL is larger than 100 KB, the console limit; run large scripts with: hubfly db import <db> <file>")
+		return "", errors.New("the SQL is larger than 100 KB, the console limit; run large scripts with: aqs db import <db> <file>")
 	}
 	return sql, nil
 }

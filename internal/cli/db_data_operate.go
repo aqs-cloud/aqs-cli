@@ -10,7 +10,7 @@ import (
 	"time"
 )
 
-// `hubfly db cert|sessions|insights|config`: the instance CA certificate,
+// `aqs db cert|sessions|insights|config`: the instance CA certificate,
 // live sessions, top queries and engine configuration.
 
 // ---------------------------------------------------------------------------
@@ -18,7 +18,7 @@ import (
 // ---------------------------------------------------------------------------
 
 func dbCertFlow(args []string) error {
-	const usage = "hubfly db cert <db> [--output <file>] [--project <id|name>]"
+	const usage = "aqs db cert <db> [--output <file>] [--project <id|name>]"
 	fs := newRealtimeFlags("db cert")
 	projectRef := fs.String("project", "", "")
 	output := fs.String("output", "", "")
@@ -81,7 +81,7 @@ func dbdCertHint(target dbdTarget, cert dbdCertificate, path string) {
 // ---------------------------------------------------------------------------
 
 func dbdSessionsListFlow(args []string) error {
-	const usage = "hubfly db sessions [list] <db> [--project <id|name>] [--json]"
+	const usage = "aqs db sessions [list] <db> [--project <id|name>] [--json]"
 	fs := newRealtimeFlags("db sessions list")
 	projectRef := fs.String("project", "", "")
 	asJSON := fs.Bool("json", false, "")
@@ -116,11 +116,11 @@ func dbdSessionsListFlow(args []string) error {
 	for _, session := range sessions {
 		client := dbdText(session.ClientAddress, "-")
 		if session.ViaProxy {
-			client += " (via HubFly proxy)"
+			client += " (via AQS Cloud proxy)"
 		}
 		user := dbdText(session.User, "-")
 		if session.Platform {
-			user += " (HubFly)"
+			user += " (AQS Cloud)"
 			platform++
 		}
 		duration := "-"
@@ -138,13 +138,13 @@ func dbdSessionsListFlow(args []string) error {
 		return err
 	}
 	if platform > 0 {
-		_, _ = fmt.Fprintln(rtOut, "Sessions marked (HubFly) belong to the platform (console, monitoring) and cannot be cancelled or terminated.")
+		_, _ = fmt.Fprintln(rtOut, "Sessions marked (AQS Cloud) belong to the platform (console, monitoring) and cannot be cancelled or terminated.")
 	}
 	return nil
 }
 
 func dbdSessionsSignalFlow(signal string, args []string) error {
-	usage := fmt.Sprintf("hubfly db sessions %s <db> <sessionId> [--project <id|name>] [--yes]", signal)
+	usage := fmt.Sprintf("aqs db sessions %s <db> <sessionId> [--project <id|name>] [--yes]", signal)
 	fs := newRealtimeFlags("db sessions " + signal)
 	projectRef := fs.String("project", "", "")
 	yes := fs.Bool("yes", false, "")
@@ -175,10 +175,10 @@ func dbdSessionsSignalFlow(signal string, args []string) error {
 		}
 	}
 	if session == nil {
-		return fmt.Errorf("session %s not found on '%s'; it may have ended (list them with: hubfly db sessions %s)", sessionID, target.name(), target.name())
+		return fmt.Errorf("session %s not found on '%s'; it may have ended (list them with: aqs db sessions %s)", sessionID, target.name(), target.name())
 	}
 	if session.Platform {
-		return fmt.Errorf("session %s belongs to HubFly (console or monitoring) and cannot be %s", sessionID, map[string]string{"cancel": "cancelled", "terminate": "terminated"}[signal])
+		return fmt.Errorf("session %s belongs to AQS Cloud (console or monitoring) and cannot be %s", sessionID, map[string]string{"cancel": "cancelled", "terminate": "terminated"}[signal])
 	}
 	describe := fmt.Sprintf("session %s (%s on %s)", sessionID, dbdText(session.User, "unknown user"), dbdText(session.Database, "unknown database"))
 	if signal == "terminate" {
@@ -212,7 +212,7 @@ func dbdSessionsSignalFlow(signal string, args []string) error {
 // ---------------------------------------------------------------------------
 
 func dbdInsightsFlow(args []string) error {
-	const usage = "hubfly db insights <db> [--order-by total_time|mean_time|calls] [--limit <n>] [--project <id|name>] [--json]"
+	const usage = "aqs db insights <db> [--order-by total_time|mean_time|calls] [--limit <n>] [--project <id|name>] [--json]"
 	fs := newRealtimeFlags("db insights")
 	projectRef := fs.String("project", "", "")
 	orderBy := fs.String("order-by", "total_time", "")
@@ -292,7 +292,7 @@ func dbdMillis(ms float64) string {
 }
 
 func dbdInsightsResetFlow(args []string) error {
-	const usage = "hubfly db insights reset <db> [--project <id|name>] [--yes]"
+	const usage = "aqs db insights reset <db> [--project <id|name>] [--yes]"
 	fs := newRealtimeFlags("db insights reset")
 	projectRef := fs.String("project", "", "")
 	yes := fs.Bool("yes", false, "")
@@ -333,7 +333,7 @@ func dbdInsightsResetFlow(args []string) error {
 const dbdConfigTimeout = 15 * time.Minute
 
 func dbdConfigShowFlow(args []string) error {
-	const usage = "hubfly db config <db> [--all] [--project <id|name>] [--json]"
+	const usage = "aqs db config <db> [--all] [--project <id|name>] [--json]"
 	fs := newRealtimeFlags("db config")
 	projectRef := fs.String("project", "", "")
 	all := fs.Bool("all", false, "")
@@ -369,7 +369,7 @@ func dbdConfigShowFlow(args []string) error {
 	}
 	_, _ = fmt.Fprintf(rtOut, "Configuration of '%s' (%s), revision %s, generation %d\n", target.name(), target.engineLabel(), revision, config.Generation)
 	if len(config.PendingRestart) > 0 {
-		_, _ = fmt.Fprintf(rtOut, "Waiting for a restart: %s (run: hubfly db restart %s)\n", strings.Join(config.PendingRestart, ", "), target.name())
+		_, _ = fmt.Fprintf(rtOut, "Waiting for a restart: %s (run: aqs db restart %s)\n", strings.Join(config.PendingRestart, ", "), target.name())
 	}
 	settings := []dbdConfigSetting{}
 	for _, setting := range config.Settings {
@@ -404,7 +404,7 @@ func dbdConfigShowFlow(args []string) error {
 		return err
 	}
 	if !*all {
-		_, _ = fmt.Fprintln(rtOut, "\nShowing editable and modified settings; add --all for every setting. Change them with: hubfly db config set", target.name(), "<key>=<value>")
+		_, _ = fmt.Fprintln(rtOut, "\nShowing editable and modified settings; add --all for every setting. Change them with: aqs db config set", target.name(), "<key>=<value>")
 	}
 	return nil
 }
@@ -486,7 +486,7 @@ func writeDBDConfigProblems(label string, problems []dbdConfigProblem) {
 }
 
 func dbdConfigSetFlow(args []string) error {
-	const usage = "hubfly db config set <db> <key>=<value>... [--restart now|later] [--note <text>] [--project <id|name>] [--yes]"
+	const usage = "aqs db config set <db> <key>=<value>... [--restart now|later] [--note <text>] [--project <id|name>] [--yes]"
 	fs := newRealtimeFlags("db config set")
 	projectRef := fs.String("project", "", "")
 	restartText := fs.String("restart", "", "")
@@ -573,13 +573,13 @@ func dbdFinishConfigChange(target dbdTarget, applied dbdConfigApplyResult, resta
 	}
 	_, _ = fmt.Fprintln(rtOut, done)
 	if restart == "later" && len(applied.RestartRequired) > 0 {
-		_, _ = fmt.Fprintf(rtOut, "Waiting for a restart: %s (run: hubfly db restart %s)\n", strings.Join(applied.RestartRequired, ", "), target.name())
+		_, _ = fmt.Fprintf(rtOut, "Waiting for a restart: %s (run: aqs db restart %s)\n", strings.Join(applied.RestartRequired, ", "), target.name())
 	}
 	return nil
 }
 
 func dbdConfigHistoryFlow(args []string) error {
-	const usage = "hubfly db config history <db> [--limit <n>] [--project <id|name>] [--json]"
+	const usage = "aqs db config history <db> [--limit <n>] [--project <id|name>] [--json]"
 	fs := newRealtimeFlags("db config history")
 	projectRef := fs.String("project", "", "")
 	limit := fs.Int("limit", 20, "")
@@ -636,7 +636,7 @@ func dbdConfigHistoryFlow(args []string) error {
 }
 
 func dbdConfigRevertFlow(args []string) error {
-	const usage = "hubfly db config revert <db> <revisionId> [--restart now|later] [--project <id|name>] [--yes]"
+	const usage = "aqs db config revert <db> <revisionId> [--restart now|later] [--project <id|name>] [--yes]"
 	fs := newRealtimeFlags("db config revert")
 	projectRef := fs.String("project", "", "")
 	restartText := fs.String("restart", "", "")
@@ -714,5 +714,5 @@ func dbdFindRevisionByNumber(target dbdTarget, number string) (string, error) {
 			return revision.ID, nil
 		}
 	}
-	return "", fmt.Errorf("revision #%s not found on '%s' (list them with: hubfly db config history %s)", number, target.name(), target.name())
+	return "", fmt.Errorf("revision #%s not found on '%s' (list them with: aqs db config history %s)", number, target.name(), target.name())
 }
