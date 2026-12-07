@@ -36,7 +36,7 @@ type stackVolumeState struct {
 }
 
 func stackStatePath(projectDir string) string {
-	return filepath.Join(projectDir, ".hubfly", "compose-state.json")
+	return filepath.Join(projectDir, ".aqs", "compose-state.json")
 }
 
 func loadStackState(projectDir string) (stackState, error) {

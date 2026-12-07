@@ -156,7 +156,7 @@ func loadStackSpec(fileInput string) (stackSpec, error) {
 			SizeGb:          10,
 			PerformanceMode: "balanced",
 		}
-		if extension := mapValue(mapValue(rawVolume)["x-hubfly"]); len(extension) > 0 {
+		if extension := mapValue(mapValue(rawVolume)["x-aqs"]); len(extension) > 0 {
 			if size := intValue(extension["sizeGb"]); size > 0 {
 				serviceVolume.SizeGb = size
 			}
@@ -195,12 +195,12 @@ func parseStackService(
 	cfg.Project.Name = spec.Name
 	cfg.Container.Name = sanitizeContainerName(spec.Name + "-" + serviceName)
 	cfg.Deploy.Labels = map[string]string{
-		"com.hubfly.stack.managed": "true",
-		"com.hubfly.stack.name":    spec.Name,
-		"com.hubfly.stack.service": serviceName,
+		"com.aqs.stack.managed": "true",
+		"com.aqs.stack.name":    spec.Name,
+		"com.aqs.stack.service": serviceName,
 	}
 
-	if extension := mapValue(rawService["x-hubfly"]); len(extension) > 0 {
+	if extension := mapValue(rawService["x-aqs"]); len(extension) > 0 {
 		if tier := strings.TrimSpace(stringValue(extension["tier"])); tier != "" {
 			cfg.Deploy.Tier = tier
 		}
@@ -540,7 +540,7 @@ func parseComposeMounts(raw any, definedVolumes map[string]stackVolumeSpec) ([]s
 				continue
 			}
 			if isBindLikeMount(source) {
-				warnings = append(warnings, fmt.Sprintf("bind mount %q ignored; use named volumes for Hubfly stacks", value))
+				warnings = append(warnings, fmt.Sprintf("bind mount %q ignored; use named volumes for AQS Cloud stacks", value))
 				continue
 			}
 			if _, ok := definedVolumes[source]; !ok {
@@ -554,7 +554,7 @@ func parseComposeMounts(raw any, definedVolumes map[string]stackVolumeSpec) ([]s
 		case map[string]any:
 			mountType := strings.ToLower(strings.TrimSpace(stringValue(value["type"])))
 			if mountType == "bind" {
-				warnings = append(warnings, "bind mounts are ignored for Hubfly stack deploys; use named volumes instead")
+				warnings = append(warnings, "bind mounts are ignored for AQS Cloud stack deploys; use named volumes instead")
 				continue
 			}
 			source := strings.TrimSpace(stringValue(value["source"]))

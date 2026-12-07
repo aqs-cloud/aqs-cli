@@ -25,7 +25,7 @@ services:
       - db-data:/var/lib/postgresql/data
 volumes:
   db-data:
-    x-hubfly:
+    x-aqs:
       sizeGb: 25
 `
 	composePath := filepath.Join(tmpDir, "docker-compose.yml")

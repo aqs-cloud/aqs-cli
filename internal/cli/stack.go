@@ -40,14 +40,14 @@ func stackFlow(args []string) error {
 
 func stackUsage() string {
 	return strings.TrimSpace(`
-usage: hubfly stack <plan|up|status|logs|exec|ssh|down> [options]
+usage: aqs stack <plan|up|status|logs|exec|ssh|down> [options]
 
 examples:
-  hubfly stack plan --file docker-compose.yml
-  hubfly stack up --project new --region eu-1 --yes
-  hubfly stack logs api --follow
-  hubfly stack exec api -- printenv
-  hubfly stack down --volumes --yes
+  aqs stack plan --file docker-compose.yml
+  aqs stack up --project new --region eu-1 --yes
+  aqs stack logs api --follow
+  aqs stack exec api -- printenv
+  aqs stack down --volumes --yes
 `)
 }
 
@@ -77,7 +77,7 @@ func stackPlanFlow(args []string) error {
 		return nil
 	}
 
-	fmt.Println("Hubfly Stack Plan")
+	fmt.Println("AQS Cloud Stack Plan")
 	fmt.Printf("%s  %s\n\n", spec.Name, spec.ProjectDir)
 	fmt.Printf("Compose file: %s\n", spec.FilePath)
 	fmt.Printf("Services: %d\n", len(spec.Services))
@@ -351,7 +351,7 @@ func stackLogsFlow(args []string) error {
 
 func stackExecFlow(args []string) error {
 	if len(args) < 3 {
-		return errors.New("usage: hubfly stack exec <service> -- <cmd> [args...]")
+		return errors.New("usage: aqs stack exec <service> -- <cmd> [args...]")
 	}
 	serviceName := args[0]
 	dashIndex := -1
@@ -362,7 +362,7 @@ func stackExecFlow(args []string) error {
 		}
 	}
 	if dashIndex == -1 || dashIndex == len(args)-1 {
-		return errors.New("usage: hubfly stack exec <service> -- <cmd> [args...]")
+		return errors.New("usage: aqs stack exec <service> -- <cmd> [args...]")
 	}
 	projectDir, _, err := resolveStackWorkspace("")
 	if err != nil {
@@ -385,7 +385,7 @@ func stackExecFlow(args []string) error {
 
 func stackSSHFlow(args []string) error {
 	if len(args) != 1 {
-		return errors.New("usage: hubfly stack ssh <service>")
+		return errors.New("usage: aqs stack ssh <service>")
 	}
 	projectDir, _, err := resolveStackWorkspace("")
 	if err != nil {
@@ -510,9 +510,9 @@ func ensureStackVolumes(
 			"backupEnabled":     false,
 			"encryptionEnabled": false,
 			"labels": map[string]string{
-				"com.hubfly.stack.managed": "true",
-				"com.hubfly.stack.name":    spec.Name,
-				"com.hubfly.stack.volume":  name,
+				"com.aqs.stack.managed": "true",
+				"com.aqs.stack.name":    spec.Name,
+				"com.aqs.stack.volume":  name,
 			},
 		})
 		if err != nil {
@@ -578,7 +578,7 @@ func deployBuiltStackService(
 		return stackServiceState{}, &deployExitError{code: exitDeployUploadFailed, err: fmt.Errorf("service %s: %w", service.Name, err)}
 	}
 	if err := completeDeployUploadWithRetry(ctx, token, session, imageDigest); err != nil {
-		return stackServiceState{}, withDeployExitCode(exitDeployUnknown, fmt.Errorf("finalize service %s upload: %w (check `hubfly deploy status %s`)", service.Name, err, session.BuildID))
+		return stackServiceState{}, withDeployExitCode(exitDeployUnknown, fmt.Errorf("finalize service %s upload: %w (check `aqs deploy status %s`)", service.Name, err, session.BuildID))
 	}
 
 	status, err := waitForDeploySessionContext(ctx, token, session.BuildID)
@@ -720,7 +720,7 @@ func buildStackServiceImage(ctx context.Context, service stackServiceSpec, local
 	}
 	args = append(args, service.Build.ContextDir)
 	printDeployWarnings("Build context", buildContextWarnings(scanBuildContext(service.Build.ContextDir)))
-	removeIgnore, err := applyHubflyIgnore(service.Build.ContextDir, service.Build.DockerfilePath)
+	removeIgnore, err := applyAqsIgnore(service.Build.ContextDir, service.Build.DockerfilePath)
 	if err != nil {
 		return err
 	}
