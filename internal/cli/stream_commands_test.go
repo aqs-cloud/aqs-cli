@@ -11,7 +11,7 @@ import (
 )
 
 // ---------------------------------------------------------------------------
-// Fake Dashboard fixtures for `hubfly stream`
+// Fake Dashboard fixtures for `aqs stream`
 // ---------------------------------------------------------------------------
 
 const (
@@ -32,7 +32,7 @@ func streamTestServer(host string) map[string]any {
 		"price":          map[string]any{"speedMicroUsdPerHour": 1025, "speedUsdPerMonth": 0.75},
 		"offlineSlate":   nil,
 		"allowedOrigins": []string{},
-		"studioOrigins":  []string{"https://app.hubfly.space"},
+		"studioOrigins":  []string{"https://app.aqscloud.online"},
 	}
 }
 
@@ -79,7 +79,7 @@ func setupStreamTest(t *testing.T) streamTestEnv {
 		rtTestInstance("mi_chat", "chat", "realtime"),
 		rtTestInstance("msi_live", "live-show", "stream"),
 	}})
-	f.ok("GET", streamTestAPI, streamTestServer("live-1a2b.live.hubfly.test"))
+	f.ok("GET", streamTestAPI, streamTestServer("live-1a2b.live.aqs.test"))
 	f.ok("GET", streamTestAPI+"/inputs", []map[string]any{streamTestInput()})
 	f.ok("GET", streamTestAPI+"/channels", []map[string]any{streamTestChannel()})
 	f.ok("GET", streamTestAPI+"/channels/sch_main0001", streamTestChannel())
@@ -120,8 +120,8 @@ func TestStreamCommandValidationHappensBeforeAnyRequest(t *testing.T) {
 		wantErr string
 	}{
 		{[]string{"stream", "bogus"}, "unknown stream command"},
-		{[]string{"live", "info"}, "usage: hubfly stream info"},
-		{[]string{"stream", "speed", "live-show"}, "usage: hubfly stream speed"},
+		{[]string{"live", "info"}, "usage: aqs stream info"},
+		{[]string{"stream", "speed", "live-show"}, "usage: aqs stream speed"},
 		{[]string{"stream", "usage", "live-show", "--month", "2026-13"}, "invalid --month"},
 		{[]string{"stream", "inputs", "create", "live-show", "Cam", "--protocols", "ftp"}, "invalid --protocols"},
 		{[]string{"stream", "inputs", "create", "live-show", "Cam", "--max-bitrate", "90000"}, "invalid --max-bitrate"},
@@ -164,13 +164,13 @@ func TestStreamCommandValidationHappensBeforeAnyRequest(t *testing.T) {
 func TestStreamHelpAndLiveAlias(t *testing.T) {
 	env := setupStreamTest(t)
 	mustRun(t, "live")
-	for _, want := range []string{"hubfly stream create", "hubfly stream push", "hubfly stream tail", `"live" is an alias`} {
+	for _, want := range []string{"aqs stream create", "aqs stream push", "aqs stream tail", `"live" is an alias`} {
 		if !strings.Contains(env.out.String(), want) {
 			t.Fatalf("usage missing %q", want)
 		}
 	}
 	mustRun(t, "stream", "inputs", "help")
-	if !strings.Contains(env.out.String(), "hubfly stream inputs keys reveal") {
+	if !strings.Contains(env.out.String(), "aqs stream inputs keys reveal") {
 		t.Fatalf("inputs help:\n%s", env.out.String())
 	}
 }
@@ -210,7 +210,7 @@ func TestStreamInputsGetMasksKeysInTextAndJSON(t *testing.T) {
 func TestStreamInputsCreatePrintsTheKeyOnce(t *testing.T) {
 	env := setupStreamTest(t)
 	created := streamTestInput()
-	created["connection"] = map[string]any{"rtmps": map[string]any{"server": "rtmps://live-1a2b.live.hubfly.test:443/live", "streamKey": streamTestKey}}
+	created["connection"] = map[string]any{"rtmps": map[string]any{"server": "rtmps://live-1a2b.live.aqs.test:443/live", "streamKey": streamTestKey}}
 	env.dash.on("POST", streamTestAPI+"/inputs/create", func(rtRecorded) (int, any) {
 		return 200, map[string]any{"input": created, "keys": map[string]any{"primary": streamTestKey}, "sync": map[string]any{"status": "applied", "generation": 4}}
 	})
@@ -221,7 +221,7 @@ func TestStreamInputsCreatePrintsTheKeyOnce(t *testing.T) {
 		t.Fatalf("create body = %v, want %v", requests, want)
 	}
 	text := env.out.String()
-	for _, want := range []string{"Created input 'Camera' (sin_cam1abcd).", "shown only now", streamTestKey, "rtmps://live-1a2b.live.hubfly.test:443/live", "B-frames 0"} {
+	for _, want := range []string{"Created input 'Camera' (sin_cam1abcd).", "shown only now", streamTestKey, "rtmps://live-1a2b.live.aqs.test:443/live", "B-frames 0"} {
 		if !strings.Contains(text, want) {
 			t.Fatalf("create output missing %q:\n%s", want, text)
 		}
@@ -503,15 +503,15 @@ func TestStreamPlayURLOnlyAndPlayer(t *testing.T) {
 	env := setupStreamTest(t)
 	const viewerToken = "eyJhbGciOiJIUzI1NiJ9.eyJjaCI6InNjaF9tYWluMDAwMSJ9.c2lnbmF0dXJl"
 	env.dash.ok("GET", streamTestAPI+"/channels/sch_main0001/playback", map[string]any{
-		"urls": map[string]any{"hls": "https://live-1a2b.live.hubfly.test/hls/sch_main0001/index.m3u8"}, "embedHtml": "", "tokenRequired": true,
+		"urls": map[string]any{"hls": "https://live-1a2b.live.aqs.test/hls/sch_main0001/index.m3u8"}, "embedHtml": "", "tokenRequired": true,
 	})
 	env.dash.ok("POST", streamTestAPI+"/channels/sch_main0001/token/create", map[string]any{"token": viewerToken, "expiresAt": "2026-10-29T10:00:00Z"})
 	mustRun(t, "stream", "play", "live-show", "Main", "--url-only", "--ttl", "30m")
-	if got := strings.TrimSpace(env.out.String()); got != "https://live-1a2b.live.hubfly.test/hls/sch_main0001/index.m3u8?token="+viewerToken {
+	if got := strings.TrimSpace(env.out.String()); got != "https://live-1a2b.live.aqs.test/hls/sch_main0001/index.m3u8?token="+viewerToken {
 		t.Fatalf("--url-only = %q", got)
 	}
 	tokens := env.dash.find("POST", streamTestAPI+"/channels/sch_main0001/token/create")
-	if len(tokens) != 1 || !reflect.DeepEqual(tokens[0].Body, map[string]any{"ttlSeconds": float64(1800), "sub": "hubfly-cli"}) {
+	if len(tokens) != 1 || !reflect.DeepEqual(tokens[0].Body, map[string]any{"ttlSeconds": float64(1800), "sub": "aqs-cli"}) {
 		t.Fatalf("token requests = %+v", tokens)
 	}
 	var ran []string
@@ -548,7 +548,7 @@ func TestStreamCreateShowsTheFirstKeyOnce(t *testing.T) {
 	createPath := "/api/v1/projects/p-man/managed/instances/create"
 	env.dash.ok("POST", createPath, map[string]any{
 		"instance": rtTestInstance("msi_new", "acme-tv", "stream"), "operationId": "op_create1",
-		"stream": map[string]any{"host": "acme-tv.live.hubfly.test", "firstInput": map[string]any{"id": "sin_cam1abcd", "name": "Main", "keys": map[string]any{"primary": streamTestKey}}},
+		"stream": map[string]any{"host": "acme-tv.live.aqs.test", "firstInput": map[string]any{"id": "sin_cam1abcd", "name": "Main", "keys": map[string]any{"primary": streamTestKey}}},
 	})
 	err := run([]string{"stream", "create", "acme-tv", "--project", "rt-project"})
 	if err == nil || !strings.Contains(err.Error(), "--yes") || len(env.dash.find("POST", createPath)) != 0 {
@@ -564,7 +564,7 @@ func TestStreamCreateShowsTheFirstKeyOnce(t *testing.T) {
 	if body["service"] != "stream" || body["name"] != "acme-tv" || body["quotedHourlyTotal"] != 0.001025 || !reflect.DeepEqual(body["stream"], wantStream) {
 		t.Fatalf("create body = %v", body)
 	}
-	for _, want := range []string{"rtmps://acme-tv.live.hubfly.test:443/live", streamTestKey, "hubfly stream inputs keys reveal acme-tv sin_cam1abcd"} {
+	for _, want := range []string{"rtmps://acme-tv.live.aqs.test:443/live", streamTestKey, "aqs stream inputs keys reveal acme-tv sin_cam1abcd"} {
 		if !strings.Contains(env.out.String(), want) {
 			t.Fatalf("create output missing %q:\n%s", want, env.out.String())
 		}

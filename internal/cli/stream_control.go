@@ -15,7 +15,7 @@ import (
 // recordings, slates, disconnects and raw ops; mixer scene switches; and the
 // graphics store.
 
-const streamControlUsage = "hubfly stream control <server> [--op '<json>'...] [--go-live <channel>]... [--stop <channel>]... [--destination-start <destination>]... [--destination-stop <destination>]... [--record-start <channel>]... [--record-stop <channel>]... [--slate <channel>=on|off]... [--disconnect <input>[:primary|backup]]... [--project <id|name>] [--json]"
+const streamControlUsage = "aqs stream control <server> [--op '<json>'...] [--go-live <channel>]... [--stop <channel>]... [--destination-start <destination>]... [--destination-stop <destination>]... [--record-start <channel>]... [--record-stop <channel>]... [--slate <channel>=on|off]... [--disconnect <input>[:primary|backup]]... [--project <id|name>] [--json]"
 
 // runStreamControlOps sends ops in one control request and prints one line
 // per op. Any failed op makes the command fail.
@@ -187,7 +187,7 @@ func streamControlFlow(args []string) error {
 // ---------------------------------------------------------------------------
 
 func streamSceneFlow(args []string) error {
-	const usage = "hubfly stream scene list|switch <server> <mixer> [<scene>] [--fade <duration>|--cut] [--json]"
+	const usage = "aqs stream scene list|switch <server> <mixer> [<scene>] [--fade <duration>|--cut] [--json]"
 	if len(args) == 0 {
 		return dbdUsageError(usage)
 	}
@@ -201,7 +201,7 @@ func streamSceneFlow(args []string) error {
 }
 
 func streamSceneListFlow(args []string) error {
-	const usage = "hubfly stream scene list <server> <mixer> [--project <id|name>] [--json]"
+	const usage = "aqs stream scene list <server> <mixer> [--project <id|name>] [--json]"
 	fs := newRealtimeFlags("stream scene list")
 	asJSON := fs.Bool("json", false, "")
 	target, positionals, err := streamParseTarget(fs, args, usage, 2, nil)
@@ -235,7 +235,7 @@ func streamSceneListFlow(args []string) error {
 }
 
 func streamSceneSwitchFlow(args []string) error {
-	const usage = "hubfly stream scene switch <server> <mixer> <scene> [--fade <duration>|--cut] [--project <id|name>] [--json]"
+	const usage = "aqs stream scene switch <server> <mixer> <scene> [--fade <duration>|--cut] [--project <id|name>] [--json]"
 	fs := newRealtimeFlags("stream scene switch")
 	fade := &rtOptString{}
 	fs.Var(fade, "fade", "")
@@ -300,16 +300,16 @@ func streamGraphicsResource() *streamResource {
 			streamCol("ID", "id"),
 		},
 		Define:      defineStreamGraphic,
-		UpdateUsage: "hubfly stream graphics update <server> <graphic> [--name <name>] [--var <key>=<value>]... [--json]",
+		UpdateUsage: "aqs stream graphics update <server> <graphic> [--name <name>] [--var <key>=<value>]... [--json]",
 		Update:      true, Delete: true,
 		DeleteNote: "Mixers and slates that show it lose it.",
 		Extras:     map[string]func(*streamResource, []string) error{"upload": streamGraphicUploadFlow},
-		Usage: `  hubfly stream graphics [list] <server> [--json]
-  hubfly stream graphics get <server> <graphic> [--json]
-  hubfly stream graphics upload <server> <file> [--name <name>] [--kind image|svg|html|font] [--content-type <type>] [--json]
+		Usage: `  aqs stream graphics [list] <server> [--json]
+  aqs stream graphics get <server> <graphic> [--json]
+  aqs stream graphics upload <server> <file> [--name <name>] [--kind image|svg|html|font] [--content-type <type>] [--json]
                                 (≤ 5 MiB)
-  hubfly stream graphics update <server> <graphic> [--name <name>] [--var <key>=<value>]... (--var <key>= removes one)
-  hubfly stream graphics delete <server> <graphic> [--yes]`,
+  aqs stream graphics update <server> <graphic> [--name <name>] [--var <key>=<value>]... (--var <key>= removes one)
+  aqs stream graphics delete <server> <graphic> [--yes]`,
 	}
 }
 
@@ -348,7 +348,7 @@ func defineStreamGraphic(fs *flag.FlagSet, mode string) streamSpec {
 }
 
 func streamGraphicUploadFlow(def *streamResource, args []string) error {
-	const usage = "hubfly stream graphics upload <server> <file> [--name <name>] [--kind image|svg|html|font] [--content-type <type>] [--project <id|name>] [--json]"
+	const usage = "aqs stream graphics upload <server> <file> [--name <name>] [--kind image|svg|html|font] [--content-type <type>] [--project <id|name>] [--json]"
 	fs := newRealtimeFlags("stream graphics upload")
 	name := fs.String("name", "", "")
 	kind := fs.String("kind", "", "")

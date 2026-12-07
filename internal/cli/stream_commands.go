@@ -12,73 +12,73 @@ import (
 	"time"
 )
 
-// `hubfly stream` (alias `live`): Managed Streams servers, their resources
+// `aqs stream` (alias `live`): Managed Streams servers, their resources
 // (inputs, channels, destinations, mixers, playlists, schedules, recordings,
 // playback keys, webhooks, …), live control, the studio socket (tail), local
 // publishing with ffmpeg (push) and playback (play).
 
 const streamUsageText = `Managed Streams (live video and audio: ingest, transcode, restream, play back):
-  hubfly stream list [--project <id|name>] [--json]
-  hubfly stream info <server> [--json]
-  hubfly stream create [<name>] [--speed <mbps>] [--processing <mbps>] [--timezone <tz>]
+  aqs stream list [--project <id|name>] [--json]
+  aqs stream info <server> [--json]
+  aqs stream create [<name>] [--speed <mbps>] [--processing <mbps>] [--timezone <tz>]
                        [--input <name>|--no-input] [--project <id|name|new>] [--yes] [--no-wait] [--json]
                        (shows the first input's stream key once, with OBS settings)
-  hubfly stream speed <server> <mbps> [--processing <mbps>] [--yes] [--no-wait] [--json]
-  hubfly stream start|stop <server> [--no-wait] [--json]
-  hubfly stream rename <server> <new-name>
-  hubfly stream protect <server> on|off
-  hubfly stream delete <server> [--yes] [--wait]
-  hubfly stream operations <server> [--limit <n>] [--json]
-  hubfly stream settings <server> [--timezone <tz>] [--offline-slate <graphic>|none] [--origins <a,b>|none]
+  aqs stream speed <server> <mbps> [--processing <mbps>] [--yes] [--no-wait] [--json]
+  aqs stream start|stop <server> [--no-wait] [--json]
+  aqs stream rename <server> <new-name>
+  aqs stream protect <server> on|off
+  aqs stream delete <server> [--yes] [--wait]
+  aqs stream operations <server> [--limit <n>] [--json]
+  aqs stream settings <server> [--timezone <tz>] [--offline-slate <graphic>|none] [--origins <a,b>|none]
                          [--webrtc-sessions <n>] [--json]
-  hubfly stream live <server> [--json]
-  hubfly stream usage <server> [--month YYYY-MM] [--json]
-  hubfly stream events <server> [--after <cursor>] [--limit <n>] [--json]
-  hubfly stream stats <server> [--from <time>] [--to <time>] [--channel <channel>] [--json]
+  aqs stream live <server> [--json]
+  aqs stream usage <server> [--month YYYY-MM] [--json]
+  aqs stream events <server> [--after <cursor>] [--limit <n>] [--json]
+  aqs stream stats <server> [--from <time>] [--to <time>] [--channel <channel>] [--json]
 
-  hubfly stream inputs [list] <server> [--json]
-  hubfly stream inputs get <server> <input> [--json]          (connection details per protocol, keys masked)
-  hubfly stream inputs create <server> <name> [--protocols rtmp,rtmps,srt,whip,icecast] [--backup-key]
+  aqs stream inputs [list] <server> [--json]
+  aqs stream inputs get <server> <input> [--json]          (connection details per protocol, keys masked)
+  aqs stream inputs create <server> <name> [--protocols rtmp,rtmps,srt,whip,icecast] [--backup-key]
                               [--pull <url>] [--max-bitrate <kbps>] [--allow <cidr>...] [--srt-passphrase-stdin]
-  hubfly stream inputs update <server> <input> [--name <name>] [--protocols <list>] [--enable|--disable] ...
-  hubfly stream inputs delete <server> <input> [--yes]
-  hubfly stream inputs keys reveal <server> <input> [--json]
-  hubfly stream inputs keys rotate <server> <input> [--role primary|backup] [--remove] [--yes] [--json]
-  hubfly stream channels [list|get|create|update|delete] <server> ...
+  aqs stream inputs update <server> <input> [--name <name>] [--protocols <list>] [--enable|--disable] ...
+  aqs stream inputs delete <server> <input> [--yes]
+  aqs stream inputs keys reveal <server> <input> [--json]
+  aqs stream inputs keys rotate <server> <input> [--role primary|backup] [--remove] [--yes] [--json]
+  aqs stream channels [list|get|create|update|delete] <server> ...
                               create/update: --source input:<id>|mixer:<id>|playlist:<id> [--latency standard|low|ultra]
                               [--access public|token] [--dvr <minutes>] [--max-viewers <n>] [--no-webrtc] [--no-ll-hls]
-  hubfly stream channels playback <server> <channel> [--json]   (URLs and embed code)
-  hubfly stream channels token <server> <channel> [--ttl 1h] [--sub <viewer>] [--ip <cidr>] [--json]
-  hubfly stream destinations [list|get|create|update|delete] <server> ...
+  aqs stream channels playback <server> <channel> [--json]   (URLs and embed code)
+  aqs stream channels token <server> <channel> [--ttl 1h] [--sub <viewer>] [--ip <cidr>] [--json]
+  aqs stream destinations [list|get|create|update|delete] <server> ...
                               create: <name> --platform youtube|twitch|facebook|kick|x|linkedin|custom
                               --source channel:<id>|input:<id> [--url <url>] --stream-key-stdin [--auto-start[=false]]
-  hubfly stream destinations start|stop <server> <destination>
-  hubfly stream mixers|playlists|schedules [list|get|create|update|delete] <server> ... [--file <spec.json|->]
-  hubfly stream scene list <server> <mixer>
-  hubfly stream scene switch <server> <mixer> <scene> [--fade 500ms|--cut]
-  hubfly stream schedules preview <server> --start <time> --duration <minutes> [--rrule <rule>] [--timezone <tz>]
-  hubfly stream schedules runs <server> <schedule> [--limit <n>] [--json]
-  hubfly stream recordings [list] <server> [--kind recording|clip] [--channel <channel>] [--json]
-  hubfly stream recordings delete <server> <recording> [--delete-object] [--yes]
-  hubfly stream clips [list] <server> [--channel <channel>] [--json]
-  hubfly stream clips create <server> --channel <channel> --from <time|-90s> --to <time> --name <name> [--storage-link <link>]
-  hubfly stream playback-keys [list|create|rotate|delete] <server> ...   (secrets print once)
-  hubfly stream webhooks [list|create|update|delete|test|deliveries] <server> ...
+  aqs stream destinations start|stop <server> <destination>
+  aqs stream mixers|playlists|schedules [list|get|create|update|delete] <server> ... [--file <spec.json|->]
+  aqs stream scene list <server> <mixer>
+  aqs stream scene switch <server> <mixer> <scene> [--fade 500ms|--cut]
+  aqs stream schedules preview <server> --start <time> --duration <minutes> [--rrule <rule>] [--timezone <tz>]
+  aqs stream schedules runs <server> <schedule> [--limit <n>] [--json]
+  aqs stream recordings [list] <server> [--kind recording|clip] [--channel <channel>] [--json]
+  aqs stream recordings delete <server> <recording> [--delete-object] [--yes]
+  aqs stream clips [list] <server> [--channel <channel>] [--json]
+  aqs stream clips create <server> --channel <channel> --from <time|-90s> --to <time> --name <name> [--storage-link <link>]
+  aqs stream playback-keys [list|create|rotate|delete] <server> ...   (secrets print once)
+  aqs stream webhooks [list|create|update|delete|test|deliveries] <server> ...
                               create: --url <https-url> [--events channel.live,input.connected] (secret prints once)
-  hubfly stream graphics [list|get|upload|update|delete] <server> ...
-  hubfly stream storage-links [list|create|delete|assets] <server> ...
-  hubfly stream domains [list|create|verify|delete] <server> ...
-  hubfly stream bindings [list|create|delete] <server> ...      create: --to <project> [--playback-key <id>] [--channel <id>]
+  aqs stream graphics [list|get|upload|update|delete] <server> ...
+  aqs stream storage-links [list|create|delete|assets] <server> ...
+  aqs stream domains [list|create|verify|delete] <server> ...
+  aqs stream bindings [list|create|delete] <server> ...      create: --to <project> [--playback-key <id>] [--channel <id>]
 
-  hubfly stream control <server> [--op '<json>'...] [--go-live <channel>] [--stop <channel>]
+  aqs stream control <server> [--op '<json>'...] [--go-live <channel>] [--stop <channel>]
                         [--destination-start <id>] [--destination-stop <id>] [--record-start <channel>]
                         [--record-stop <channel>] [--slate <channel>=on|off] [--disconnect <input>[:role]] [--json]
-  hubfly stream tail <server> [--meters] [--watch in:<input>,ch:<channel>,mx:<mixer>] [--json]
-  hubfly stream push <server> <file|device[:<spec>]> [--input <input>] [--protocol srt|rtmps] [--loop]
+  aqs stream tail <server> [--meters] [--watch in:<input>,ch:<channel>,mx:<mixer>] [--json]
+  aqs stream push <server> <file|device[:<spec>]> [--input <input>] [--protocol srt|rtmps] [--loop]
                      [--key-stdin] [--role primary|backup] [--bitrate <kbps>] [--ffmpeg <path>] [--dry-run]
-  hubfly stream play <server> <channel> [--url-only] [--ttl <duration>] [--player mpv|ffplay] [--json]
+  aqs stream play <server> <channel> [--url-only] [--ttl <duration>] [--player mpv|ffplay] [--json]
 
-Run "hubfly stream <resource> help" for every flag of a resource. Creates and updates of
+Run "aqs stream <resource> help" for every flag of a resource. Creates and updates of
 resources also take --file <spec.json|-> with the Dashboard API body (camelCase; flags win).
 <server> is a stream server id or name (narrow with --project); <input>, <channel>, … are
 ids or names. Keys and secrets are masked unless you run a reveal; new keys and secrets print
@@ -160,7 +160,7 @@ func resolveStreamTarget(ref, projectRef string) (streamTarget, error) {
 // ---------------------------------------------------------------------------
 
 func streamListFlow(args []string) error {
-	const usage = "hubfly stream list [--project <id|name>] [--json]"
+	const usage = "aqs stream list [--project <id|name>] [--json]"
 	fs := newRealtimeFlags("stream list")
 	projectRef := fs.String("project", "", "")
 	fs.StringVar(projectRef, "p", "", "")
@@ -187,7 +187,7 @@ func streamListFlow(args []string) error {
 		return rtPrintJSON(instances)
 	}
 	if len(instances) == 0 {
-		_, _ = fmt.Fprintln(rtOut, "No stream servers found. Create one with: hubfly stream create <name>")
+		_, _ = fmt.Fprintln(rtOut, "No stream servers found. Create one with: aqs stream create <name>")
 		return nil
 	}
 	tw := tabwriter.NewWriter(rtOut, 0, 2, 2, ' ', 0)
@@ -199,7 +199,7 @@ func streamListFlow(args []string) error {
 }
 
 func streamInfoFlow(args []string) error {
-	const usage = "hubfly stream info <server> [--project <id|name>] [--json]"
+	const usage = "aqs stream info <server> [--project <id|name>] [--json]"
 	fs := newRealtimeFlags("stream info")
 	projectRef := fs.String("project", "", "")
 	asJSON := fs.Bool("json", false, "")
@@ -300,7 +300,7 @@ type streamCreateOptions struct {
 	Timeout        time.Duration
 }
 
-const streamCreateUsage = "hubfly stream create [<name>] [--speed <mbps>] [--processing <mbps>] [--timezone <tz>] [--input <name>|--no-input] [--project <id|name|new>] [--project-name <name>] [--yes] [--no-wait] [--timeout <duration>] [--json]"
+const streamCreateUsage = "aqs stream create [<name>] [--speed <mbps>] [--processing <mbps>] [--timezone <tz>] [--input <name>|--no-input] [--project <id|name|new>] [--project-name <name>] [--yes] [--no-wait] [--timeout <duration>] [--json]"
 
 func parseStreamCreateOptions(args []string) (streamCreateOptions, error) {
 	opts := streamCreateOptions{}
@@ -432,7 +432,7 @@ func streamCreateFlow(args []string) error {
 	}
 	projectLabel := fmt.Sprintf("%s (%s)", target.Name, target.ID)
 	if createProject {
-		projectLabel = fmt.Sprintf("new managed project '%s' (HubFly chooses the region)", projectName)
+		projectLabel = fmt.Sprintf("new managed project '%s' (AQS Cloud chooses the region)", projectName)
 	}
 	quoteOut := rtOut
 	if opts.JSON {
@@ -520,12 +520,12 @@ func streamCreateFlow(args []string) error {
 	_ = tw.Flush()
 	if created.Stream != nil && created.Stream.FirstInput != nil && host != "" {
 		input := created.Stream.FirstInput
-		_, _ = fmt.Fprintf(rtOut, "\nInput '%s' (%s). The stream key is shown only now; reveal it later with:\n  hubfly stream inputs keys reveal %s %s\n\n", input.Name, input.ID, instance.Name, input.ID)
+		_, _ = fmt.Fprintf(rtOut, "\nInput '%s' (%s). The stream key is shown only now; reveal it later with:\n  aqs stream inputs keys reveal %s %s\n\n", input.Name, input.ID, instance.Name, input.ID)
 		writeStreamOBSSettings(rtOut, host, input.Keys.Primary)
 	}
 	_, _ = fmt.Fprintln(rtOut, "\nNext steps:")
-	_, _ = fmt.Fprintf(rtOut, "  hubfly stream channels create %s \"Main\" --source input:<input id>   # play an input\n", instance.Name)
-	_, _ = fmt.Fprintf(rtOut, "  hubfly stream push %s video.mp4                                     # test with ffmpeg\n", instance.Name)
+	_, _ = fmt.Fprintf(rtOut, "  aqs stream channels create %s \"Main\" --source input:<input id>   # play an input\n", instance.Name)
+	_, _ = fmt.Fprintf(rtOut, "  aqs stream push %s video.mp4                                     # test with ffmpeg\n", instance.Name)
 	return nil
 }
 
@@ -543,7 +543,7 @@ func writeStreamOBSSettings(w interface{ Write([]byte) (int, error) }, host, key
 }
 
 func streamSpeedFlow(args []string) error {
-	const usage = "hubfly stream speed <server> <mbps> [--processing <mbps>] [--project <id|name>] [--yes] [--no-wait] [--json]"
+	const usage = "aqs stream speed <server> <mbps> [--processing <mbps>] [--project <id|name>] [--yes] [--no-wait] [--json]"
 	fs := newRealtimeFlags("stream speed")
 	projectRef := fs.String("project", "", "")
 	processing := fs.Int("processing", -1, "")
@@ -627,7 +627,7 @@ func streamSpeedFlow(args []string) error {
 }
 
 func streamDeleteFlow(args []string) error {
-	const usage = "hubfly stream delete <server> [--project <id|name>] [--yes] [--wait]"
+	const usage = "aqs stream delete <server> [--project <id|name>] [--yes] [--wait]"
 	fs := newRealtimeFlags("stream delete")
 	projectRef := fs.String("project", "", "")
 	yes := fs.Bool("yes", false, "")
@@ -675,7 +675,7 @@ func streamDeleteFlow(args []string) error {
 // ---------------------------------------------------------------------------
 
 func streamSettingsFlow(args []string) error {
-	const usage = "hubfly stream settings <server> [--timezone <tz>] [--offline-slate <graphic>|none] [--origins <a,b>|none] [--webrtc-sessions <n>] [--project <id|name>] [--json]"
+	const usage = "aqs stream settings <server> [--timezone <tz>] [--offline-slate <graphic>|none] [--origins <a,b>|none] [--webrtc-sessions <n>] [--project <id|name>] [--json]"
 	fs := newRealtimeFlags("stream settings")
 	projectRef := fs.String("project", "", "")
 	timezone := &rtOptString{}
@@ -738,7 +738,7 @@ func streamSettingsFlow(args []string) error {
 	if len(body) > 0 {
 		_, _ = fmt.Fprintf(rtOut, "Updated the settings of '%s'.\n", target.instance.Name)
 	}
-	slateText := "HubFly default card"
+	slateText := "AQS Cloud default card"
 	if server.OfflineSlate != nil && *server.OfflineSlate != "" {
 		slateText = *server.OfflineSlate
 	}
@@ -759,7 +759,7 @@ func streamListText(items []string, empty string) string {
 }
 
 func streamLiveFlow(args []string) error {
-	const usage = "hubfly stream live <server> [--project <id|name>] [--json]"
+	const usage = "aqs stream live <server> [--project <id|name>] [--json]"
 	fs := newRealtimeFlags("stream live")
 	projectRef := fs.String("project", "", "")
 	asJSON := fs.Bool("json", false, "")
@@ -874,7 +874,7 @@ func streamText(value any) string {
 var streamMonthPattern = regexp.MustCompile(`^\d{4}-(0[1-9]|1[0-2])$`)
 
 func streamUsageFlow(args []string) error {
-	const usage = "hubfly stream usage <server> [--month YYYY-MM] [--project <id|name>] [--json]"
+	const usage = "aqs stream usage <server> [--month YYYY-MM] [--project <id|name>] [--json]"
 	fs := newRealtimeFlags("stream usage")
 	projectRef := fs.String("project", "", "")
 	month := fs.String("month", "", "")
@@ -937,7 +937,7 @@ func streamUsageFlow(args []string) error {
 }
 
 func streamEventsFlow(args []string) error {
-	const usage = "hubfly stream events <server> [--after <cursor>] [--limit <n>] [--project <id|name>] [--json]"
+	const usage = "aqs stream events <server> [--after <cursor>] [--limit <n>] [--project <id|name>] [--json]"
 	fs := newRealtimeFlags("stream events")
 	projectRef := fs.String("project", "", "")
 	after := fs.String("after", "", "")
@@ -979,7 +979,7 @@ func streamEventsFlow(args []string) error {
 		_, _ = fmt.Fprintln(rtOut, formatStreamEvent(redactStreamSecrets(event).(map[string]any)))
 	}
 	if payload.NextCursor != nil && *payload.NextCursor != "" {
-		_, _ = fmt.Fprintf(rtErr, "# more: hubfly stream events %s --after %s\n", target.instance.Name, *payload.NextCursor)
+		_, _ = fmt.Fprintf(rtErr, "# more: aqs stream events %s --after %s\n", target.instance.Name, *payload.NextCursor)
 	}
 	return nil
 }
@@ -995,7 +995,7 @@ func formatStreamEvent(event map[string]any) string {
 }
 
 func streamStatsFlow(args []string) error {
-	const usage = "hubfly stream stats <server> [--from <time>] [--to <time>] [--channel <channel>] [--project <id|name>] [--json]"
+	const usage = "aqs stream stats <server> [--from <time>] [--to <time>] [--channel <channel>] [--project <id|name>] [--json]"
 	fs := newRealtimeFlags("stream stats")
 	projectRef := fs.String("project", "", "")
 	from := fs.String("from", "", "")

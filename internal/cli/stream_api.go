@@ -208,9 +208,9 @@ var streamErrorHints = map[string]string{
 	"STREAM_NODE_UNAVAILABLE":        "The stream node did not answer. Try again in a few seconds.",
 	"STREAM_NODE_CONFLICT":           "The stream server changed on its node. Try again in a few seconds.",
 	"STREAM_NOT_LIVE":                "This needs the channel to be live (clips also need DVR on the channel).",
-	"STREAM_PLAYBACK_KEY_MISSING":    "Create a playback key first: hubfly stream playback-keys create <server> --name <name>",
+	"STREAM_PLAYBACK_KEY_MISSING":    "Create a playback key first: aqs stream playback-keys create <server> --name <name>",
 	"STREAM_PLAYBACK_KEY_NOT_ACTIVE": "That playback key is retiring. Use an active key or create a new one.",
-	"STREAM_KEY_MISSING":             "This input has no key for that role. Rotate one in: hubfly stream inputs keys rotate <server> <input> --role <role>",
+	"STREAM_KEY_MISSING":             "This input has no key for that role. Rotate one in: aqs stream inputs keys rotate <server> <input> --role <role>",
 	"STREAM_INVALID_MONTH":           "Use --month YYYY-MM.",
 	"STREAM_INVALID_TIMEZONE":        "Use an IANA time zone such as Africa/Kigali or America/New_York.",
 	"STREAM_NAME_TAKEN":              "Choose another name.",
@@ -220,7 +220,7 @@ var streamErrorHints = map[string]string{
 	"STREAM_STUDIO_ORIGIN":           "The stream server refused the studio origin.",
 	"STREAM_TOO_LARGE":               "The request is too large for the stream node.",
 	"MANAGED_FEATURE_UNSUPPORTED":    "That managed instance is not a stream server.",
-	"MANAGED_INSTANCE_NOT_RUNNING":   "Start the stream server first: hubfly stream start <server>",
+	"MANAGED_INSTANCE_NOT_RUNNING":   "Start the stream server first: aqs stream start <server>",
 	"MANAGED_PRICE_CHANGED":          "Run the command again to see the new price.",
 }
 
