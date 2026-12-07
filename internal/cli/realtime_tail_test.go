@@ -132,7 +132,7 @@ func newTailHarness(insp *fakeInspector, filter realtimeTailFilter, asJSON bool)
 	mints := 0
 	out, errOut := &rtSyncBuffer{}, &rtSyncBuffer{}
 	tail := &realtimeTail{
-		origin:  "https://fallback.hubfly.test",
+		origin:  "https://fallback.aqs.test",
 		filter:  filter,
 		json:    asJSON,
 		out:     out,
@@ -143,7 +143,7 @@ func newTailHarness(insp *fakeInspector, filter realtimeTailFilter, asJSON bool)
 			defer mu.Unlock()
 			mints++
 			// A token in the URL must be dropped: tokens only travel in the first frame.
-			return rtInspectorToken{Token: fmt.Sprintf("tok-%d", mints), URL: insp.url() + "?token=never-in-the-url", Origin: "https://api.hubfly.test"}, nil
+			return rtInspectorToken{Token: fmt.Sprintf("tok-%d", mints), URL: insp.url() + "?token=never-in-the-url", Origin: "https://api.aqs.test"}, nil
 		},
 	}
 	return tailHarness{tail: tail, out: out, errOut: errOut, mints: func() int { mu.Lock(); defer mu.Unlock(); return mints }}
@@ -181,7 +181,7 @@ func TestRealtimeTailAuthOriginFiltersSamplingAndReconnect(t *testing.T) {
 			return
 		}
 		_ = conn.WriteJSON(map[string]any{"type": "event", "seq": 1, "t": 1760600000500, "app_id": "1000001", "family": "conn", "kind": "conn.open",
-			"socket_id": "1234567890.1234567890", "protocol": "hubfly", "origin": "https://shop.example"})
+			"socket_id": "1234567890.1234567890", "protocol": "aqs", "origin": "https://shop.example"})
 		drainUntilClosed(conn)
 	}
 	filter := realtimeTailFilter{Apps: []string{"1000001"}, Families: []string{"msg", "conn"}, ChannelPrefix: "orders"}
@@ -201,7 +201,7 @@ func TestRealtimeTailAuthOriginFiltersSamplingAndReconnect(t *testing.T) {
 	if !reflect.DeepEqual(auths, wantAuths) {
 		t.Fatalf("first frames = %v, want %v", auths, wantAuths)
 	}
-	if !reflect.DeepEqual(origins, []string{"https://api.hubfly.test", "https://api.hubfly.test"}) {
+	if !reflect.DeepEqual(origins, []string{"https://api.aqs.test", "https://api.aqs.test"}) {
 		t.Fatalf("Origin headers = %q", origins)
 	}
 	if !reflect.DeepEqual(queries, []string{"", ""}) {
@@ -215,7 +215,7 @@ func TestRealtimeTailAuthOriginFiltersSamplingAndReconnect(t *testing.T) {
 	if !strings.Contains(out, " 1000001 msg.publish channels=orders encrypted=false event=order.updated recipients=4 size=120 source=api\n") {
 		t.Fatalf("pretty output:\n%s", out)
 	}
-	if !strings.Contains(out, " 1000001 conn.open origin=https://shop.example protocol=hubfly socket_id=1234567890.1234567890\n") {
+	if !strings.Contains(out, " 1000001 conn.open origin=https://shop.example protocol=aqs socket_id=1234567890.1234567890\n") {
 		t.Fatalf("pretty output:\n%s", out)
 	}
 	notices := h.errOut.String()
@@ -286,7 +286,7 @@ func TestRealtimeTailFatalCloseCodes(t *testing.T) {
 	insp.reject = http.StatusForbidden
 	h := newTailHarness(insp, realtimeTailFilter{}, false)
 	_, done := runTailInBackground(h.tail)
-	if err := waitTailResult(t, done); err == nil || !strings.Contains(err.Error(), "refused origin https://api.hubfly.test") {
+	if err := waitTailResult(t, done); err == nil || !strings.Contains(err.Error(), "refused origin https://api.aqs.test") {
 		t.Fatalf("handshake 403: err = %v", err)
 	}
 }
@@ -351,7 +351,7 @@ func TestRealtimeTailTokenErrors(t *testing.T) {
 		if calls < 3 {
 			return rtInspectorToken{}, errors.New("connection refused")
 		}
-		return rtInspectorToken{Token: "t", URL: "ws://example.com/hubfly/v1/inspect"}, nil
+		return rtInspectorToken{Token: "t", URL: "ws://example.com/aqs/v1/inspect"}, nil
 	}
 	err = tail.run(context.Background())
 	if err == nil || !strings.Contains(err.Error(), "unencrypted inspector URL") || calls != 3 {
@@ -366,12 +366,12 @@ func TestValidateInspectorURL(t *testing.T) {
 	cases := []struct {
 		in, want, err string
 	}{
-		{in: "wss://chat.rt.hubfly.app/hubfly/v1/inspect", want: "wss://chat.rt.hubfly.app/hubfly/v1/inspect"},
-		{in: "wss://chat.rt.hubfly.app/hubfly/v1/inspect?token=x#frag", want: "wss://chat.rt.hubfly.app/hubfly/v1/inspect"},
-		{in: "ws://127.0.0.1:9999/hubfly/v1/inspect", want: "ws://127.0.0.1:9999/hubfly/v1/inspect"},
-		{in: "ws://chat.rt.hubfly.app/hubfly/v1/inspect", err: "unencrypted"},
-		{in: "https://chat.rt.hubfly.app/hubfly/v1/inspect", err: "scheme"},
-		{in: "wss://chat.rt.hubfly.app/app/key", err: "path"},
+		{in: "wss://chat.rt.aqs.app/aqs/v1/inspect", want: "wss://chat.rt.aqs.app/aqs/v1/inspect"},
+		{in: "wss://chat.rt.aqs.app/aqs/v1/inspect?token=x#frag", want: "wss://chat.rt.aqs.app/aqs/v1/inspect"},
+		{in: "ws://127.0.0.1:9999/aqs/v1/inspect", want: "ws://127.0.0.1:9999/aqs/v1/inspect"},
+		{in: "ws://chat.rt.aqs.app/aqs/v1/inspect", err: "unencrypted"},
+		{in: "https://chat.rt.aqs.app/aqs/v1/inspect", err: "scheme"},
+		{in: "wss://chat.rt.aqs.app/app/key", err: "path"},
 		{in: "", err: "invalid"},
 	}
 	for _, tc := range cases {

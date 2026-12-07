@@ -10,13 +10,13 @@ import (
 	"text/tabwriter"
 )
 
-// `hubfly realtime webhooks`: the webhooks of an app (WIRE.md "Webhooks").
+// `aqs realtime webhooks`: the webhooks of an app (WIRE.md "Webhooks").
 // The Dashboard stores them; the engine signs, queues, retries and logs the
 // deliveries. Tables and messages show a webhook URL without its query
 // string, where receivers often put tokens (--json prints what the API
 // returns).
 
-const realtimeWebhooksGroupUsage = "usage: hubfly realtime webhooks [list|create|update|delete|test|deliveries|redeliver] <server> ... (see: hubfly realtime webhooks help)"
+const realtimeWebhooksGroupUsage = "usage: aqs realtime webhooks [list|create|update|delete|test|deliveries|redeliver] <server> ... (see: aqs realtime webhooks help)"
 
 var realtimeDeliveryStatuses = []string{"pending", "delivered", "failed", "dead"}
 
@@ -26,7 +26,7 @@ func runRealtimeWebhooksGroup(args []string) error {
 	}
 	switch args[0] {
 	case "help", "--help", "-h":
-		printRealtimeUsageFor("hubfly realtime webhooks")
+		printRealtimeUsageFor("aqs realtime webhooks")
 		return nil
 	case "list", "ls":
 		return realtimeWebhooksListFlow(args[1:])
@@ -136,7 +136,7 @@ func realtimeWebhookSigningKey(app rtApp, ref string) (rtKey, error) {
 func checkRealtimeWebhookID(id string) (string, error) {
 	id = strings.TrimSpace(id)
 	if !realtimeWebhookIDPattern.MatchString(id) {
-		return "", fmt.Errorf("invalid webhook id %q (list them with: hubfly realtime webhooks <server>)", id)
+		return "", fmt.Errorf("invalid webhook id %q (list them with: aqs realtime webhooks <server>)", id)
 	}
 	return id, nil
 }
@@ -162,7 +162,7 @@ func findRealtimeWebhook(parsed realtimeKeyArgs, webhookID string) (rtWebhook, e
 			return hook, nil
 		}
 	}
-	return rtWebhook{}, fmt.Errorf("webhook '%s' not found in app '%s' (list them with: hubfly realtime webhooks %s --app %s)",
+	return rtWebhook{}, fmt.Errorf("webhook '%s' not found in app '%s' (list them with: aqs realtime webhooks %s --app %s)",
 		webhookID, parsed.app.Name, parsed.target.instance.Name, parsed.app.AppID)
 }
 
@@ -181,7 +181,7 @@ func printRealtimeWebhookDetails(hook rtWebhook, sync rtSync) error {
 // ---------------------------------------------------------------------------
 
 func realtimeWebhooksListFlow(args []string) error {
-	const usage = "hubfly realtime webhooks [list] <server> [--app <app>] [--project <id|name>] [--json]"
+	const usage = "aqs realtime webhooks [list] <server> [--app <app>] [--project <id|name>] [--json]"
 	fs := newRealtimeFlags("webhooks list")
 	asJSON := fs.Bool("json", false, "")
 	command, err := parseRealtimeKeyCommand(fs, args, usage, 1, 1)
@@ -200,7 +200,7 @@ func realtimeWebhooksListFlow(args []string) error {
 		return rtPrintSafeJSON(hooks)
 	}
 	if len(hooks) == 0 {
-		_, _ = fmt.Fprintf(rtOut, "App '%s' has no webhooks. Add one with: hubfly realtime webhooks create %s --url <https-url> --events <a,b> --app %s\n",
+		_, _ = fmt.Fprintf(rtOut, "App '%s' has no webhooks. Add one with: aqs realtime webhooks create %s --url <https-url> --events <a,b> --app %s\n",
 			parsed.app.Name, parsed.target.instance.Name, parsed.app.AppID)
 		return nil
 	}
@@ -214,7 +214,7 @@ func realtimeWebhooksListFlow(args []string) error {
 }
 
 func realtimeWebhooksCreateFlow(args []string) error {
-	const usage = "hubfly realtime webhooks create <server> --url <https-url> --events <a,b> [--key <key>] [--disabled] [--app <app>] [--project <id|name>] [--json]"
+	const usage = "aqs realtime webhooks create <server> --url <https-url> --events <a,b> [--key <key>] [--disabled] [--app <app>] [--project <id|name>] [--json]"
 	fs := newRealtimeFlags("webhooks create")
 	rawURL := fs.String("url", "", "")
 	events := &rtList{split: true}
@@ -264,12 +264,12 @@ func realtimeWebhooksCreateFlow(args []string) error {
 	if err := printRealtimeWebhookDetails(created.Webhook, created.Sync); err != nil {
 		return err
 	}
-	_, _ = fmt.Fprintf(rtOut, "Send a signed test event with: hubfly realtime webhooks test %s %s --app %s\n", parsed.target.instance.Name, created.Webhook.ID, parsed.app.AppID)
+	_, _ = fmt.Fprintf(rtOut, "Send a signed test event with: aqs realtime webhooks test %s %s --app %s\n", parsed.target.instance.Name, created.Webhook.ID, parsed.app.AppID)
 	return nil
 }
 
 func realtimeWebhooksUpdateFlow(args []string) error {
-	const usage = "hubfly realtime webhooks update <server> <webhook> [--url <url>] [--events <a,b>] [--key <key>] [--enable|--disable] [--app <app>] [--project <id|name>] [--json]"
+	const usage = "aqs realtime webhooks update <server> <webhook> [--url <url>] [--events <a,b>] [--key <key>] [--enable|--disable] [--app <app>] [--project <id|name>] [--json]"
 	fs := newRealtimeFlags("webhooks update")
 	var rawURL rtOptString
 	fs.Var(&rawURL, "url", "")
@@ -335,7 +335,7 @@ func realtimeWebhooksUpdateFlow(args []string) error {
 }
 
 func realtimeWebhooksDeleteFlow(args []string) error {
-	const usage = "hubfly realtime webhooks delete <server> <webhook> [--app <app>] [--project <id|name>] [--yes]"
+	const usage = "aqs realtime webhooks delete <server> <webhook> [--app <app>] [--project <id|name>] [--yes]"
 	fs := newRealtimeFlags("webhooks delete")
 	yes := fs.Bool("yes", false, "")
 	fs.BoolVar(yes, "y", false, "")
@@ -374,7 +374,7 @@ func realtimeWebhooksDeleteFlow(args []string) error {
 // ---------------------------------------------------------------------------
 
 func realtimeWebhooksTestFlow(args []string) error {
-	const usage = "hubfly realtime webhooks test <server> <webhook> [--app <app>] [--project <id|name>] [--json]"
+	const usage = "aqs realtime webhooks test <server> <webhook> [--app <app>] [--project <id|name>] [--json]"
 	fs := newRealtimeFlags("webhooks test")
 	asJSON := fs.Bool("json", false, "")
 	command, err := parseRealtimeKeyCommand(fs, args, usage, 2, 2)
@@ -472,7 +472,7 @@ func realtimeDeliveryTime(delivery rtWebhookDelivery) string {
 }
 
 func realtimeWebhookDeliveriesFlow(args []string) error {
-	const usage = "hubfly realtime webhooks deliveries <server> [--webhook <webhook>] [--status <status>] [--limit <n>] [--app <app>] [--project <id|name>] [--json]"
+	const usage = "aqs realtime webhooks deliveries <server> [--webhook <webhook>] [--status <status>] [--limit <n>] [--app <app>] [--project <id|name>] [--json]"
 	const maxDeliveries = 1000
 	fs := newRealtimeFlags("webhooks deliveries")
 	webhookRef := fs.String("webhook", "", "")
@@ -541,7 +541,7 @@ func realtimeWebhookDeliveriesFlow(args []string) error {
 }
 
 func realtimeWebhookRedeliverFlow(args []string) error {
-	const usage = "hubfly realtime webhooks redeliver <server> <deliveryId> [--app <app>] [--project <id|name>] [--json]"
+	const usage = "aqs realtime webhooks redeliver <server> <deliveryId> [--app <app>] [--project <id|name>] [--json]"
 	fs := newRealtimeFlags("webhooks redeliver")
 	asJSON := fs.Bool("json", false, "")
 	command, err := parseRealtimeKeyCommand(fs, args, usage, 2, 2)
@@ -550,7 +550,7 @@ func realtimeWebhookRedeliverFlow(args []string) error {
 	}
 	deliveryID := strings.TrimSpace(command.rest[0])
 	if !realtimeDeliveryIDPattern.MatchString(deliveryID) {
-		return fmt.Errorf("invalid delivery id %q (list them with: hubfly realtime webhooks deliveries <server>)", deliveryID)
+		return fmt.Errorf("invalid delivery id %q (list them with: aqs realtime webhooks deliveries <server>)", deliveryID)
 	}
 	parsed, err := command.resolve()
 	if err != nil {

@@ -24,19 +24,19 @@ import (
 	gws "github.com/gorilla/websocket"
 )
 
-// `hubfly rt tail` against the REAL inspector socket of hubfly-realtime's
+// `aqs rt tail` against the REAL inspector socket of aqs-realtime's
 // rt-devserver; only the Dashboard's token endpoint is faked. Tokens are
 // minted the way the Dashboard does (engine/src/core/managed/realtime/
 // inspector.ts): EdDSA over the same header and claim order, with the
 // public key in the engine's config.sync payload. Skipped unless
-// HUBFLY_REALTIME_DEVSERVER names an rt-devserver binary:
+// AQS_REALTIME_DEVSERVER names an rt-devserver binary:
 //
-//	(cd hubfly-realtime && go build -o /tmp/rt-devserver ./cmd/rt-devserver)
-//	HUBFLY_REALTIME_DEVSERVER=/tmp/rt-devserver go test ./internal/cli -run Live
+//	(cd aqs-realtime && go build -o /tmp/rt-devserver ./cmd/rt-devserver)
+//	AQS_REALTIME_DEVSERVER=/tmp/rt-devserver go test ./internal/cli -run Live
 
 const (
-	rtLiveOrigin   = "https://api.hubfly.test"
-	rtLiveOtherOrn = "https://app.hubfly.test"
+	rtLiveOrigin   = "https://api.aqs.test"
+	rtLiveOtherOrn = "https://app.aqs.test"
 	rtLiveKid      = "ik_cli"
 	rtLiveInstance = "mi_chat" // the fake Dashboard's instance id (token aud)
 )
@@ -57,9 +57,9 @@ type rtLiveEngine struct {
 
 func startRTLiveEngine(t *testing.T) *rtLiveEngine {
 	t.Helper()
-	bin := os.Getenv("HUBFLY_REALTIME_DEVSERVER")
+	bin := os.Getenv("AQS_REALTIME_DEVSERVER")
 	if bin == "" {
-		t.Skip("HUBFLY_REALTIME_DEVSERVER is not set (path to hubfly-realtime's rt-devserver)")
+		t.Skip("AQS_REALTIME_DEVSERVER is not set (path to aqs-realtime's rt-devserver)")
 	}
 	public, private, err := ed25519.GenerateKey(rand.Reader)
 	if err != nil {
@@ -187,7 +187,7 @@ func (e *rtLiveEngine) mint(edit func(*rtLiveClaims)) string {
 	jti := make([]byte, 10)
 	_, _ = rand.Read(jti)
 	now := time.Now().Unix()
-	claims := rtLiveClaims{Iss: "hubfly", Aud: rtLiveInstance, Sub: "usr_cli", Scp: []string{"inspect"},
+	claims := rtLiveClaims{Iss: "aqs", Aud: rtLiveInstance, Sub: "usr_cli", Scp: []string{"inspect"},
 		Apps: []string{"*"}, Orn: rtLiveOrigin, Iat: now, Exp: now + 60, Jti: "it_" + hex.EncodeToString(jti)}
 	if edit != nil {
 		edit(&claims)
@@ -467,7 +467,7 @@ func TestRealtimeTailLiveFatalCloseCodes(t *testing.T) {
 
 	t.Run("4403 origin not allowed", func(t *testing.T) {
 		env := setupRealtimeTest(t)
-		route := &rtLiveTokenRoute{edit: func(c *rtLiveClaims) { c.Orn = "https://evil.hubfly.test" }}
+		route := &rtLiveTokenRoute{edit: func(c *rtLiveClaims) { c.Orn = "https://evil.aqs.test" }}
 		route.install(env, engine)
 		_, done := runLiveTail()
 		err := waitLiveResult(t, done, 10*time.Second)
@@ -542,7 +542,7 @@ func TestRealtimeInspectorLiveTokenRules(t *testing.T) {
 	if code := closeCode(engine.rawSession(rtLiveOrigin, otherAud)); code != 4401 {
 		t.Fatalf("aud of another instance: close %d, want 4401", code)
 	}
-	if code := closeCode(engine.rawSession("https://evil.hubfly.test", engine.mint(nil))); code != 4403 {
+	if code := closeCode(engine.rawSession("https://evil.aqs.test", engine.mint(nil))); code != 4403 {
 		t.Fatalf("Origin not allowed: close %d, want 4403", code)
 	}
 	if code := closeCode(engine.rawSession(rtLiveOrigin, "")); code != 4408 {

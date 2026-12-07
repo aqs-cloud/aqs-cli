@@ -24,13 +24,13 @@ import (
 	gws "github.com/gorilla/websocket"
 )
 
-// `hubfly realtime tail`: the live inspector (WIRE.md "Inspector"). The CLI
+// `aqs realtime tail`: the live inspector (WIRE.md "Inspector"). The CLI
 // mints a short-lived inspector token from the Dashboard, dials
-// wss://<host>/hubfly/v1/inspect with the API origin as Origin, and sends the
+// wss://<host>/aqs/v1/inspect with the API origin as Origin, and sends the
 // token in the first frame (never in the URL).
 
 const (
-	realtimeInspectPath      = "/hubfly/v1/inspect"
+	realtimeInspectPath      = "/aqs/v1/inspect"
 	realtimeTailDialTimeout  = 10 * time.Second
 	realtimeTailReadyTimeout = 10 * time.Second
 	realtimeTailPingInterval = 25 * time.Second
@@ -100,7 +100,7 @@ func defaultRealtimeTailBackoff(attempt int) time.Duration {
 func apiOrigin() (string, error) {
 	parsed, err := url.Parse(apiHost)
 	if err != nil || parsed.Scheme == "" || parsed.Host == "" {
-		return "", fmt.Errorf("invalid HUBFLY_API_URL %q", apiHost)
+		return "", fmt.Errorf("invalid AQS_API_URL %q", apiHost)
 	}
 	return parsed.Scheme + "://" + parsed.Host, nil
 }
@@ -113,7 +113,7 @@ func isLoopbackHost(host string) bool {
 	return ip != nil && ip.IsLoopback()
 }
 
-// validateInspectorURL accepts wss://<host>/hubfly/v1/inspect (ws:// only for
+// validateInspectorURL accepts wss://<host>/aqs/v1/inspect (ws:// only for
 // loopback hosts) and drops any query: the token never goes in the URL.
 func validateInspectorURL(raw string) (string, error) {
 	parsed, err := url.Parse(strings.TrimSpace(raw))
@@ -554,7 +554,7 @@ func formatRealtimeTailValue(value any) string {
 }
 
 func realtimeTailFlow(args []string) error {
-	const usage = "hubfly realtime tail <server> [--app <app>...] [--family conn,sub,member,msg,api,err,webhook] [--channel-prefix <prefix>] [--preview] [--project <id|name>] [--json]"
+	const usage = "aqs realtime tail <server> [--app <app>...] [--family conn,sub,member,msg,api,err,webhook] [--channel-prefix <prefix>] [--preview] [--project <id|name>] [--json]"
 	fs := newRealtimeFlags("tail")
 	projectRef := fs.String("project", "", "")
 	appRefs := &rtList{split: true}
