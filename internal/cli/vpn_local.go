@@ -11,13 +11,13 @@ import (
 	"strings"
 )
 
-// `hubfly vpn up|down|status|doctor`: this machine. The work is done by the
-// local agent (`hubfly-vpn`); the CLI mints a short single-use key and hands
+// `aqs vpn up|down|status|doctor`: this machine. The work is done by the
+// local agent (`aqs-vpn`); the CLI mints a short single-use key and hands
 // it over, with sudo when not root.
 
-const vpnAgentBinary = "hubfly-vpn"
+const vpnAgentBinary = "aqs-vpn"
 
-// vpnUpKeySeconds is how long the key minted by `hubfly vpn up` lives.
+// vpnUpKeySeconds is how long the key minted by `aqs vpn up` lives.
 const vpnUpKeySeconds = 300
 
 // Replaced in tests: no real sudo, no real agent.
@@ -45,13 +45,13 @@ func vpnAgentCommand(binary string, sudo bool, args ...string) (string, []string
 func vpnAgentFailure(action string, err error) error {
 	var exitErr *exec.ExitError
 	if errors.As(err, &exitErr) {
-		return fmt.Errorf("the VPN agent could not %s (exit %d); see what is wrong with: hubfly vpn doctor", action, exitErr.ExitCode())
+		return fmt.Errorf("the VPN agent could not %s (exit %d); see what is wrong with: aqs vpn doctor", action, exitErr.ExitCode())
 	}
 	return fmt.Errorf("could not run the VPN agent: %w", err)
 }
 
 func vpnUpFlow(args []string) error {
-	const usage = "hubfly vpn up [<network>] [--name <name>] [--ephemeral] [--yes]"
+	const usage = "aqs vpn up [<network>] [--name <name>] [--ephemeral] [--yes]"
 	fs, org := newVPNFlags("up")
 	name := fs.String("name", "", "")
 	ephemeral := fs.Bool("ephemeral", false, "")
@@ -63,13 +63,13 @@ func vpnUpFlow(args []string) error {
 	}
 	expires := vpnUpKeySeconds
 	input := vpnCreateKeyInput{
-		Name:             "hubfly-cli-up",
+		Name:             "aqs-cli-up",
 		Reusable:         false,
 		ExpiresInSeconds: &expires,
 		NodeKind:         "device",
 	}
 	if nodeName := strings.TrimSpace(*name); nodeName != "" {
-		input.Name = "hubfly-cli-up-" + nodeName
+		input.Name = "aqs-cli-up-" + nodeName
 	}
 	if *ephemeral {
 		input.NodeLifetime = "ephemeral"
@@ -101,20 +101,20 @@ func vpnUpFlow(args []string) error {
 	if err := vpnAgentRun(command, commandArgs, rtOut, rtErr); err != nil {
 		return vpnAgentFailure("join the network", err)
 	}
-	_, _ = fmt.Fprintf(rtOut, "This machine joined network '%s'. See it with: hubfly vpn status\n", call.network.Name)
+	_, _ = fmt.Fprintf(rtOut, "This machine joined network '%s'. See it with: aqs vpn status\n", call.network.Name)
 	return nil
 }
 
 // vpnInstallAgent runs when the agent is missing: it prints the install
 // command from the key answer and offers to run it.
 func vpnInstallAgent(network vpnNetwork, created vpnCreatedKey, yes bool) error {
-	_, _ = fmt.Fprintf(rtOut, "The Hubfly space VPN agent (%s) is not installed on this machine.\n", vpnAgentBinary)
+	_, _ = fmt.Fprintf(rtOut, "The AQS Cloud VPN agent (%s) is not installed on this machine.\n", vpnAgentBinary)
 	if created.InstallCommand == "" {
-		return errors.New("the Dashboard gave no install command; install the agent from the network page, then run: hubfly vpn up")
+		return errors.New("the Dashboard gave no install command; install the agent from the network page, then run: aqs vpn up")
 	}
 	_, _ = fmt.Fprintf(rtOut, "Install it and join '%s' with (the key in it works once, for 5 minutes):\n\n  %s\n\n", network.Name, created.InstallCommand)
 	if runtime.GOOS == "windows" {
-		return errors.New("run the install command above, then: hubfly vpn status")
+		return errors.New("run the install command above, then: aqs vpn status")
 	}
 	if !yes {
 		if !rtInteractive() {
@@ -131,13 +131,13 @@ func vpnInstallAgent(network vpnNetwork, created vpnCreatedKey, yes bool) error 
 	if err := vpnAgentRun("sh", []string{"-c", created.InstallCommand}, rtOut, rtErr); err != nil {
 		return fmt.Errorf("the install command failed: %w", err)
 	}
-	_, _ = fmt.Fprintf(rtOut, "Installed. This machine joined network '%s'. See it with: hubfly vpn status\n", network.Name)
+	_, _ = fmt.Fprintf(rtOut, "Installed. This machine joined network '%s'. See it with: aqs vpn status\n", network.Name)
 	return nil
 }
 
-// vpnAgentFlow runs `hubfly-vpn down|status|doctor`.
+// vpnAgentFlow runs `aqs-vpn down|status|doctor`.
 func vpnAgentFlow(command string, args []string) error {
-	usage := "hubfly vpn " + command
+	usage := "aqs vpn " + command
 	fs, _ := newVPNFlags(command)
 	asJSON := new(bool)
 	if command == "status" {
@@ -153,7 +153,7 @@ func vpnAgentFlow(command string, args []string) error {
 	}
 	binary, lookErr := vpnAgentLookPath(vpnAgentBinary)
 	if lookErr != nil {
-		return fmt.Errorf("the Hubfly space VPN agent (%s) is not installed on this machine; install it and join a network with: hubfly vpn up", vpnAgentBinary)
+		return fmt.Errorf("the AQS Cloud VPN agent (%s) is not installed on this machine; install it and join a network with: aqs vpn up", vpnAgentBinary)
 	}
 	agentArgs := []string{command}
 	if *asJSON {
@@ -167,7 +167,7 @@ func vpnAgentFlow(command string, args []string) error {
 		return nil
 	}
 	// status and doctor only read: try as this user first (members of the
-	// hubfly-vpn group may), then through sudo.
+	// aqs-vpn group may), then through sudo.
 	var out, errOut bytes.Buffer
 	runErr := vpnAgentRun(binary, agentArgs, &out, &errOut)
 	if runErr != nil && !vpnIsRoot() {

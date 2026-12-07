@@ -16,11 +16,11 @@ import (
 
 func TestWindowsReleaseAssets(t *testing.T) {
 	for _, arch := range []string{"amd64", "arm64"} {
-		if got := expectedAssetName("windows", arch); got != "hubfly_windows_"+arch+".zip" {
+		if got := expectedAssetName("windows", arch); got != "aqs_windows_"+arch+".zip" {
 			t.Fatalf("unexpected CLI asset: %s", got)
 		}
 		got, err := expectedBuilderAssetName("windows", arch)
-		if err != nil || got != "hubfly-builder_windows_"+arch+".zip" {
+		if err != nil || got != "aqs-builder_windows_"+arch+".zip" {
 			t.Fatalf("unexpected builder asset: %s, %v", got, err)
 		}
 	}
@@ -29,7 +29,7 @@ func TestWindowsReleaseAssets(t *testing.T) {
 func TestDownloadWindowsArchive(t *testing.T) {
 	var archive bytes.Buffer
 	zw := zip.NewWriter(&archive)
-	entry, err := zw.Create("release/hubfly.exe")
+	entry, err := zw.Create("release/aqs.exe")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -43,7 +43,7 @@ func TestDownloadWindowsArchive(t *testing.T) {
 		_, _ = w.Write(archive.Bytes())
 	}))
 	defer server.Close()
-	binary, err := downloadAndExtractBinary(server.URL + "/hubfly_windows_amd64.zip")
+	binary, err := downloadAndExtractBinary(server.URL + "/aqs_windows_amd64.zip")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -102,9 +102,9 @@ func TestResizePolling(t *testing.T) {
 }
 
 func TestBuilderInspectionIntegration(t *testing.T) {
-	builder := os.Getenv("HUBFLY_TEST_BUILDER")
+	builder := os.Getenv("AQS_TEST_BUILDER")
 	if builder == "" {
-		t.Skip("set HUBFLY_TEST_BUILDER to test CLI/Builder interoperability")
+		t.Skip("set AQS_TEST_BUILDER to test CLI/Builder interoperability")
 	}
 	root := filepath.Join(t.TempDir(), "project with spaces")
 	app := filepath.Join(root, "apps", "web")

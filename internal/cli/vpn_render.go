@@ -11,7 +11,7 @@ import (
 	"golang.org/x/term"
 )
 
-// Plain-words output for `hubfly vpn`: link sentences, issues, API errors,
+// Plain-words output for `aqs vpn`: link sentences, issues, API errors,
 // rates and sparklines.
 
 // vpnOutIsTerminal decides whether sparklines are drawn (tests replace it).
@@ -28,11 +28,11 @@ func vpnAPIError(err error) error {
 	hint := ""
 	switch {
 	case strings.Contains(code, "NOT_ENABLED"):
-		hint = "Hubfly space VPN is not enabled for this account yet."
+		hint = "AQS Cloud VPN is not enabled for this account yet."
 	case strings.Contains(code, "DEPOSIT"):
 		hint = "Creating a network needs a first payment of $5: add funds in the Dashboard under Billing, then try again."
 	case strings.Contains(code, "CALLER_NOT_ALLOWED"):
-		hint = "Scoped tokens and machine credentials cannot manage the VPN; sign in with: hubfly login"
+		hint = "Scoped tokens and machine credentials cannot manage the VPN; sign in with: aqs login"
 	case strings.Contains(code, "LIMIT"):
 		hint = "This workspace reached its VPN limit; remove what is unused or ask support for more."
 	case strings.Contains(code, "NAME_TAKEN"), strings.Contains(code, "DUPLICATE"):
@@ -40,7 +40,7 @@ func vpnAPIError(err error) error {
 	case strings.Contains(code, "HUB_UNREACHABLE"), strings.Contains(code, "HUB_UNAVAILABLE"):
 		hint = "The VPN hub did not answer; saved settings are kept and applied when it is back. Try again shortly."
 	case strings.Contains(code, "LINK_INVALID"), strings.Contains(code, "VALIDATION"):
-		hint = "The link was refused; see what is wrong with: hubfly vpn links add ... --dry-run"
+		hint = "The link was refused; see what is wrong with: aqs vpn links add ... --dry-run"
 	case strings.HasPrefix(code, "VPN_") && strings.Contains(code, "NOT_FOUND"):
 		hint = "It may have been removed, or it belongs to another workspace (use --org <organization>)."
 	case apiErr.Status == 403:
@@ -92,12 +92,12 @@ func vpnIssuesFromDetails(details any) []vpnLinkIssue {
 // vpnIssueWords are the fallback sentences for issues that come without a
 // message, and the "what to do" that follows the hub's own message.
 var vpnIssueWords = map[string][2]string{
-	"unknown_node":               {"A node named in the link does not exist.", "List nodes with: hubfly vpn nodes <network>"},
+	"unknown_node":               {"A node named in the link does not exist.", "List nodes with: aqs vpn nodes <network>"},
 	"empty_selector":             {"A tag or selector matches no node yet.", ""},
-	"needs_router_role":          {"The destination must be a router to open networks behind it.", "Add --enable-roles, or: hubfly vpn nodes role <node> --router on"},
-	"needs_exit_role":            {"The destination must be an exit to open the internet.", "Add --enable-roles, or: hubfly vpn nodes role <node> --exit on"},
-	"needs_hop_role":             {"Every --through node must be a hop.", "Add --enable-roles, or: hubfly vpn nodes role <node> --hop on"},
-	"box_exit_not_allowed":       {"A Hubfly Box cannot be an exit or a hop on this account.", ""},
+	"needs_router_role":          {"The destination must be a router to open networks behind it.", "Add --enable-roles, or: aqs vpn nodes role <node> --router on"},
+	"needs_exit_role":            {"The destination must be an exit to open the internet.", "Add --enable-roles, or: aqs vpn nodes role <node> --exit on"},
+	"needs_hop_role":             {"Every --through node must be a hop.", "Add --enable-roles, or: aqs vpn nodes role <node> --hop on"},
+	"box_exit_not_allowed":       {"An AQS Cloud Box cannot be an exit or a hop on this account.", ""},
 	"connector_destination_only": {"A Box connector can only be a destination.", ""},
 	"sdk_source_only":            {"An SDK node can only be a source.", ""},
 	"route_clash":                {"Another link already routes an overlapping range for these sources.", ""},
@@ -163,7 +163,7 @@ func vpnPortsLabel(ports []vpnPortRule) string {
 }
 
 // vpnLinkSentence says a link as one sentence, the same words as
-// vpnLinkSentence in hubfly-dashboard/shared/vpn.ts.
+// vpnLinkSentence in aqs-dashboard/shared/vpn.ts.
 func vpnLinkSentence(link vpnLink, nodeName func(string) string) string {
 	sources := make([]string, 0, len(link.From))
 	for _, selector := range link.From {

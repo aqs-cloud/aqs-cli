@@ -24,7 +24,7 @@ func setupVPNLocalTest(t *testing.T) rtTestEnv {
 	origLook, origRoot, origRun := vpnAgentLookPath, vpnIsRoot, vpnAgentRun
 	t.Cleanup(func() { vpnAgentLookPath, vpnIsRoot, vpnAgentRun = origLook, origRoot, origRun })
 	env.dash.ok("POST", vpnTestNet+"/keys", map[string]any{
-		"key":    map[string]any{"id": "vk_up", "name": "hubfly-cli-up", "displayPrefix": "hfvk_up000000"},
+		"key":    map[string]any{"id": "vk_up", "name": "aqs-cli-up", "displayPrefix": "hfvk_up000000"},
 		"secret": "hfvk_up000000_secret", "hubUrl": "https://hub.vpn.test",
 		"installCommand": "curl -fsSL https://hub.vpn.test/install.sh | sudo sh -s -- --key hfvk_up000000_secret",
 		"sdkSnippet":     "",
@@ -74,12 +74,12 @@ func TestVPNUpRunsTheAgentOnPath(t *testing.T) {
 
 func TestVPNUpUsesSudoWhenNotRoot(t *testing.T) {
 	env := setupVPNLocalTest(t)
-	vpnAgentLookPath = func(string) (string, error) { return "/usr/local/bin/hubfly-vpn", nil }
+	vpnAgentLookPath = func(string) (string, error) { return "/usr/local/bin/aqs-vpn", nil }
 	vpnIsRoot = func() bool { return false }
 	var calls []vpnAgentCall
 	vpnRecordAgent(&calls, "", nil)
 	mustRun(t, "vpn", "up", "office")
-	want := "/usr/local/bin/hubfly-vpn join --key hfvk_up000000_secret --hub https://hub.vpn.test"
+	want := "/usr/local/bin/aqs-vpn join --key hfvk_up000000_secret --hub https://hub.vpn.test"
 	if len(calls) != 1 || calls[0].name != "sudo" || strings.Join(calls[0].args, " ") != want {
 		t.Fatalf("calls = %+v", calls)
 	}
@@ -88,7 +88,7 @@ func TestVPNUpUsesSudoWhenNotRoot(t *testing.T) {
 	}
 
 	vpnRecordAgent(&calls, "", &exec.ExitError{})
-	if err := run([]string{"vpn", "up"}); err == nil || !strings.Contains(err.Error(), "hubfly vpn doctor") {
+	if err := run([]string{"vpn", "up"}); err == nil || !strings.Contains(err.Error(), "aqs vpn doctor") {
 		t.Fatalf("err = %v", err)
 	}
 }
@@ -124,24 +124,24 @@ func TestVPNUpOffersTheInstallCommand(t *testing.T) {
 
 func TestVPNStatusDownDoctor(t *testing.T) {
 	env := setupVPNLocalTest(t)
-	vpnAgentLookPath = func(string) (string, error) { return "/usr/bin/hubfly-vpn", nil }
+	vpnAgentLookPath = func(string) (string, error) { return "/usr/bin/aqs-vpn", nil }
 	vpnIsRoot = func() bool { return false }
 	var calls []vpnAgentCall
 	vpnRecordAgent(&calls, `{"state":"connected"}`+"\n", nil)
 
 	mustRun(t, "vpn", "status", "--json")
-	if len(calls) != 1 || calls[0].name != "/usr/bin/hubfly-vpn" || strings.Join(calls[0].args, " ") != "status --json" {
+	if len(calls) != 1 || calls[0].name != "/usr/bin/aqs-vpn" || strings.Join(calls[0].args, " ") != "status --json" {
 		t.Fatalf("calls = %+v", calls)
 	}
 	if got := strings.TrimSpace(env.out.String()); got != `{"state":"connected"}` {
 		t.Fatalf("out = %q", got)
 	}
 	mustRun(t, "vpn", "down")
-	if calls[1].name != "sudo" || strings.Join(calls[1].args, " ") != "/usr/bin/hubfly-vpn down" {
+	if calls[1].name != "sudo" || strings.Join(calls[1].args, " ") != "/usr/bin/aqs-vpn down" {
 		t.Fatalf("down = %+v", calls[1])
 	}
 	mustRun(t, "vpn", "doctor")
-	if calls[2].name != "/usr/bin/hubfly-vpn" || strings.Join(calls[2].args, " ") != "doctor" {
+	if calls[2].name != "/usr/bin/aqs-vpn" || strings.Join(calls[2].args, " ") != "doctor" {
 		t.Fatalf("doctor = %+v", calls[2])
 	}
 
@@ -162,7 +162,7 @@ func TestVPNStatusDownDoctor(t *testing.T) {
 	}
 
 	vpnAgentLookPath = func(string) (string, error) { return "", exec.ErrNotFound }
-	if err := run([]string{"vpn", "status"}); err == nil || !strings.Contains(err.Error(), "hubfly vpn up") {
+	if err := run([]string{"vpn", "status"}); err == nil || !strings.Contains(err.Error(), "aqs vpn up") {
 		t.Fatalf("err = %v", err)
 	}
 	if err := run([]string{"vpn", "down", "extra"}); err == nil || !strings.Contains(err.Error(), "usage") {
