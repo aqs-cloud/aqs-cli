@@ -12,23 +12,23 @@ import (
 	"time"
 )
 
-// `hubfly mail`: Mail domains, sending plans and test sends against the
+// `aqs mail`: Mail domains, sending plans and test sends against the
 // Dashboard API under /api/v1/projects/{projectId}/mail.
 
 const mailUsageText = `Mail (domains, sending plans and test sends):
-  hubfly mail domains [list] [--project <p>] [--json]
-  hubfly mail domains status <domain> [--check] [--project <p>] [--json]
-  hubfly mail plan [show] <domain> [--project <p>] [--json]
-  hubfly mail plan change <domain> --plan free|starter|growth|scale [--at-renewal|--resume] [--yes] [--project <p>] [--json]
-  hubfly mail send-test --from <address> --to <address>[,<address>] [--subject <text>] [--text <body>] [--yes] [--project <p>] [--json]
+  aqs mail domains [list] [--project <p>] [--json]
+  aqs mail domains status <domain> [--check] [--project <p>] [--json]
+  aqs mail plan [show] <domain> [--project <p>] [--json]
+  aqs mail plan change <domain> --plan free|starter|growth|scale [--at-renewal|--resume] [--yes] [--project <p>] [--json]
+  aqs mail send-test --from <address> --to <address>[,<address>] [--subject <text>] [--text <body>] [--yes] [--project <p>] [--json]
 
 <project> is a Mail project id or name. It may be omitted when you have exactly one Mail project,
-or set HUBFLY_MAIL_PROJECT. <domain> is a domain name or id.
+or set AQS_MAIL_PROJECT. <domain> is a domain name or id.
 
 plan change buys a higher plan now (charged from the account balance), or with --at-renewal
 switches at the end of the current period (use it to downgrade); --resume turns renewal back on.`
 
-const mailProjectEnv = "HUBFLY_MAIL_PROJECT"
+const mailProjectEnv = "AQS_MAIL_PROJECT"
 
 var mailPlanNames = []string{"free", "starter", "growth", "scale"}
 
@@ -188,7 +188,7 @@ func isHelpArg(arg string) bool {
 	return arg == "help" || arg == "-h" || arg == "--help"
 }
 
-// resolveMailTarget finds the Mail project: --project, HUBFLY_MAIL_PROJECT,
+// resolveMailTarget finds the Mail project: --project, AQS_MAIL_PROJECT,
 // or the only Mail project of the account.
 func resolveMailTarget(ref string) (mailTarget, error) {
 	token, err := ensureAuth(true)
@@ -217,7 +217,7 @@ func pickMailProject(token string, projects []project, ref string) (mailTarget, 
 		}
 	}
 	if ref != "" {
-		return mailTarget{}, fmt.Errorf("project '%s' not found; list your projects with: hubfly projects", ref)
+		return mailTarget{}, fmt.Errorf("project '%s' not found; list your projects with: aqs projects", ref)
 	}
 	switch len(mail) {
 	case 0:
@@ -290,7 +290,7 @@ func mailDomainState(domain mailDomain) string {
 }
 
 func mailDomainsListFlow(args []string) error {
-	const usage = "hubfly mail domains [list] [--project <p>] [--json]"
+	const usage = "aqs mail domains [list] [--project <p>] [--json]"
 	fs := newRealtimeFlags("mail domains")
 	projectRef := fs.String("project", "", "")
 	asJSON := fs.Bool("json", false, "")
@@ -343,7 +343,7 @@ func mailDNSSummary(records *mailDNSRecords) string {
 }
 
 func mailDomainStatusFlow(args []string) error {
-	const usage = "hubfly mail domains status <domain> [--check] [--project <p>] [--json]"
+	const usage = "aqs mail domains status <domain> [--check] [--project <p>] [--json]"
 	fs := newRealtimeFlags("mail domains status")
 	projectRef := fs.String("project", "", "")
 	check := fs.Bool("check", false, "")
@@ -407,7 +407,7 @@ func mailDomainStatusFlow(args []string) error {
 		}
 		_ = dns.Flush()
 		if !*check {
-			_, _ = fmt.Fprintf(rtOut, "\nRe-check DNS now with: hubfly mail domains status %s --check\n", domain.Domain)
+			_, _ = fmt.Fprintf(rtOut, "\nRe-check DNS now with: aqs mail domains status %s --check\n", domain.Domain)
 		}
 	}
 	return nil
@@ -453,7 +453,7 @@ func mailFindPlan(view mailPlanView, name string) (mailPlanOption, bool) {
 }
 
 func mailPlanShowFlow(args []string) error {
-	const usage = "hubfly mail plan [show] <domain> [--project <p>] [--json]"
+	const usage = "aqs mail plan [show] <domain> [--project <p>] [--json]"
 	fs := newRealtimeFlags("mail plan")
 	projectRef := fs.String("project", "", "")
 	asJSON := fs.Bool("json", false, "")
@@ -571,7 +571,7 @@ func writeMailPlan(domain mailDomain, view mailPlanView) {
 	} else if !view.CanManageBilling {
 		_, _ = fmt.Fprintln(rtOut, "\nOnly the billing owner can change this plan.")
 	} else {
-		_, _ = fmt.Fprintf(rtOut, "\nChange it with: hubfly mail plan change %s --plan <name>\n", domain.Domain)
+		_, _ = fmt.Fprintf(rtOut, "\nChange it with: aqs mail plan change %s --plan <name>\n", domain.Domain)
 	}
 }
 
@@ -591,7 +591,7 @@ func mailPlanAction(current, wanted string, atRenewal, resume bool) (string, err
 }
 
 func mailPlanChangeFlow(args []string) error {
-	const usage = "hubfly mail plan change <domain> --plan free|starter|growth|scale [--at-renewal|--resume] [--yes] [--project <p>] [--json]"
+	const usage = "aqs mail plan change <domain> --plan free|starter|growth|scale [--at-renewal|--resume] [--yes] [--project <p>] [--json]"
 	fs := newRealtimeFlags("mail plan change")
 	projectRef := fs.String("project", "", "")
 	planName := fs.String("plan", "", "")
@@ -670,7 +670,7 @@ func mailPlanChangeFlow(args []string) error {
 	}
 	switch {
 	case result.Status == "pending":
-		_, _ = fmt.Fprintf(rtOut, "Purchase recorded. Sending capacity for %s updates when activation completes; follow it with: hubfly mail plan %s\n", domain.Domain, domain.Domain)
+		_, _ = fmt.Fprintf(rtOut, "Purchase recorded. Sending capacity for %s updates when activation completes; follow it with: aqs mail plan %s\n", domain.Domain, domain.Domain)
 	case action == "schedule":
 		_, _ = fmt.Fprintf(rtOut, "%s switches to the %s plan at renewal.\n", domain.Domain, mailPlanTitle(wanted))
 	case action == "resume":
@@ -703,13 +703,13 @@ func mailValidAddress(value string) bool {
 }
 
 func mailSendTestFlow(args []string) error {
-	const usage = "hubfly mail send-test --from <address> --to <address>[,<address>] [--subject <text>] [--text <body>] [--yes] [--project <p>] [--json]"
+	const usage = "aqs mail send-test --from <address> --to <address>[,<address>] [--subject <text>] [--text <body>] [--yes] [--project <p>] [--json]"
 	fs := newRealtimeFlags("mail send-test")
 	projectRef := fs.String("project", "", "")
 	from := fs.String("from", "", "")
 	to := &rtList{split: true}
 	fs.Var(to, "to", "")
-	subject := fs.String("subject", "Test message from Hubfly space", "")
+	subject := fs.String("subject", "Test message from AQS Cloud", "")
 	text := fs.String("text", "", "")
 	yes := fs.Bool("yes", false, "")
 	fs.BoolVar(yes, "y", false, "")
@@ -736,7 +736,7 @@ func mailSendTestFlow(args []string) error {
 	}
 	body := strings.TrimSpace(*text)
 	if body == "" {
-		body = "This is a test message sent with the Hubfly space CLI (hubfly mail send-test)."
+		body = "This is a test message sent with the AQS Cloud CLI (aqs mail send-test)."
 	}
 	target, err := resolveMailTarget(*projectRef)
 	if err != nil {

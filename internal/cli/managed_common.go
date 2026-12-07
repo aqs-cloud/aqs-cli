@@ -7,8 +7,8 @@ import (
 	"time"
 )
 
-// Shared plumbing for the managed service groups: `hubfly db` (service
-// "database"), `hubfly realtime` (service "realtime") and `hubfly stream`
+// Shared plumbing for the managed service groups: `aqs db` (service
+// "database"), `aqs realtime` (service "realtime") and `aqs stream`
 // (service "stream", managedServiceStream in stream_api.go). Every managed
 // instance lives under /api/v1/projects/{projectId}/managed/instances, so the
 // rt* types in realtime_api.go (rtInstance, rtOperation, rtPrice, rtSize)
@@ -104,7 +104,7 @@ func resolveManagedInstanceOf(token, ref, projectRef, service string) (rtInstanc
 		}
 		return rtInstance{}, fmt.Errorf("%s name '%s' is ambiguous (%s); use the id or --project", group.Noun, ref, strings.Join(names, ", "))
 	}
-	return rtInstance{}, fmt.Errorf("%s '%s' not found (list them with: hubfly %s list)", group.Noun, ref, group.Command)
+	return rtInstance{}, fmt.Errorf("%s '%s' not found (list them with: aqs %s list)", group.Noun, ref, group.Command)
 }
 
 func resolveDatabaseInstance(token, ref, projectRef string) (rtInstance, error) {
@@ -149,7 +149,7 @@ func waitForManagedOperation(token string, instance rtInstance, operationID, lab
 		}
 		if time.Now().After(deadline) {
 			group := managedGroupFor(instance.Service)
-			return operation, fmt.Errorf("timed out after %s waiting for operation %s; it keeps running on HubFly (check with: hubfly %s info %s)", timeout, operationID, group.Command, instance.ID)
+			return operation, fmt.Errorf("timed out after %s waiting for operation %s; it keeps running on AQS Cloud (check with: aqs %s info %s)", timeout, operationID, group.Command, instance.ID)
 		}
 		time.Sleep(rtPollInterval)
 	}

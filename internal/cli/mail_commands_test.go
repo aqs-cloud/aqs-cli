@@ -17,7 +17,7 @@ func installMailFixtures(f *rtFakeDashboard) {
 	f.ok("GET", "/api/v1/projects/p-mail/mail/domains", []map[string]any{{
 		"id": "md_1", "domain": "example.com", "state": "verified", "mailState": "active",
 		"verifiedAt": "2026-11-01T10:00:00Z", "chargeMicroUsd": "0",
-		"dnsRecords": map[string]any{"mx": "mx.hubfly.test", "spf": "v=spf1 include:hubfly.test ~all", "checks": map[string]any{"mx": true, "spf": false}},
+		"dnsRecords": map[string]any{"mx": "mx.aqs.test", "spf": "v=spf1 include:aqs.test ~all", "checks": map[string]any{"mx": true, "spf": false}},
 	}})
 	f.ok("GET", "/api/v1/projects/p-mail/mail/domains/md_1/sending-plan", map[string]any{
 		"plans": []map[string]any{

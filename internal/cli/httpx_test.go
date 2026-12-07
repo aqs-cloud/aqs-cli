@@ -220,8 +220,8 @@ func TestHTTPIsRetryableAndHelpers(t *testing.T) {
 }
 
 func TestHTTPErrorMessagesAndJSONShape(t *testing.T) {
-	t.Setenv("HUBFLY_TOKEN", "")
-	hints := map[int]string{401: "hubfly login", 402: "balance", 403: "permission", 404: "Not found", 409: "conflicts", 503: "req_123"}
+	t.Setenv("AQS_TOKEN", "")
+	hints := map[int]string{401: "aqs login", 402: "balance", 403: "permission", 404: "Not found", 409: "conflicts", 503: "req_123"}
 	for status, want := range hints {
 		err := &apiError{Status: status, Message: "x", RequestID: "req_123"}
 		if hint := ErrorHint(err); !strings.Contains(hint, want) {
@@ -285,7 +285,7 @@ func TestHTTPWriteFileAtomic(t *testing.T) {
 }
 
 func TestUpdateChecksumParsingAndVerification(t *testing.T) {
-	sum, err := parseChecksumFile(strings.Repeat("AB", 32) + "  hubfly_linux_amd64.tar.gz\n")
+	sum, err := parseChecksumFile(strings.Repeat("AB", 32) + "  aqs_linux_amd64.tar.gz\n")
 	if err != nil || sum != strings.Repeat("ab", 32) {
 		t.Fatalf("parse: %q %v", sum, err)
 	}
@@ -295,10 +295,10 @@ func TestUpdateChecksumParsingAndVerification(t *testing.T) {
 	server, _ := newCountingServer(t, func(w http.ResponseWriter, _ *http.Request, _ int32) {
 		_, _ = w.Write([]byte("binary-content"))
 	})
-	if _, err := downloadAndExtractVerifiedBinary(server.URL+"/hubfly", strings.Repeat("0", 64), []string{"hubfly"}); err == nil || !strings.Contains(err.Error(), "checksum mismatch") {
+	if _, err := downloadAndExtractVerifiedBinary(server.URL+"/aqs", strings.Repeat("0", 64), []string{"aqs"}); err == nil || !strings.Contains(err.Error(), "checksum mismatch") {
 		t.Fatalf("expected checksum mismatch, got %v", err)
 	}
-	path, err := downloadAndExtractVerifiedBinary(server.URL+"/hubfly", "", []string{"hubfly"})
+	path, err := downloadAndExtractVerifiedBinary(server.URL+"/aqs", "", []string{"aqs"})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -307,7 +307,7 @@ func TestUpdateChecksumParsingAndVerification(t *testing.T) {
 
 func TestUpdateSwapAndRollback(t *testing.T) {
 	dir := t.TempDir()
-	current := filepath.Join(dir, "hubfly")
+	current := filepath.Join(dir, "aqs")
 	replacement := filepath.Join(dir, "replacement")
 	if err := os.WriteFile(current, []byte("old"), 0o755); err != nil {
 		t.Fatal(err)
