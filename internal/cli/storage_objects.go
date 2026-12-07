@@ -10,7 +10,7 @@ import (
 	"text/tabwriter"
 )
 
-// `hubfly storage buckets|ls|put|get|rm|url`.
+// `aqs storage buckets|ls|put|get|rm|url`.
 
 // storageListPageSize is the largest page the storage region returns.
 const storageListPageSize = 200
@@ -42,13 +42,13 @@ func runStorageBucketsGroup(args []string) error {
 		printStorageUsage()
 		return nil
 	default:
-		return fmt.Errorf("unknown storage buckets command %q (run: hubfly storage help)", command)
+		return fmt.Errorf("unknown storage buckets command %q (run: aqs storage help)", command)
 	}
 }
 
 func printStorageBuckets(buckets []storageBucket, target project) error {
 	if len(buckets) == 0 {
-		_, _ = fmt.Fprintf(rtOut, "No buckets yet. Create one with: hubfly storage buckets create <bucket> --project %s\n", target.ID)
+		_, _ = fmt.Fprintf(rtOut, "No buckets yet. Create one with: aqs storage buckets create <bucket> --project %s\n", target.ID)
 		return nil
 	}
 	tw := tabwriter.NewWriter(rtOut, 0, 2, 2, ' ', 0)
@@ -60,7 +60,7 @@ func printStorageBuckets(buckets []storageBucket, target project) error {
 }
 
 func storageBucketsListFlow(args []string) error {
-	const usage = "hubfly storage buckets [list] [--project <p>] [--json]"
+	const usage = "aqs storage buckets [list] [--project <p>] [--json]"
 	fs := newStorageFlags("buckets list")
 	projectRef := storageProjectFlag(fs)
 	asJSON := fs.Bool("json", false, "")
@@ -117,7 +117,7 @@ func parseStorageImageRetention(value string) (int64, error) {
 }
 
 func storageBucketsCreateFlow(args []string) error {
-	const usage = "hubfly storage buckets create <bucket> [--versioning enabled|suspended|disabled] [--project <p>] [--json]"
+	const usage = "aqs storage buckets create <bucket> [--versioning enabled|suspended|disabled] [--project <p>] [--json]"
 	fs := newStorageFlags("buckets create")
 	projectRef := storageProjectFlag(fs)
 	versioningText := fs.String("versioning", "disabled", "")
@@ -148,7 +148,7 @@ func storageBucketsCreateFlow(args []string) error {
 	if versioning != "disabled" {
 		updated, updateErr := updateStorageBucket(target.token, target.project.ID, name, versioning, nil)
 		if updateErr != nil {
-			return fmt.Errorf("bucket '%s' was created but versioning could not be set: %w\nRetry with: hubfly storage buckets update %s --versioning %s --project %s",
+			return fmt.Errorf("bucket '%s' was created but versioning could not be set: %w\nRetry with: aqs storage buckets update %s --versioning %s --project %s",
 				name, storageAPIError(updateErr, ""), name, versioning, target.project.ID)
 		}
 		bucket = updated
@@ -157,7 +157,7 @@ func storageBucketsCreateFlow(args []string) error {
 		return rtPrintJSON(bucket)
 	}
 	_, _ = fmt.Fprintf(rtOut, "Created bucket '%s' in '%s' (versioning %s).\n", bucket.Name, target.project.Name, valueOrDash(bucket.Versioning))
-	_, _ = fmt.Fprintf(rtOut, "Upload with: hubfly storage put <file> %s/ --project %s\n", bucket.Name, target.project.ID)
+	_, _ = fmt.Fprintf(rtOut, "Upload with: aqs storage put <file> %s/ --project %s\n", bucket.Name, target.project.ID)
 	return nil
 }
 
@@ -171,11 +171,11 @@ func findStorageBucket(target storageTarget, name string) (storageBucket, error)
 			return bucket, nil
 		}
 	}
-	return storageBucket{}, fmt.Errorf("bucket '%s' not found in '%s' (list them with: hubfly storage buckets --project %s)", name, target.project.Name, target.project.ID)
+	return storageBucket{}, fmt.Errorf("bucket '%s' not found in '%s' (list them with: aqs storage buckets --project %s)", name, target.project.Name, target.project.ID)
 }
 
 func storageBucketsUpdateFlow(args []string) error {
-	const usage = "hubfly storage buckets update <bucket> [--versioning <mode>] [--image-retention <duration>] [--project <p>]"
+	const usage = "aqs storage buckets update <bucket> [--versioning <mode>] [--image-retention <duration>] [--project <p>]"
 	fs := newStorageFlags("buckets update")
 	projectRef := storageProjectFlag(fs)
 	var versioningText, retentionText rtOptString
@@ -225,7 +225,7 @@ func storageBucketsUpdateFlow(args []string) error {
 		}
 		// The storage region applies the versioning field first and only
 		// accepts enabled or suspended there.
-		return fmt.Errorf("the image retention of bucket '%s' can only be changed together with a versioning mode; add --versioning suspended (HubFly Storage treats new uploads and deletes the same as with versioning disabled) or --versioning enabled", name)
+		return fmt.Errorf("the image retention of bucket '%s' can only be changed together with a versioning mode; add --versioning suspended (AQS Cloud Storage treats new uploads and deletes the same as with versioning disabled) or --versioning enabled", name)
 	}
 	updated, err := updateStorageBucket(target.token, target.project.ID, name, versioning, retention)
 	if err != nil {
@@ -236,7 +236,7 @@ func storageBucketsUpdateFlow(args []string) error {
 }
 
 func storageBucketsDeleteFlow(args []string) error {
-	const usage = "hubfly storage buckets delete <bucket> [--yes] [--project <p>]"
+	const usage = "aqs storage buckets delete <bucket> [--yes] [--project <p>]"
 	fs := newStorageFlags("buckets delete")
 	projectRef := storageProjectFlag(fs)
 	yes := storageYesFlag(fs)
@@ -257,7 +257,7 @@ func storageBucketsDeleteFlow(args []string) error {
 		return storageAPIError(err, fmt.Sprintf("bucket '%s' not found", name))
 	}
 	if len(page.Objects) > 0 {
-		return fmt.Errorf("bucket '%s' is not empty; delete its objects first with: hubfly storage rm %s/ --recursive --project %s", name, name, target.project.ID)
+		return fmt.Errorf("bucket '%s' is not empty; delete its objects first with: aqs storage rm %s/ --recursive --project %s", name, name, target.project.ID)
 	}
 	confirmed, err := storageConfirm(*yes, fmt.Sprintf("Delete empty bucket '%s' from '%s'?", name, target.project.Name), "delete it")
 	if err != nil || !confirmed {
@@ -274,7 +274,7 @@ func storageBucketsDeleteFlow(args []string) error {
 // ls
 // ---------------------------------------------------------------------------
 
-// storageListing is the result of `hubfly storage ls` on a bucket.
+// storageListing is the result of `aqs storage ls` on a bucket.
 type storageListing struct {
 	Bucket    string          `json:"bucket"`
 	Prefix    string          `json:"prefix"`
@@ -330,7 +330,7 @@ func listStorageEntries(target storageTarget, bucket, prefix, search string, rec
 }
 
 func storageLsFlow(args []string) error {
-	const usage = "hubfly storage ls [<bucket>[/<prefix>]] [--recursive] [--search <text>] [--limit <n>] [--project <p>] [--json]"
+	const usage = "aqs storage ls [<bucket>[/<prefix>]] [--recursive] [--search <text>] [--limit <n>] [--project <p>] [--json]"
 	fs := newStorageFlags("ls")
 	projectRef := storageProjectFlag(fs)
 	recursive := fs.Bool("recursive", false, "")
@@ -411,7 +411,7 @@ func storageLsFlow(args []string) error {
 // ---------------------------------------------------------------------------
 
 func storagePutFlow(args []string) error {
-	const usage = "hubfly storage put <file|dir> <bucket>[/<key>] [--recursive] [--jobs <n>] [--content-type <type>] [--project <p>]"
+	const usage = "aqs storage put <file|dir> <bucket>[/<key>] [--recursive] [--jobs <n>] [--content-type <type>] [--project <p>]"
 	fs := newStorageFlags("put")
 	projectRef := storageProjectFlag(fs)
 	recursive := fs.Bool("recursive", false, "")
@@ -540,7 +540,7 @@ func storagePutFlow(args []string) error {
 }
 
 func storageGetFlow(args []string) error {
-	const usage = "hubfly storage get <bucket>/<key> [<file>|-] [--force] [--project <p>]"
+	const usage = "aqs storage get <bucket>/<key> [<file>|-] [--force] [--project <p>]"
 	fs := newStorageFlags("get")
 	projectRef := storageProjectFlag(fs)
 	force := fs.Bool("force", false, "")
@@ -599,7 +599,7 @@ func storageGetFlow(args []string) error {
 }
 
 func storageURLFlow(args []string) error {
-	const usage = "hubfly storage url <bucket>/<key> [--project <p>] [--json]"
+	const usage = "aqs storage url <bucket>/<key> [--project <p>] [--json]"
 	fs := newStorageFlags("url")
 	projectRef := storageProjectFlag(fs)
 	asJSON := fs.Bool("json", false, "")
@@ -635,7 +635,7 @@ func storageURLFlow(args []string) error {
 // ---------------------------------------------------------------------------
 
 func storageRmFlow(args []string) error {
-	const usage = "hubfly storage rm <bucket>/<key>... [--recursive] [--yes] [--project <p>]"
+	const usage = "aqs storage rm <bucket>/<key>... [--recursive] [--yes] [--project <p>]"
 	fs := newStorageFlags("rm")
 	projectRef := storageProjectFlag(fs)
 	recursive := fs.Bool("recursive", false, "")

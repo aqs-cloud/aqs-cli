@@ -8,7 +8,7 @@ import (
 	"text/tabwriter"
 )
 
-// `hubfly storage keys`: S3 access keys of a Storage project.
+// `aqs storage keys`: S3 access keys of a Storage project.
 
 // storageMaxProjectEnv is the Dashboard's limit of variables per project.
 const storageMaxProjectEnv = 50
@@ -29,12 +29,12 @@ func runStorageKeysGroup(args []string) error {
 		printStorageUsage()
 		return nil
 	default:
-		return fmt.Errorf("unknown storage keys command %q (run: hubfly storage help)", command)
+		return fmt.Errorf("unknown storage keys command %q (run: aqs storage help)", command)
 	}
 }
 
 func storageKeysListFlow(args []string) error {
-	const usage = "hubfly storage keys [list] [--project <p>] [--json]"
+	const usage = "aqs storage keys [list] [--project <p>] [--json]"
 	fs := newStorageFlags("keys list")
 	projectRef := storageProjectFlag(fs)
 	asJSON := fs.Bool("json", false, "")
@@ -60,7 +60,7 @@ func storageKeysListFlow(args []string) error {
 		return rtPrintJSON(keys)
 	}
 	if len(keys) == 0 {
-		_, _ = fmt.Fprintf(rtOut, "No S3 access keys yet. Create one with: hubfly storage keys create <name> --project %s\n", target.project.ID)
+		_, _ = fmt.Fprintf(rtOut, "No S3 access keys yet. Create one with: aqs storage keys create <name> --project %s\n", target.project.ID)
 		return nil
 	}
 	tw := tabwriter.NewWriter(rtOut, 0, 2, 2, ' ', 0)
@@ -89,15 +89,15 @@ func storageKeysListFlow(args []string) error {
 func storageCredentialVariables(endpoint string, credential storageCredential) []rtEnvVar {
 	variables := []rtEnvVar{}
 	if endpoint != "" {
-		variables = append(variables, rtEnvVar{Key: "HUBFLY_STORAGE_ENDPOINT", Value: endpoint})
+		variables = append(variables, rtEnvVar{Key: "AQS_STORAGE_ENDPOINT", Value: endpoint})
 	}
 	variables = append(variables,
-		rtEnvVar{Key: "HUBFLY_STORAGE_REGION", Value: storageSigningRegion},
-		rtEnvVar{Key: "HUBFLY_STORAGE_ACCESS_KEY_ID", Value: credential.AccessKey},
-		rtEnvVar{Key: "HUBFLY_STORAGE_SECRET_ACCESS_KEY", Value: credential.SecretKey, Secret: true},
+		rtEnvVar{Key: "AQS_STORAGE_REGION", Value: storageSigningRegion},
+		rtEnvVar{Key: "AQS_STORAGE_ACCESS_KEY_ID", Value: credential.AccessKey},
+		rtEnvVar{Key: "AQS_STORAGE_SECRET_ACCESS_KEY", Value: credential.SecretKey, Secret: true},
 	)
 	if credential.BucketScope != "" {
-		variables = append(variables, rtEnvVar{Key: "HUBFLY_STORAGE_BUCKET", Value: credential.BucketScope})
+		variables = append(variables, rtEnvVar{Key: "AQS_STORAGE_BUCKET", Value: credential.BucketScope})
 	}
 	if endpoint != "" {
 		variables = append(variables, rtEnvVar{Key: "AWS_ENDPOINT_URL_S3", Value: endpoint})
@@ -124,7 +124,7 @@ func resolveStorageEnvTarget(token, ref string) (project, error) {
 		}
 	}
 	if len(matches) == 0 {
-		return project{}, fmt.Errorf("project '%s' not found (list them with: hubfly projects)", ref)
+		return project{}, fmt.Errorf("project '%s' not found (list them with: aqs projects)", ref)
 	}
 	if len(matches) > 1 {
 		return project{}, fmt.Errorf("project name '%s' is ambiguous (%s); use the project id", ref, storageProjectList(matches))
@@ -136,7 +136,7 @@ func resolveStorageEnvTarget(token, ref string) (project, error) {
 }
 
 func storageKeysCreateFlow(args []string) error {
-	const usage = "hubfly storage keys create <name> [--read-only] [--bucket <bucket>] [--format text|dotenv|json] [--to <cell-project>] [--project <p>]"
+	const usage = "aqs storage keys create <name> [--read-only] [--bucket <bucket>] [--format text|dotenv|json] [--to <cell-project>] [--project <p>]"
 	fs := newStorageFlags("keys create")
 	projectRef := storageProjectFlag(fs)
 	readOnly := fs.Bool("read-only", false, "")
@@ -227,7 +227,7 @@ func storageKeysCreateFlow(args []string) error {
 		return rtPrintJSON(out)
 	case "dotenv":
 		_, _ = fmt.Fprintln(rtErr, "Save the secret now: it is shown only once.")
-		_, _ = fmt.Fprintf(rtOut, "# HubFly Storage: key %s (%s) for project %s\n", credential.Name, credential.Permission, target.project.Name)
+		_, _ = fmt.Fprintf(rtOut, "# AQS Cloud Storage: key %s (%s) for project %s\n", credential.Name, credential.Permission, target.project.Name)
 		for _, variable := range variables {
 			_, _ = fmt.Fprintf(rtOut, "%s=%s\n", variable.Key, formatDotenvValue(variable.Value))
 		}
@@ -244,7 +244,7 @@ func storageKeysCreateFlow(args []string) error {
 	_, _ = fmt.Fprintf(tw, "  Access key ID:\t%s\n", credential.AccessKey)
 	_, _ = fmt.Fprintf(tw, "  Secret access key:\t%s\n", credential.SecretKey)
 	_ = tw.Flush()
-	_, _ = fmt.Fprintln(rtErr, "Save the secret now: it is shown only once. Revoke the key with: hubfly storage keys revoke "+credential.AccessKey)
+	_, _ = fmt.Fprintln(rtErr, "Save the secret now: it is shown only once. Revoke the key with: aqs storage keys revoke "+credential.AccessKey)
 	return nil
 }
 
@@ -274,7 +274,7 @@ func writeStorageCredentialEnv(target storageTarget, envProject project, existin
 	result, err := updateProjectEnv(target.token, envProject.ID, list)
 	if err != nil {
 		if revokeErr := revokeStorageAccessKey(target.token, target.project.ID, credential.AccessKey); revokeErr != nil {
-			return fmt.Errorf("failed to write the variables into '%s': %w\nThe new key %s could not be revoked either (%v); revoke it with: hubfly storage keys revoke %s --project %s",
+			return fmt.Errorf("failed to write the variables into '%s': %w\nThe new key %s could not be revoked either (%v); revoke it with: aqs storage keys revoke %s --project %s",
 				envProject.Name, err, credential.AccessKey, revokeErr, credential.AccessKey, target.project.ID)
 		}
 		return fmt.Errorf("failed to write the variables into '%s': %w\nThe new key was revoked; run the command again", envProject.Name, err)
@@ -301,7 +301,7 @@ func writeStorageCredentialEnv(target storageTarget, envProject project, existin
 }
 
 func storageKeysRevokeFlow(args []string) error {
-	const usage = "hubfly storage keys revoke <accessKey> [--yes] [--project <p>]"
+	const usage = "aqs storage keys revoke <accessKey> [--yes] [--project <p>]"
 	fs := newStorageFlags("keys revoke")
 	projectRef := storageProjectFlag(fs)
 	yes := storageYesFlag(fs)
@@ -329,7 +329,7 @@ func storageKeysRevokeFlow(args []string) error {
 		}
 	}
 	if found == nil {
-		return fmt.Errorf("access key '%s' not found in '%s' (list them with: hubfly storage keys --project %s)", accessKey, target.project.Name, target.project.ID)
+		return fmt.Errorf("access key '%s' not found in '%s' (list them with: aqs storage keys --project %s)", accessKey, target.project.Name, target.project.ID)
 	}
 	if found.RevokedAt != "" {
 		_, _ = fmt.Fprintf(rtOut, "Access key %s is already revoked.\n", accessKey)

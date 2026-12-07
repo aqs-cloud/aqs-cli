@@ -22,12 +22,12 @@ import (
 	"time"
 )
 
-// Object transfers for `hubfly storage put/get`. Bytes never pass through
+// Object transfers for `aqs storage put/get`. Bytes never pass through
 // the Dashboard: it returns a short-lived signed URL on the region's stream
 // host and the CLI streams the file to or from it.
 
 // storageMaxPutBytes is the regional stream host's limit for one signed PUT
-// (hubfly-storage internal/stream/handler.go). Larger files need an S3
+// (aqs-storage internal/stream/handler.go). Larger files need an S3
 // client with multipart upload.
 const storageMaxPutBytes = int64(20_000_000_000)
 
@@ -154,7 +154,7 @@ func (w storageCountingWriter) Write(p []byte) (int, error) {
 
 // storageTooLargeError explains the single-PUT limit.
 func storageTooLargeError(localPath string, size int64) error {
-	return fmt.Errorf("%s is %s; uploads through the CLI are limited to %s per file. Use an S3 client with multipart upload and a key from: hubfly storage keys create <name>",
+	return fmt.Errorf("%s is %s; uploads through the CLI are limited to %s per file. Use an S3 client with multipart upload and a key from: aqs storage keys create <name>",
 		localPath, formatBytes(size), formatBytes(storageMaxPutBytes))
 }
 
@@ -673,7 +673,7 @@ type transferPartialMeta struct {
 // transferPartialPath is the resumable partial file of dest (hidden, next
 // to it, so the final rename stays on one file system).
 func transferPartialPath(dest string) string {
-	return filepath.Join(filepath.Dir(dest), "."+filepath.Base(dest)+".hubfly-part")
+	return filepath.Join(filepath.Dir(dest), "."+filepath.Base(dest)+".aqs-part")
 }
 
 // transferDownloadFile downloads into dest through a partial file that

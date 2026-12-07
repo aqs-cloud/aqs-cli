@@ -20,23 +20,23 @@ import (
 // a half-written config.
 var credentialMu sync.Mutex
 
-const credentialService = "hubfly-cli"
+const credentialService = "aqs-cli"
 const credentialAccount = "default"
 
-func hubflyDir() string {
-	return filepath.Join(userHomeDir(), ".hubfly")
+func aqsDir() string {
+	return filepath.Join(userHomeDir(), ".aqs")
 }
 
 func keysDir() string {
-	return filepath.Join(hubflyDir(), "keys")
+	return filepath.Join(aqsDir(), "keys")
 }
 
 func tunnelsDir() string {
-	return filepath.Join(hubflyDir(), "tunnels")
+	return filepath.Join(aqsDir(), "tunnels")
 }
 
 func configPath() string {
-	return filepath.Join(hubflyDir(), "config.json")
+	return filepath.Join(aqsDir(), "config.json")
 }
 
 func userHomeDir() string {
@@ -50,7 +50,7 @@ func userHomeDir() string {
 func getToken() (string, error) {
 	credentialMu.Lock()
 	defer credentialMu.Unlock()
-	if token := strings.TrimSpace(os.Getenv("HUBFLY_TOKEN")); token != "" {
+	if token := strings.TrimSpace(os.Getenv("AQS_TOKEN")); token != "" {
 		return token, nil
 	}
 	if token, err := keyring.Get(credentialService, credentialAccount); err == nil {
@@ -65,14 +65,14 @@ func getToken() (string, error) {
 	}
 	var cfg storeConfig
 	if err := json.Unmarshal(content, &cfg); err != nil {
-		return "", fmt.Errorf("%s is unreadable (%v); run `hubfly login` to replace it", configPath(), err)
+		return "", fmt.Errorf("%s is unreadable (%v); run `aqs login` to replace it", configPath(), err)
 	}
 	return cfg.Token, nil
 }
 
-// tokenFromEnv reports whether the active token comes from HUBFLY_TOKEN.
+// tokenFromEnv reports whether the active token comes from AQS_TOKEN.
 func tokenFromEnv() bool {
-	return strings.TrimSpace(os.Getenv("HUBFLY_TOKEN")) != ""
+	return strings.TrimSpace(os.Getenv("AQS_TOKEN")) != ""
 }
 
 func setToken(token string) error {
@@ -83,7 +83,7 @@ func setToken(token string) error {
 		return nil
 	}
 	fmt.Fprintln(os.Stderr, "Warning: OS credential store is unavailable; saving the token in a mode-0600 fallback file.")
-	if err := os.MkdirAll(hubflyDir(), 0o700); err != nil {
+	if err := os.MkdirAll(aqsDir(), 0o700); err != nil {
 		return err
 	}
 	cfg := storeConfig{Token: token}
