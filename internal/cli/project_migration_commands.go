@@ -103,7 +103,7 @@ func parseMigrationOptions(args []string, rehome bool) (migrationOptions, error)
 	fs.StringVar(&o.ConfirmName, "confirm-name", "", "")
 	fs.BoolVar(&o.JSON, "json", false, "")
 	fs.DurationVar(&o.Timeout, "timeout", 30*time.Minute, "")
-	pos, err := parseRealtimeArgs(fs, args, "hubfly project migrate <project> --region <id> [--mode cold|warm] [--at RFC3339] [--max-freeze 10m] [--wait] [--yes --confirm-name <name>] [--json]")
+	pos, err := parseRealtimeArgs(fs, args, "aqs project migrate <project> --region <id> [--mode cold|warm] [--at RFC3339] [--max-freeze 10m] [--wait] [--yes --confirm-name <name>] [--json]")
 	if err != nil {
 		return o, err
 	}
@@ -311,14 +311,14 @@ func migrationFailureText(move projectMigrationView) string {
 		case "stayed_in_source":
 			b.WriteString("\nYour project still runs in " + regionLabel(move.Source) + ".")
 		case "needs_operator":
-			b.WriteString("\nHubfly support has been alerted; no action is needed from you.")
+			b.WriteString("\nAQS Cloud support has been alerted; no action is needed from you.")
 		}
 	}
 	if move.FailureFix != nil && *move.FailureFix != "" {
 		b.WriteString("\nFix: " + *move.FailureFix)
 	}
 	if move.Retryable != nil && *move.Retryable {
-		b.WriteString("\nRetry with: hubfly project migration retry " + move.ProjectName)
+		b.WriteString("\nRetry with: aqs project migration retry " + move.ProjectName)
 	}
 	return b.String()
 }
@@ -336,11 +336,11 @@ func migrationTerminalError(move projectMigrationView) (bool, error) {
 			message += ". " + *move.FailureFix
 		}
 		if move.Retryable != nil && *move.Retryable {
-			message += "\nRetry with: hubfly project migration retry " + move.ProjectName
+			message += "\nRetry with: aqs project migration retry " + move.ProjectName
 		}
 		return true, fmt.Errorf("migration %s %s: %s", move.ID, strings.ReplaceAll(move.Status, "_", " "), message)
 	case "awaiting_decision":
-		return true, errors.New("the move is waiting for your decision: use hubfly project migration continue freeze-now|keep-syncing|cancel " + move.ProjectName)
+		return true, errors.New("the move is waiting for your decision: use aqs project migration continue freeze-now|keep-syncing|cancel " + move.ProjectName)
 	}
 	return false, nil
 }
@@ -374,7 +374,7 @@ func waitForProjectMigration(token, projectID, migrationID string, timeout time.
 			permanent := errors.As(err, &apiErr) && apiErr.Status >= 400 && apiErr.Status < 500 && apiErr.Status != 408 && apiErr.Status != 429
 			failures++
 			if permanent || failures > 30 || time.Now().After(deadline) {
-				return last, lastRaw, fmt.Errorf("%w\nThe migration keeps running. Resume watching with: hubfly project migration watch <project>", projectMovesAPIError(err, "/projects/"+projectID))
+				return last, lastRaw, fmt.Errorf("%w\nThe migration keeps running. Resume watching with: aqs project migration watch <project>", projectMovesAPIError(err, "/projects/"+projectID))
 			}
 			backoff := min(time.Duration(failures)*interval, time.Minute)
 			if !quiet {
@@ -416,13 +416,13 @@ func waitForProjectMigration(token, projectID, migrationID string, timeout time.
 			return move, raw, terminalErr
 		}
 		if time.Now().After(deadline) {
-			return move, raw, errors.New("timed out waiting; the migration keeps running. Resume with: hubfly project migration watch " + move.ProjectName)
+			return move, raw, errors.New("timed out waiting; the migration keeps running. Resume with: aqs project migration watch " + move.ProjectName)
 		}
 		time.Sleep(interval)
 	}
 }
 
-const projectMigrationGroupUsage = "usage: hubfly project migration status|watch|retry|cancel|continue|move-back|dns|attestation <project> [--wait] [--json]"
+const projectMigrationGroupUsage = "usage: aqs project migration status|watch|retry|cancel|continue|move-back|dns|attestation <project> [--wait] [--json]"
 
 var projectMigrationActions = []string{"status", "watch", "retry", "cancel", "continue", "move-back", "dns", "attestation"}
 
@@ -463,7 +463,7 @@ func runProjectMigrationGroup(args []string) error {
 	name := fs.String("confirm-name", "", "")
 	migrationID := fs.String("migration-id", "", "")
 	timeout := fs.Duration("timeout", 30*time.Minute, "")
-	pos, err := parseRealtimeArgs(fs, rest, "hubfly project migration "+action+" <project>")
+	pos, err := parseRealtimeArgs(fs, rest, "aqs project migration "+action+" <project>")
 	if err != nil {
 		return err
 	}
@@ -541,7 +541,7 @@ func runProjectMigrationGroup(args []string) error {
 	}
 	if *wait && action != "dns" && action != "attestation" {
 		if result.ID == "" {
-			return fmt.Errorf("project '%s' has no region move to watch. Start one with: hubfly project migrate %s --region <id>", target.Name, target.Name)
+			return fmt.Errorf("project '%s' has no region move to watch. Start one with: aqs project migrate %s --region <id>", target.Name, target.Name)
 		}
 		if action == "status" && !*asJSON {
 			_, _ = fmt.Fprintf(rtErr, "Watching %s (Ctrl+C stops watching; the move continues).\n", result.ID)
@@ -566,7 +566,7 @@ func runProjectMigrationGroup(args []string) error {
 // --max-freeze, --mode) pass through to migrate.
 func projectMigrationRetry(args []string) error {
 	if len(args) == 0 || strings.HasPrefix(args[0], "-") {
-		return errors.New("usage: hubfly project migration retry <project> [--wait] [--yes --confirm-name <name>] [--json]")
+		return errors.New("usage: aqs project migration retry <project> [--wait] [--yes --confirm-name <name>] [--json]")
 	}
 	token, err := ensureAuth(true)
 	if err != nil {
@@ -581,14 +581,14 @@ func projectMigrationRetry(args []string) error {
 		return projectMovesAPIError(err, "/projects/"+target.ID)
 	}
 	if last.ID == "" || last.Target.ID == "" {
-		return fmt.Errorf("project '%s' has no earlier region move to retry. Start one with: hubfly project migrate %s --region <id>", target.Name, target.Name)
+		return fmt.Errorf("project '%s' has no earlier region move to retry. Start one with: aqs project migrate %s --region <id>", target.Name, target.Name)
 	}
 	switch last.Status {
 	case "failed", "rolled_back", "canceled":
 	case "completed":
 		return fmt.Errorf("the last move of '%s' completed; nothing to retry", target.Name)
 	default:
-		return fmt.Errorf("the move %s is still %s; watch it with: hubfly project migration watch %s", last.ID, strings.ReplaceAll(last.Status, "_", " "), target.Name)
+		return fmt.Errorf("the move %s is still %s; watch it with: aqs project migration watch %s", last.ID, strings.ReplaceAll(last.Status, "_", " "), target.Name)
 	}
 	if last.Retryable != nil && !*last.Retryable {
 		msg := "the last move failed for a reason a retry will not fix"

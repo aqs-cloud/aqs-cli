@@ -11,7 +11,7 @@ import (
 // (/api/v1/projects/{projectId}/transfer/…, /api/v1/project-transfers/…) and
 // the project history. Region migration routes (/migration/…, /rehome/…,
 // /migration-batches/…) go in the "Region migration" section at the end of
-// this file. Shapes follow hubfly-dashboard/shared/project-moves.ts; only
+// this file. Shapes follow aqs-dashboard/shared/project-moves.ts; only
 // the fields the CLI prints are decoded, and --json prints the raw `data`
 // object so no field is lost.
 

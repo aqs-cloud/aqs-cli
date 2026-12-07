@@ -44,7 +44,7 @@ func pmOffer() map[string]any {
 		"projects": []map[string]any{
 			{
 				"transferId": "ptr_1", "projectName": "web", "projectType": "cell",
-				"hosting": map[string]any{"hostnames": []string{"web.hubfly.app"}, "customDomains": []string{"acme.test"}, "mailDomains": []string{}, "buckets": 0, "containers": 2, "volumes": 1, "boxes": 0},
+				"hosting": map[string]any{"hostnames": []string{"web.aqs.app"}, "customDomains": []string{"acme.test"}, "mailDomains": []string{}, "buckets": 0, "containers": 2, "volumes": 1, "boxes": 0},
 				"members": []map[string]any{
 					{"userId": "u-bob", "name": "Bob", "email": "bob@example.test", "permissions": []string{"project:read"}, "credentials": []string{}},
 					{"userId": "u-eve", "name": "Eve", "email": "eve@example.test", "permissions": []string{"project:edit"}, "credentials": []string{"Personal access token"}},
@@ -115,7 +115,7 @@ func TestProjectHelpPrintsUsage(t *testing.T) {
 }
 
 func TestNormalizeProjectTransferToken(t *testing.T) {
-	for _, input := range []string{pmTestToken, " " + pmTestToken + "\n", "https://dashboard.hubfly.space/projects/transfers/" + pmTestToken, "https://dashboard.hubfly.space/projects/transfers/" + pmTestToken + "/"} {
+	for _, input := range []string{pmTestToken, " " + pmTestToken + "\n", "https://dashboard.aqscloud.online/projects/transfers/" + pmTestToken, "https://dashboard.aqscloud.online/projects/transfers/" + pmTestToken + "/"} {
 		if got, ok := normalizeProjectTransferToken(input); !ok || got != pmTestToken {
 			t.Fatalf("normalizeProjectTransferToken(%q) = %q, %v", input, got, ok)
 		}
@@ -282,7 +282,7 @@ func TestProjectTransferSessionRequiredPointsToDashboard(t *testing.T) {
 	if err == nil || exitCodeForError(err) != 3 {
 		t.Fatalf("error = %v (exit %d)", err, exitCodeForError(err))
 	}
-	if !strings.Contains(err.Error(), "https://dashboard.hubfly.space/projects/p-web") {
+	if !strings.Contains(err.Error(), "https://dashboard.aqscloud.online/projects/p-web") {
 		t.Fatalf("error lacks the dashboard link: %v", err)
 	}
 	if len(env.dash.find("POST", pmTestProject+"/transfer/create")) != 0 {
@@ -343,9 +343,9 @@ func TestProjectTransferStatus(t *testing.T) {
 
 func TestProjectTransferShow(t *testing.T) {
 	env := setupProjectMovesTest(t)
-	mustRun(t, "project", "transfers", "show", "https://dashboard.hubfly.space/projects/transfers/"+pmTestToken)
+	mustRun(t, "project", "transfers", "show", "https://dashboard.aqscloud.online/projects/transfers/"+pmTestToken)
 	out := env.out.String()
-	for _, part := range []string{"Alice offers you 2 project(s)", "web.hubfly.app", "acme.test", "Eve <eve@example.test> u-eve - credentials: Personal access token", "Acme (organization, --org org_1)", "not eligible: You are a viewer"} {
+	for _, part := range []string{"Alice offers you 2 project(s)", "web.aqs.app", "acme.test", "Eve <eve@example.test> u-eve - credentials: Personal access token", "Acme (organization, --org org_1)", "not eligible: You are a viewer"} {
 		if !strings.Contains(out, part) {
 			t.Fatalf("show output missing %q:\n%s", part, out)
 		}
@@ -445,7 +445,7 @@ func TestProjectTransferAcceptRefusals(t *testing.T) {
 		env := setupProjectMovesTest(t)
 		env.dash.on("GET", pmTestOfferAPI, pmAPIError(http.StatusNotFound, "TRANSFER_NOT_FOUND", "Transfer not found"))
 		err := runErr("project", "transfers", "accept", pmTestToken, "--personal", "--yes")
-		if err == nil || exitCodeForError(err) != 5 || !strings.Contains(err.Error(), "hubfly whoami") {
+		if err == nil || exitCodeForError(err) != 5 || !strings.Contains(err.Error(), "aqs whoami") {
 			t.Fatalf("error = %v", err)
 		}
 	})

@@ -12,38 +12,38 @@ import (
 	"text/tabwriter"
 )
 
-// `hubfly project`: the project list, project history and moving a project
+// `aqs project`: the project list, project history and moving a project
 // to another owner (transfers). Region migration commands (migrate,
 // migration, rehome) join the same group: add their usage lines to
 // projectUsageText and their cases to runProjectGroup.
 
 const projectUsageText = `Region moves:
-  hubfly project migrate <project> --region <id> [--mode cold|warm] [--at RFC3339] [--max-freeze 10m] [--wait] [--json]
-  hubfly project migration status|watch|retry|cancel|continue|move-back|dns|attestation <project> [--wait] [--json]
-  hubfly project rehome <project> --region <id> [--yes --confirm-name <name>] [--json]
+  aqs project migrate <project> --region <id> [--mode cold|warm] [--at RFC3339] [--max-freeze 10m] [--wait] [--json]
+  aqs project migration status|watch|retry|cancel|continue|move-back|dns|attestation <project> [--wait] [--json]
+  aqs project rehome <project> --region <id> [--yes --confirm-name <name>] [--json]
 
 Projects:
-  hubfly project list [--org <id|slug>] [--json]
-  hubfly project get <project> [--json]
-  hubfly project history <project> [--json]
+  aqs project list [--org <id|slug>] [--json]
+  aqs project get <project> [--json]
+  aqs project history <project> [--json]
 
 Global projects (gpj_…) span every region: list and get show them; deploy a Cell to one region
-with hubfly deploy --project gpj_… --region <region>.
+with aqs deploy --project gpj_… --region <region>.
 
-Transfers (give a project to another HubFly account or organization):
-  hubfly project transfer <project> --to <email> [--rotate-credentials] [--yes --confirm-name <name>] [--json]
-  hubfly project transfers [list] [--json]
-  hubfly project transfers status <project> [--json]
-  hubfly project transfers show <token> [--json]
-  hubfly project transfers accept <token> [--personal | --org <id|slug>] [--only <transferId>...]
+Transfers (give a project to another AQS Cloud account or organization):
+  aqs project transfer <project> --to <email> [--rotate-credentials] [--yes --confirm-name <name>] [--json]
+  aqs project transfers [list] [--json]
+  aqs project transfers status <project> [--json]
+  aqs project transfers show <token> [--json]
+  aqs project transfers accept <token> [--personal | --org <id|slug>] [--only <transferId>...]
                                           [--keep-member <userId|email>...] [--yes] [--json]
-  hubfly project transfers decline <token> [--yes]
-  hubfly project transfers cancel <project> [--yes] [--json]
+  aqs project transfers decline <token> [--yes]
+  aqs project transfers cancel <project> [--yes] [--json]
 
 <project> is a project id or name. <token> is the offer token from the transfer email, or the
 whole link. The owner changes at the next full hour after the offer is accepted.
 Starting, accepting, declining and cancelling a transfer may require a signed-in dashboard
-session: when HubFly refuses the CLI token, the command prints the dashboard page to use.`
+session: when AQS Cloud refuses the CLI token, the command prints the dashboard page to use.`
 
 func printProjectUsage() {
 	_, _ = fmt.Fprintln(rtOut, projectUsageText)
@@ -73,7 +73,7 @@ func runProjectGroup(args []string) error {
 	case "rehome":
 		return projectMigrateFlow(rest, true)
 	default:
-		return fmt.Errorf("unknown project command %q%s (run: hubfly project help)", command, didYouMean(command, []string{"list", "get", "history", "transfer", "transfers", "migrate", "migration", "rehome", "help"}))
+		return fmt.Errorf("unknown project command %q%s (run: aqs project help)", command, didYouMean(command, []string{"list", "get", "history", "transfer", "transfers", "migrate", "migration", "rehome", "help"}))
 	}
 }
 
@@ -102,7 +102,7 @@ func runProjectTransfersGroup(args []string) error {
 		if strings.HasPrefix(command, "-") {
 			return projectTransfersListFlow(args)
 		}
-		return fmt.Errorf("unknown project transfers command %q%s (run: hubfly project help)", command, didYouMean(command, []string{"list", "status", "show", "accept", "decline", "cancel"}))
+		return fmt.Errorf("unknown project transfers command %q%s (run: aqs project help)", command, didYouMean(command, []string{"list", "status", "show", "accept", "decline", "cancel"}))
 	}
 }
 
@@ -141,7 +141,7 @@ func resolveMoveProject(token, ref string) (project, error) {
 	}
 	switch len(byName) {
 	case 0:
-		return project{}, fmt.Errorf("project '%s' not found (list them with: hubfly projects)", ref)
+		return project{}, fmt.Errorf("project '%s' not found (list them with: aqs projects)", ref)
 	case 1:
 		return byName[0], nil
 	}
@@ -155,7 +155,7 @@ func projectDashboardURL(path string) string {
 
 // projectMovesAPIError adds a hint to the Dashboard errors of a transfer or
 // migration. dashboardPath is the web page where the same action can be
-// finished (used when HubFly refuses the CLI's token). The wrapped
+// finished (used when AQS Cloud refuses the CLI's token). The wrapped
 // *apiError keeps exit codes intact.
 func projectMovesAPIError(err error, dashboardPath string) error {
 	var apiErr *apiError
@@ -165,16 +165,16 @@ func projectMovesAPIError(err error, dashboardPath string) error {
 	hint := ""
 	switch apiErr.Code {
 	case "MOVE_SESSION_REQUIRED":
-		hint = "HubFly accepts this only from a signed-in dashboard session, not from an API or CLI token."
+		hint = "AQS Cloud accepts this only from a signed-in dashboard session, not from an API or CLI token."
 		if dashboardPath != "" {
 			hint += "\nContinue in the dashboard: " + projectDashboardURL(dashboardPath)
 		}
 	case "PROJECT_MOVES_DISABLED":
-		hint = "Project transfers and region moves are paused on HubFly right now; try again later."
+		hint = "Project transfers and region moves are paused on AQS Cloud right now; try again later."
 	case "PROJECT_LOCKED", "PROJECT_JOB_IN_PROGRESS":
-		hint = "Another transfer or move of this project is in progress; check it with: hubfly project history <project>"
+		hint = "Another transfer or move of this project is in progress; check it with: aqs project history <project>"
 	case "TRANSFER_NOT_FOUND":
-		hint = "The offer does not exist, is no longer open, or was sent to another email address than the account you are logged in with (check with: hubfly whoami)."
+		hint = "The offer does not exist, is no longer open, or was sent to another email address than the account you are logged in with (check with: aqs whoami)."
 	case "TRANSFER_EMAIL_NOT_VERIFIED":
 		hint = "Verify your account's email address in the dashboard first."
 	case "TRANSFER_FORBIDDEN":
@@ -303,7 +303,7 @@ func projectJobProgress(job *projectJobView) string {
 // project transfer
 // ---------------------------------------------------------------------------
 
-const projectTransferUsage = "hubfly project transfer <project> --to <email> [--rotate-credentials] [--yes --confirm-name <name>] [--json]"
+const projectTransferUsage = "aqs project transfer <project> --to <email> [--rotate-credentials] [--yes --confirm-name <name>] [--json]"
 
 type projectTransferOptions struct {
 	projectRef  string
@@ -420,8 +420,8 @@ func projectTransferFlow(args []string) error {
 		return printProjectMovesRaw(raw)
 	}
 	_, _ = fmt.Fprintf(rtOut, "Offer sent to %s. It expires %s.\n", view.RecipientEmail, storageExpiry(view.ExpiresAt))
-	_, _ = fmt.Fprintln(rtOut, "The recipient accepts from the link in their email, or with: hubfly project transfers accept <token>")
-	_, _ = fmt.Fprintf(rtOut, "Check it with: hubfly project transfers status %s\n", target.ID)
+	_, _ = fmt.Fprintln(rtOut, "The recipient accepts from the link in their email, or with: aqs project transfers accept <token>")
+	_, _ = fmt.Fprintf(rtOut, "Check it with: aqs project transfers status %s\n", target.ID)
 	return nil
 }
 
@@ -442,7 +442,7 @@ func printProjectTransferPreview(w io.Writer, preview projectTransferPreview, re
 // ---------------------------------------------------------------------------
 
 func projectTransfersListFlow(args []string) error {
-	const usage = "hubfly project transfers [list] [--json]"
+	const usage = "aqs project transfers [list] [--json]"
 	fs := newProjectFlags("transfers list")
 	asJSON := fs.Bool("json", false, "")
 	positionals, err := parseRealtimeArgs(fs, args, usage)
@@ -475,7 +475,7 @@ func projectTransfersListFlow(args []string) error {
 			_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\t%s\n", item.ProjectName, valueOrDash(item.ProjectType), item.SenderName, item.Status, storageExpiry(item.ExpiresAt), item.TransferID)
 		}
 		_ = tw.Flush()
-		_, _ = fmt.Fprintln(rtOut, "Accept with the link in the offer email, or: hubfly project transfers accept <token>")
+		_, _ = fmt.Fprintln(rtOut, "Accept with the link in the offer email, or: aqs project transfers accept <token>")
 	}
 	if len(list.Outgoing) > 0 {
 		if len(list.Incoming) > 0 {
@@ -504,7 +504,7 @@ func projectTransferRecipient(view projectTransferView) string {
 }
 
 func projectTransferStatusFlow(args []string) error {
-	const usage = "hubfly project transfers status <project> [--json]"
+	const usage = "aqs project transfers status <project> [--json]"
 	fs := newProjectFlags("transfers status")
 	asJSON := fs.Bool("json", false, "")
 	positionals, err := parseRealtimeArgs(fs, args, usage)
@@ -567,7 +567,7 @@ func printProjectTransferView(view projectTransferView) {
 }
 
 func projectTransferShowFlow(args []string) error {
-	const usage = "hubfly project transfers show <token> [--json]"
+	const usage = "aqs project transfers show <token> [--json]"
 	fs := newProjectFlags("transfers show")
 	asJSON := fs.Bool("json", false, "")
 	positionals, err := parseRealtimeArgs(fs, args, usage)
@@ -648,7 +648,7 @@ func projectTransferDestinationLabel(destination projectTransferDestination) str
 // project transfers accept | decline | cancel
 // ---------------------------------------------------------------------------
 
-const projectTransferAcceptUsage = "hubfly project transfers accept <token> [--personal | --org <id|slug>] [--only <transferId>...] [--keep-member <userId|email>...] [--yes] [--json]"
+const projectTransferAcceptUsage = "aqs project transfers accept <token> [--personal | --org <id|slug>] [--only <transferId>...] [--keep-member <userId|email>...] [--yes] [--json]"
 
 func projectTransferAcceptFlow(args []string) error {
 	fs := newProjectFlags("transfers accept")
@@ -889,7 +889,7 @@ func printProjectTransferAcceptancePreview(w io.Writer, preview projectTransferA
 }
 
 func projectTransferDeclineFlow(args []string) error {
-	const usage = "hubfly project transfers decline <token> [--yes]"
+	const usage = "aqs project transfers decline <token> [--yes]"
 	fs := newProjectFlags("transfers decline")
 	yes := projectYesFlag(fs)
 	positionals, err := parseRealtimeArgs(fs, args, usage)
@@ -922,7 +922,7 @@ func projectTransferDeclineFlow(args []string) error {
 }
 
 func projectTransferCancelFlow(args []string) error {
-	const usage = "hubfly project transfers cancel <project> [--yes] [--json]"
+	const usage = "aqs project transfers cancel <project> [--yes] [--json]"
 	fs := newProjectFlags("transfers cancel")
 	yes := projectYesFlag(fs)
 	asJSON := fs.Bool("json", false, "")
@@ -963,7 +963,7 @@ func projectTransferCancelFlow(args []string) error {
 		return nil
 	}
 	_, _ = fmt.Fprintf(rtOut, "Canceling the transfer of '%s': the owner change is being rolled back (%s).\n", view.ProjectName, projectJobProgress(view.Job))
-	_, _ = fmt.Fprintf(rtOut, "Check it with: hubfly project transfers status %s\n", target.ID)
+	_, _ = fmt.Fprintf(rtOut, "Check it with: aqs project transfers status %s\n", target.ID)
 	return nil
 }
 
@@ -972,7 +972,7 @@ func projectTransferCancelFlow(args []string) error {
 // ---------------------------------------------------------------------------
 
 func projectHistoryFlow(args []string) error {
-	const usage = "hubfly project history <project> [--json]"
+	const usage = "aqs project history <project> [--json]"
 	fs := newProjectFlags("history")
 	asJSON := fs.Bool("json", false, "")
 	positionals, err := parseRealtimeArgs(fs, args, usage)
