@@ -1,7 +1,7 @@
 param([Parameter(Mandatory = $true)][string]$BinaryPath)
 
 $ErrorActionPreference = 'Stop'
-$testDir = Join-Path ([IO.Path]::GetTempPath()) ('hubfly-installer-test-' + [Guid]::NewGuid().ToString('N'))
+$testDir = Join-Path ([IO.Path]::GetTempPath()) ('aqs-installer-test-' + [Guid]::NewGuid().ToString('N'))
 $originalUserPath = [Environment]::GetEnvironmentVariable('Path', 'User')
 $originalProcessPath = $env:Path
 $installerTestCorruptChecksum = $false
@@ -9,9 +9,9 @@ New-Item -ItemType Directory -Path $testDir | Out-Null
 try {
     $stage = Join-Path $testDir 'stage'
     New-Item -ItemType Directory -Path $stage | Out-Null
-    Copy-Item -LiteralPath $BinaryPath -Destination (Join-Path $stage 'hubfly.exe')
+    Copy-Item -LiteralPath $BinaryPath -Destination (Join-Path $stage 'aqs.exe')
     $installerTestArchive = Join-Path $testDir 'release.zip'
-    Compress-Archive -LiteralPath (Join-Path $stage 'hubfly.exe') -DestinationPath $installerTestArchive
+    Compress-Archive -LiteralPath (Join-Path $stage 'aqs.exe') -DestinationPath $installerTestArchive
 
     # Supply local release fixtures so this test does not install a published CLI.
     function Invoke-WebRequest {
@@ -29,8 +29,8 @@ try {
 
     $installDir = Join-Path $testDir 'install with spaces'
     & "$PSScriptRoot/../install.ps1" -InstallDir $installDir
-    if (-not (Test-Path -LiteralPath (Join-Path $installDir 'hubfly.exe'))) {
-        throw 'Installer did not create hubfly.exe'
+    if (-not (Test-Path -LiteralPath (Join-Path $installDir 'aqs.exe'))) {
+        throw 'Installer did not create aqs.exe'
     }
     if (($env:Path -split ';') -notcontains $installDir) { throw 'Installer did not update PATH' }
 

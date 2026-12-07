@@ -15,5 +15,5 @@ const (
 
 // UserAgent identifies the CLI build on outgoing HTTP requests.
 func UserAgent() string {
-	return "hubfly-cli/" + Version + " (" + runtime.GOOS + "/" + runtime.GOARCH + ")"
+	return "aqs-cli/" + Version + " (" + runtime.GOOS + "/" + runtime.GOARCH + ")"
 }
