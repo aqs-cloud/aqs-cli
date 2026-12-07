@@ -22,33 +22,33 @@ func runContainerGroup(args []string) error {
 		return containerListFlow(rest)
 	case "inspect", "info":
 		if len(rest) < 1 {
-			return errors.New("usage: hubfly container inspect <containerIdOrName>")
+			return errors.New("usage: aqs container inspect <containerIdOrName>")
 		}
 		return containerInspectFlow(rest[0])
 	case "start":
 		if len(rest) < 1 {
-			return errors.New("usage: hubfly container start <containerIdOrName>")
+			return errors.New("usage: aqs container start <containerIdOrName>")
 		}
 		return containerControlFlow(rest[0], "start")
 	case "stop":
 		if len(rest) < 1 {
-			return errors.New("usage: hubfly container stop <containerIdOrName>")
+			return errors.New("usage: aqs container stop <containerIdOrName>")
 		}
 		return containerControlFlow(rest[0], "stop")
 	case "restart":
 		if len(rest) < 1 {
-			return errors.New("usage: hubfly container restart <containerIdOrName>")
+			return errors.New("usage: aqs container restart <containerIdOrName>")
 		}
 		return containerControlFlow(rest[0], "restart")
 	case "delete", "rm":
 		if len(rest) < 1 {
-			return errors.New("usage: hubfly container delete <containerIdOrName> [--yes|-y]")
+			return errors.New("usage: aqs container delete <containerIdOrName> [--yes|-y]")
 		}
 		autoConfirm := len(rest) > 1 && (rest[1] == "--yes" || rest[1] == "-y" || rest[1] == "-f" || rest[1] == "--force")
 		return containerDeleteFlow(rest[0], autoConfirm)
 	case "logs":
 		if len(rest) < 1 {
-			return errors.New("usage: hubfly container logs <containerIdOrName> [--follow|-f]")
+			return errors.New("usage: aqs container logs <containerIdOrName> [--follow|-f]")
 		}
 		return containerLogsFlow(rest[0], len(rest) > 1 && (rest[1] == "--follow" || rest[1] == "-f"))
 	case "ssh":
@@ -58,15 +58,15 @@ func runContainerGroup(args []string) error {
 		if len(rest) >= 3 && rest[1] == "--" {
 			return execFlow(rest[0], rest[2:], 55*time.Second)
 		}
-		return errors.New("usage: hubfly container ssh <containerIdOrName> [-- <cmd> [args...]]")
+		return errors.New("usage: aqs container ssh <containerIdOrName> [-- <cmd> [args...]]")
 	case "exec":
 		if len(rest) < 3 || rest[1] != "--" {
-			return errors.New("usage: hubfly container exec <containerIdOrName> -- <cmd> [args...]")
+			return errors.New("usage: aqs container exec <containerIdOrName> -- <cmd> [args...]")
 		}
 		return execFlow(rest[0], rest[2:], 55*time.Second)
 	case "tunnel":
 		if len(rest) != 3 {
-			return errors.New("usage: hubfly container tunnel <containerIdOrName> <localPort> <targetPort>")
+			return errors.New("usage: aqs container tunnel <containerIdOrName> <localPort> <targetPort>")
 		}
 		return runLegacyTunnel(rest)
 	default:
@@ -370,7 +370,7 @@ const (
 	containerNotRunning      = "CONTAINER_NOT_RUNNING"
 	containerSleeping        = "CONTAINER_SLEEPING"
 	containerRuntimeMissing  = "runtime_missing"
-	containerStoppedFollowUp = "start it with 'hubfly container start %s'"
+	containerStoppedFollowUp = "start it with 'aqs container start %s'"
 )
 
 // containerRuntimeError is the friendly form of the engine's precise container
@@ -420,7 +420,7 @@ func friendlyContainerRuntimeError(err error, container, operation string) error
 	case containerNotRunning:
 		out.exitCode = exitContainerNotRunning
 		if apiErrorDetail(apiErr, "reason") == containerRuntimeMissing {
-			out.message = fmt.Sprintf("container %s has no runtime in its region, so %s are unavailable; start or redeploy it ('hubfly container start %s')", container, operation, container)
+			out.message = fmt.Sprintf("container %s has no runtime in its region, so %s are unavailable; start or redeploy it ('aqs container start %s')", container, operation, container)
 		} else {
 			out.message = fmt.Sprintf("container %s is stopped, so %s are unavailable; "+containerStoppedFollowUp, container, operation, container)
 		}

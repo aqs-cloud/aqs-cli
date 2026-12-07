@@ -9,10 +9,10 @@ import (
 	"time"
 )
 
-const cliAuthURL = "https://dashboard.hubfly.space/cli/auth"
+const cliAuthURL = "https://dashboard.aqscloud.online/cli/auth"
 
 func authRequiredError() error {
-	return fmt.Errorf("authentication required; open %s to create a token, then run hubfly login --token <token>", cliAuthURL)
+	return fmt.Errorf("authentication required; open %s to create a token, then run aqs login --token <token>", cliAuthURL)
 }
 
 func login(providedToken string) error {
@@ -56,9 +56,9 @@ func login(providedToken string) error {
 			var apiErr *apiError
 			if errors.As(pollErr, &apiErr) && apiErr.Status == 410 {
 				if apiErr.Code == "DEVICE_CODE_USED" {
-					return errors.New("this login code was already used (the response may have been lost); run `hubfly login` again")
+					return errors.New("this login code was already used (the response may have been lost); run `aqs login` again")
 				}
-				return errors.New("the login code expired; run `hubfly login` again")
+				return errors.New("the login code expired; run `aqs login` again")
 			}
 			// Keep polling through short network blips; the shared HTTP
 			// layer already retried connect failures.
@@ -83,7 +83,7 @@ func login(providedToken string) error {
 		fmt.Printf("Successfully logged in as %s (%s)\n", u.Name, u.Email)
 		return nil
 	}
-	return errors.New("device login timed out; run `hubfly login` again")
+	return errors.New("device login timed out; run `aqs login` again")
 }
 
 func openBrowser(target string) error {
@@ -130,14 +130,14 @@ func ensureAuth(silent bool) (string, error) {
 		if tokenFromEnv() {
 			// Deleting the stored session would not help: the environment
 			// variable wins on every run.
-			return "", fmt.Errorf("the token in HUBFLY_TOKEN was rejected (%w); create a new one at %s", err, cliAuthURL)
+			return "", fmt.Errorf("the token in AQS_TOKEN was rejected (%w); create a new one at %s", err, cliAuthURL)
 		}
 		if !silent {
 			fmt.Println("Session expired or invalid.")
 		}
 		_ = deleteToken()
 		if !isInteractiveShell() {
-			return "", fmt.Errorf("your session has expired or was revoked; run `hubfly login` (or set HUBFLY_TOKEN; create a token at %s): %w", cliAuthURL, err)
+			return "", fmt.Errorf("your session has expired or was revoked; run `aqs login` (or set AQS_TOKEN; create a token at %s): %w", cliAuthURL, err)
 		}
 		if loginErr := login(""); loginErr != nil {
 			return "", loginErr

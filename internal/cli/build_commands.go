@@ -21,7 +21,7 @@ type buildCommandOptions struct {
 
 func runBuildCommand(args []string) error {
 	if len(args) == 0 {
-		return fmt.Errorf("usage: hubfly build <init|validate|edit|explain>")
+		return fmt.Errorf("usage: aqs build <init|validate|edit|explain>")
 	}
 
 	switch args[0] {
@@ -58,9 +58,9 @@ func parseBuildCommandOptions(command string, args []string) (buildCommandOption
 	var opts buildCommandOptions
 	fs := flag.NewFlagSet("build "+command, flag.ContinueOnError)
 	fs.SetOutput(io.Discard)
-	fs.StringVar(&opts.ConfigPath, "config", "", "path to hubfly.build.json or a project directory")
+	fs.StringVar(&opts.ConfigPath, "config", "", "path to aqs.build.json or a project directory")
 	fs.StringVar(&opts.DockerfilePath, "dockerfile", "", "set build.mode=dockerfile and the Dockerfile path")
-	fs.StringVar(&opts.BuilderVersion, "builder-version", "", "pin a specific hubfly-builder release tag")
+	fs.StringVar(&opts.BuilderVersion, "builder-version", "", "pin a specific aqs-builder release tag")
 	fs.BoolVar(&opts.Force, "force", false, "overwrite the current config with defaults during init")
 	fs.BoolVar(&opts.PrintOnly, "print", false, "print the resulting config instead of a short summary")
 	fs.BoolVar(&opts.JSON, "json", false, "emit JSON output where supported")

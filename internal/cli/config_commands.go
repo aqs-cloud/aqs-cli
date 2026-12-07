@@ -14,7 +14,7 @@ import (
 
 func configFlow(args []string) error {
 	if len(args) == 0 {
-		return errors.New("usage: hubfly config <validate|migrate|explain>")
+		return errors.New("usage: aqs config <validate|migrate|explain>")
 	}
 	if args[0] == "validate" || args[0] == "explain" {
 		return runBuildCommand(append([]string{args[0]}, args[1:]...))
@@ -24,7 +24,7 @@ func configFlow(args []string) error {
 	}
 	fs := flag.NewFlagSet("config migrate", flag.ContinueOnError)
 	fs.SetOutput(io.Discard)
-	configPath := fs.String("config", "", "path to hubfly.build.json")
+	configPath := fs.String("config", "", "path to aqs.build.json")
 	if err := fs.Parse(args[1:]); err != nil {
 		return err
 	}
