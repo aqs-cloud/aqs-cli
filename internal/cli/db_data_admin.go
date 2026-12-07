@@ -8,7 +8,7 @@ import (
 	"text/tabwriter"
 )
 
-// `hubfly db databases|users|tokens|extensions`: logical databases and
+// `aqs db databases|users|tokens|extensions`: logical databases and
 // users (PostgreSQL, MySQL), access tokens (SQLite/libSQL) and extensions
 // (PostgreSQL).
 
@@ -17,7 +17,7 @@ import (
 // ---------------------------------------------------------------------------
 
 func dbdDatabasesListFlow(args []string) error {
-	const usage = "hubfly db databases [list] <db> [--project <id|name>] [--json]"
+	const usage = "aqs db databases [list] <db> [--project <id|name>] [--json]"
 	fs := newRealtimeFlags("db databases list")
 	projectRef := fs.String("project", "", "")
 	asJSON := fs.Bool("json", false, "")
@@ -43,7 +43,7 @@ func dbdDatabasesListFlow(args []string) error {
 		return rtPrintJSON(databases)
 	}
 	if len(databases) == 0 {
-		_, _ = fmt.Fprintf(rtOut, "No databases on '%s'. Create one with: hubfly db databases create %s <name>\n", target.name(), target.name())
+		_, _ = fmt.Fprintf(rtOut, "No databases on '%s'. Create one with: aqs db databases create %s <name>\n", target.name(), target.name())
 		return nil
 	}
 	tw := tabwriter.NewWriter(rtOut, 0, 2, 2, ' ', 0)
@@ -67,7 +67,7 @@ func dbdDatabasesListFlow(args []string) error {
 }
 
 func dbdDatabasesCreateFlow(args []string) error {
-	const usage = "hubfly db databases create <db> <name> [--owner <user>] [--project <id|name>] [--json]"
+	const usage = "aqs db databases create <db> <name> [--owner <user>] [--project <id|name>] [--json]"
 	fs := newRealtimeFlags("db databases create")
 	projectRef := fs.String("project", "", "")
 	owner := fs.String("owner", "", "")
@@ -102,12 +102,12 @@ func dbdDatabasesCreateFlow(args []string) error {
 	} else {
 		_, _ = fmt.Fprintf(rtOut, "Created database '%s' on '%s' (owner %s).\n", name, target.name(), ownerText)
 	}
-	_, _ = fmt.Fprintf(rtOut, "Connect to it with: hubfly db url %s --database %s\n", target.name(), name)
+	_, _ = fmt.Fprintf(rtOut, "Connect to it with: aqs db url %s --database %s\n", target.name(), name)
 	return nil
 }
 
 func dbdDatabasesDeleteFlow(args []string) error {
-	const usage = "hubfly db databases delete <db> <name> [--force] [--project <id|name>] [--yes]"
+	const usage = "aqs db databases delete <db> <name> [--force] [--project <id|name>] [--yes]"
 	fs := newRealtimeFlags("db databases delete")
 	projectRef := fs.String("project", "", "")
 	force := fs.Bool("force", false, "")
@@ -140,7 +140,7 @@ func dbdDatabasesDeleteFlow(args []string) error {
 	}
 	switch {
 	case found == nil:
-		return fmt.Errorf("database '%s' not found on '%s' (list them with: hubfly db databases %s)", name, target.name(), target.name())
+		return fmt.Errorf("database '%s' not found on '%s' (list them with: aqs db databases %s)", name, target.name(), target.name())
 	case found.IsDefault || name == target.defaultDatabase():
 		return fmt.Errorf("'%s' is the default database of '%s' and cannot be dropped", name, target.name())
 	case found.IsSystem:
@@ -150,7 +150,7 @@ func dbdDatabasesDeleteFlow(args []string) error {
 	if *force {
 		sessions = "Sessions connected to it are disconnected first (--force)."
 	}
-	message := fmt.Sprintf("This permanently drops database '%s' on '%s' and every table in it. There are no automatic backups (export it first with: hubfly db export %s --database %s). %s",
+	message := fmt.Sprintf("This permanently drops database '%s' on '%s' and every table in it. There are no automatic backups (export it first with: aqs db export %s --database %s). %s",
 		name, target.name(), target.name(), name, sessions)
 	confirmed, err := dbdConfirmTyped(*yes, message, name, "drop the database")
 	if err != nil {
@@ -181,7 +181,7 @@ var dbdPresetLabels = map[string]string{
 	"read_only":  "read only",
 	"read_write": "read & write",
 	"admin":      "admin",
-	"custom":     "custom (changed outside HubFly)",
+	"custom":     "custom (changed outside AQS Cloud)",
 }
 
 func dbdPresetLabel(preset string) string {
@@ -248,7 +248,7 @@ func dbdBindingProjects(bindings []dbdUserBinding) string {
 }
 
 func dbdUsersListFlow(args []string) error {
-	const usage = "hubfly db users [list] <db> [--project <id|name>] [--json]"
+	const usage = "aqs db users [list] <db> [--project <id|name>] [--json]"
 	fs := newRealtimeFlags("db users list")
 	projectRef := fs.String("project", "", "")
 	asJSON := fs.Bool("json", false, "")
@@ -274,7 +274,7 @@ func dbdUsersListFlow(args []string) error {
 		return rtPrintJSON(users)
 	}
 	if len(users) == 0 {
-		_, _ = fmt.Fprintf(rtOut, "No users on '%s' yet. Create one with: hubfly db users create %s <name>\n", target.name(), target.name())
+		_, _ = fmt.Fprintf(rtOut, "No users on '%s' yet. Create one with: aqs db users create %s <name>\n", target.name(), target.name())
 		return nil
 	}
 	tw := tabwriter.NewWriter(rtOut, 0, 2, 2, ' ', 0)
@@ -315,11 +315,11 @@ func dbdPrintPasswordOnce(user, password string, rotated bool) {
 	if rotated {
 		verb = "rotated"
 	}
-	_, _ = fmt.Fprintf(rtErr, "Warning: the password of '%s' is printed once, now that it was %s; HubFly cannot show it again. Store it securely.\n", user, verb)
+	_, _ = fmt.Fprintf(rtErr, "Warning: the password of '%s' is printed once, now that it was %s; AQS Cloud cannot show it again. Store it securely.\n", user, verb)
 }
 
 func dbdUsersCreateFlow(args []string) error {
-	const usage = "hubfly db users create <db> <name> [--preset read_only|read_write|admin] [--databases <a,b>|--all-databases] [--project <id|name>] [--json]"
+	const usage = "aqs db users create <db> <name> [--preset read_only|read_write|admin] [--databases <a,b>|--all-databases] [--project <id|name>] [--json]"
 	fs := newRealtimeFlags("db users create")
 	projectRef := fs.String("project", "", "")
 	presetText := fs.String("preset", "read_write", "")
@@ -375,7 +375,7 @@ func dbdUsersCreateFlow(args []string) error {
 }
 
 func dbdUsersUpdateFlow(args []string) error {
-	const usage = "hubfly db users update <db> <name> [--preset <preset>] [--databases <a,b>|--all-databases] [--project <id|name>] [--json]"
+	const usage = "aqs db users update <db> <name> [--preset <preset>] [--databases <a,b>|--all-databases] [--project <id|name>] [--json]"
 	fs := newRealtimeFlags("db users update")
 	projectRef := fs.String("project", "", "")
 	var presetText rtOptString
@@ -421,7 +421,7 @@ func dbdUsersUpdateFlow(args []string) error {
 	}
 	current := dbdFindUser(users, name)
 	if current == nil {
-		return fmt.Errorf("user '%s' not found on '%s' (list them with: hubfly db users %s)", name, target.name(), target.name())
+		return fmt.Errorf("user '%s' not found on '%s' (list them with: aqs db users %s)", name, target.name(), target.name())
 	}
 	if current.IsPrimary {
 		return fmt.Errorf("'%s' is the primary admin user of '%s'; its access cannot be changed", name, target.name())
@@ -429,7 +429,7 @@ func dbdUsersUpdateFlow(args []string) error {
 	// The API replaces the user's grants: keep what the flags do not change.
 	if preset == "" {
 		if current.Preset == "custom" || dbdPresetLabels[current.Preset] == "" {
-			return fmt.Errorf("invalid arguments: '%s' has custom privileges (changed outside HubFly); choose one with --preset read_only|read_write|admin", name)
+			return fmt.Errorf("invalid arguments: '%s' has custom privileges (changed outside AQS Cloud); choose one with --preset read_only|read_write|admin", name)
 		}
 		preset = current.Preset
 	}
@@ -461,7 +461,7 @@ func dbdUsersUpdateFlow(args []string) error {
 }
 
 func dbdUsersDeleteFlow(args []string) error {
-	const usage = "hubfly db users delete <db> <name> [--reassign-to <user>] [--project <id|name>] [--yes]"
+	const usage = "aqs db users delete <db> <name> [--reassign-to <user>] [--project <id|name>] [--yes]"
 	fs := newRealtimeFlags("db users delete")
 	projectRef := fs.String("project", "", "")
 	reassignTo := fs.String("reassign-to", "", "")
@@ -488,10 +488,10 @@ func dbdUsersDeleteFlow(args []string) error {
 	}
 	user := dbdFindUser(users, name)
 	if user == nil {
-		return fmt.Errorf("user '%s' not found on '%s' (list them with: hubfly db users %s)", name, target.name(), target.name())
+		return fmt.Errorf("user '%s' not found on '%s' (list them with: aqs db users %s)", name, target.name(), target.name())
 	}
 	if user.IsPrimary {
-		return fmt.Errorf("'%s' is the primary admin user of '%s' and cannot be deleted (rotate its password with: hubfly db credentials rotate %s)", name, target.name(), target.name())
+		return fmt.Errorf("'%s' is the primary admin user of '%s' and cannot be deleted (rotate its password with: aqs db credentials rotate %s)", name, target.name(), target.name())
 	}
 	heir := strings.TrimSpace(*reassignTo)
 	if heir == name {
@@ -524,7 +524,7 @@ func dbdUsersDeleteFlow(args []string) error {
 }
 
 func dbdUsersRotateFlow(args []string) error {
-	const usage = "hubfly db users rotate <db> <name> [--project <id|name>] [--yes] [--json]"
+	const usage = "aqs db users rotate <db> <name> [--project <id|name>] [--yes] [--json]"
 	fs := newRealtimeFlags("db users rotate")
 	projectRef := fs.String("project", "", "")
 	yes := fs.Bool("yes", false, "")
@@ -551,10 +551,10 @@ func dbdUsersRotateFlow(args []string) error {
 	}
 	user := dbdFindUser(users, name)
 	if user == nil {
-		return fmt.Errorf("user '%s' not found on '%s' (list them with: hubfly db users %s)", name, target.name(), target.name())
+		return fmt.Errorf("user '%s' not found on '%s' (list them with: aqs db users %s)", name, target.name(), target.name())
 	}
 	if user.IsPrimary {
-		return fmt.Errorf("'%s' is the primary admin user of '%s'; rotate its password with: hubfly db credentials rotate %s", name, target.name(), target.name())
+		return fmt.Errorf("'%s' is the primary admin user of '%s'; rotate its password with: aqs db credentials rotate %s", name, target.name(), target.name())
 	}
 	question := fmt.Sprintf("Rotate the password of user '%s' on '%s'? Open connections stay open; new connections need the new password.", name, target.name())
 	bindings := dbdUserAppBindings(target, name)
@@ -599,7 +599,7 @@ func dbdTokenAccessLabel(access string) string {
 }
 
 func dbdTokensListFlow(args []string) error {
-	const usage = "hubfly db tokens [list] <db> [--project <id|name>] [--json]"
+	const usage = "aqs db tokens [list] <db> [--project <id|name>] [--json]"
 	fs := newRealtimeFlags("db tokens list")
 	projectRef := fs.String("project", "", "")
 	asJSON := fs.Bool("json", false, "")
@@ -625,7 +625,7 @@ func dbdTokensListFlow(args []string) error {
 		return rtPrintJSON(tokens)
 	}
 	if len(tokens) == 0 {
-		_, _ = fmt.Fprintf(rtOut, "No tokens on '%s'. Create one with: hubfly db tokens create %s <name>\n", target.name(), target.name())
+		_, _ = fmt.Fprintf(rtOut, "No tokens on '%s'. Create one with: aqs db tokens create %s <name>\n", target.name(), target.name())
 		return nil
 	}
 	tw := tabwriter.NewWriter(rtOut, 0, 2, 2, ' ', 0)
@@ -645,7 +645,7 @@ func dbdTokensListFlow(args []string) error {
 }
 
 func dbdTokensCreateFlow(args []string) error {
-	const usage = "hubfly db tokens create <db> <name> [--access read_only|full_access] [--expires <days>] [--project <id|name>] [--json]"
+	const usage = "aqs db tokens create <db> <name> [--access read_only|full_access] [--expires <days>] [--project <id|name>] [--json]"
 	fs := newRealtimeFlags("db tokens create")
 	projectRef := fs.String("project", "", "")
 	accessText := fs.String("access", "full_access", "")
@@ -685,7 +685,7 @@ func dbdTokensCreateFlow(args []string) error {
 	if err != nil {
 		return target.apiError(err)
 	}
-	_, _ = fmt.Fprintf(rtErr, "Warning: token '%s' is printed once, now; HubFly cannot show it again. Store it securely.\n", created.Token.Name)
+	_, _ = fmt.Fprintf(rtErr, "Warning: token '%s' is printed once, now; AQS Cloud cannot show it again. Store it securely.\n", created.Token.Name)
 	if *asJSON {
 		return rtPrintJSON(created)
 	}
@@ -704,7 +704,7 @@ func dbdTokensCreateFlow(args []string) error {
 }
 
 func dbdTokensRevokeFlow(args []string) error {
-	const usage = "hubfly db tokens revoke <db> <tokenId> [--project <id|name>] [--yes]"
+	const usage = "aqs db tokens revoke <db> <tokenId> [--project <id|name>] [--yes]"
 	fs := newRealtimeFlags("db tokens revoke")
 	projectRef := fs.String("project", "", "")
 	yes := fs.Bool("yes", false, "")
@@ -732,7 +732,7 @@ func dbdTokensRevokeFlow(args []string) error {
 	if err != nil {
 		return err
 	}
-	question := fmt.Sprintf("Revoke token '%s' (%s) on '%s'? SQLite (libSQL) cannot revoke a single token: this rotates the signing key and invalidates EVERY token of the instance. Apps connected with hubfly db bind get a new token (redeploy them); other apps lose access until you create new tokens for them.",
+	question := fmt.Sprintf("Revoke token '%s' (%s) on '%s'? SQLite (libSQL) cannot revoke a single token: this rotates the signing key and invalidates EVERY token of the instance. Apps connected with aqs db bind get a new token (redeploy them); other apps lose access until you create new tokens for them.",
 		token.Name, token.ID, target.name())
 	confirmed, err := dbdConfirm(*yes, question, "revoke every token")
 	if err != nil {
@@ -776,7 +776,7 @@ func dbdPickToken(tokens []dbdToken, ref, instanceName string) (dbdToken, error)
 		}
 		return dbdToken{}, fmt.Errorf("token name '%s' is ambiguous (%s); use the id", ref, strings.Join(ids, ", "))
 	}
-	return dbdToken{}, fmt.Errorf("token '%s' not found on '%s' (list them with: hubfly db tokens %s)", ref, instanceName, instanceName)
+	return dbdToken{}, fmt.Errorf("token '%s' not found on '%s' (list them with: aqs db tokens %s)", ref, instanceName, instanceName)
 }
 
 // ---------------------------------------------------------------------------
@@ -795,7 +795,7 @@ func dbdExtensionsDatabase(target dbdTarget, database string) string {
 }
 
 func dbdExtensionsListFlow(args []string) error {
-	const usage = "hubfly db extensions [list] <db> [--database <name>] [--project <id|name>] [--json]"
+	const usage = "aqs db extensions [list] <db> [--database <name>] [--project <id|name>] [--json]"
 	fs := newRealtimeFlags("db extensions list")
 	projectRef := fs.String("project", "", "")
 	database := fs.String("database", "", "")
@@ -851,7 +851,7 @@ func dbdFindExtension(extensions []dbdExtension, name string) *dbdExtension {
 }
 
 func dbdExtensionsInstallFlow(args []string) error {
-	const usage = "hubfly db extensions install <db> <name> [--database <name>] [--project <id|name>]"
+	const usage = "aqs db extensions install <db> <name> [--database <name>] [--project <id|name>]"
 	fs := newRealtimeFlags("db extensions install")
 	projectRef := fs.String("project", "", "")
 	database := fs.String("database", "", "")
@@ -879,9 +879,9 @@ func dbdExtensionsInstallFlow(args []string) error {
 	extension := dbdFindExtension(extensions, name)
 	switch {
 	case extension == nil:
-		return fmt.Errorf("extension '%s' is not available on '%s' (list them with: hubfly db extensions %s)", name, target.name(), target.name())
+		return fmt.Errorf("extension '%s' is not available on '%s' (list them with: aqs db extensions %s)", name, target.name(), target.name())
 	case !extension.Allowed:
-		return fmt.Errorf("extension '%s' is not on HubFly's allowlist, so it cannot be installed", extension.Name)
+		return fmt.Errorf("extension '%s' is not on AQS Cloud's allowlist, so it cannot be installed", extension.Name)
 	case extension.InstalledVersion != nil && *extension.InstalledVersion != "":
 		_, _ = fmt.Fprintf(rtOut, "Extension '%s' %s is already installed in database '%s'.\n", extension.Name, *extension.InstalledVersion, databaseName)
 		return nil
@@ -894,7 +894,7 @@ func dbdExtensionsInstallFlow(args []string) error {
 }
 
 func dbdExtensionsRemoveFlow(args []string) error {
-	const usage = "hubfly db extensions remove <db> <name> [--database <name>] [--cascade] [--project <id|name>] [--yes]"
+	const usage = "aqs db extensions remove <db> <name> [--database <name>] [--cascade] [--project <id|name>] [--yes]"
 	fs := newRealtimeFlags("db extensions remove")
 	projectRef := fs.String("project", "", "")
 	database := fs.String("database", "", "")

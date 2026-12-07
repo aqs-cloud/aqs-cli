@@ -32,7 +32,7 @@ func dbcTestInstance(id, name, engine string) map[string]any {
 
 func dbcTestConnection(engine string) map[string]any {
 	connection := map[string]any{
-		"engine": engine, "host": "pg-1a2b.db.hubfly.test", "port": 31234, "database": "app", "username": "admin",
+		"engine": engine, "host": "pg-1a2b.db.aqs.test", "port": 31234, "database": "app", "username": "admin",
 		"publicAccess": true, "ready": true, "secretKind": "password", "credentialsRotatedAt": nil,
 		"tls":       map[string]any{"required": true, "verification": "self_signed", "certificateAvailable": true},
 		"libsqlUrl": nil, "httpUrl": nil,
@@ -41,8 +41,8 @@ func dbcTestConnection(engine string) map[string]any {
 		connection["port"] = 31235
 	}
 	if engine == "libsql" {
-		connection["host"], connection["port"], connection["database"], connection["username"] = "sql-1a2b.db.hubfly.test", 443, nil, nil
-		connection["libsqlUrl"], connection["httpUrl"] = "libsql://sql-1a2b.db.hubfly.test", "https://sql-1a2b.db.hubfly.test"
+		connection["host"], connection["port"], connection["database"], connection["username"] = "sql-1a2b.db.aqs.test", 443, nil, nil
+		connection["libsqlUrl"], connection["httpUrl"] = "libsql://sql-1a2b.db.aqs.test", "https://sql-1a2b.db.aqs.test"
 		connection["secretKind"] = "token"
 	}
 	return connection
@@ -63,7 +63,7 @@ func setupDBTest(t *testing.T, engine string) rtTestEnv {
 	env.dash.ok("GET", dbcTestBase+"/connection", dbcTestConnection(engine))
 	env.dash.ok("POST", dbcTestBase+"/credentials/reveal", map[string]any{"kind": "password", "username": "admin", "value": dbcTestPassword})
 	env.dash.ok("GET", dbcTestBase+"/network", map[string]any{
-		"publicAccess": true, "endpoint": map[string]any{"host": "pg-1a2b.db.hubfly.test", "port": 31234},
+		"publicAccess": true, "endpoint": map[string]any{"host": "pg-1a2b.db.aqs.test", "port": 31234},
 		"allowlist": []map[string]any{}, "openToAll": true, "revision": 3, "tlsRequired": true,
 		"allowlistSupported": true, "maxEntries": 64, "allowlistScope": "connections", "publicAccessEditable": true,
 	})
@@ -146,19 +146,19 @@ func TestEncodeURIComponentMatchesJavaScript(t *testing.T) {
 func TestBuildDBConnectionURLPerEngine(t *testing.T) {
 	port := 31234
 	database := "app"
-	pg := dbcConnection{Engine: "postgresql", Host: "pg.db.hubfly.test", Port: &port, Database: &database}
+	pg := dbcConnection{Engine: "postgresql", Host: "pg.db.aqs.test", Port: &port, Database: &database}
 	got, err := buildDBConnectionURL(pg, "admin", "a/b@c", "")
-	if err != nil || got != "postgresql://admin:a%2Fb%40c@pg.db.hubfly.test:31234/app?sslmode=require" {
+	if err != nil || got != "postgresql://admin:a%2Fb%40c@pg.db.aqs.test:31234/app?sslmode=require" {
 		t.Fatalf("postgresql url = %q, %v", got, err)
 	}
 	mysql := pg
 	mysql.Engine = "mysql"
 	got, _ = buildDBConnectionURL(mysql, "admin", "x", "shop db")
-	if got != "mysql://admin:x@pg.db.hubfly.test:31234/shop%20db?ssl-mode=REQUIRED" {
+	if got != "mysql://admin:x@pg.db.aqs.test:31234/shop%20db?ssl-mode=REQUIRED" {
 		t.Fatalf("mysql url = %q", got)
 	}
-	libsqlURL := "libsql://sql.db.hubfly.test"
-	got, _ = buildDBConnectionURL(dbcConnection{Engine: "libsql", Host: "sql.db.hubfly.test", LibsqlURL: &libsqlURL}, "", "", "")
+	libsqlURL := "libsql://sql.db.aqs.test"
+	got, _ = buildDBConnectionURL(dbcConnection{Engine: "libsql", Host: "sql.db.aqs.test", LibsqlURL: &libsqlURL}, "", "", "")
 	if got != libsqlURL {
 		t.Fatalf("libsql url = %q", got)
 	}
@@ -248,7 +248,7 @@ func TestDBInfoShowsConnectionWithoutSecrets(t *testing.T) {
 	env := setupDBTest(t, "postgresql")
 	mustRun(t, "db", "info", "pg")
 	text := env.out.String()
-	for _, want := range []string{"pg-1a2b.db.hubfly.test:31234", "Default database:", "app", "hubfly db cert pg", "Deletion protection:", "coming soon"} {
+	for _, want := range []string{"pg-1a2b.db.aqs.test:31234", "Default database:", "app", "aqs db cert pg", "Deletion protection:", "coming soon"} {
 		if !strings.Contains(text, want) {
 			t.Fatalf("info output missing %q:\n%s", want, text)
 		}
@@ -259,7 +259,7 @@ func TestDBInfoShowsConnectionWithoutSecrets(t *testing.T) {
 	env.out.buf.Reset()
 	mustRun(t, "db", "info", "pg", "--json")
 	var payload map[string]map[string]any
-	if err := json.Unmarshal([]byte(env.out.String()), &payload); err != nil || payload["connection"]["host"] != "pg-1a2b.db.hubfly.test" || payload["instance"]["id"] != "mi_pg" {
+	if err := json.Unmarshal([]byte(env.out.String()), &payload); err != nil || payload["connection"]["host"] != "pg-1a2b.db.aqs.test" || payload["instance"]["id"] != "mi_pg" {
 		t.Fatalf("info --json = %s (%v)", env.out.String(), err)
 	}
 }
@@ -297,7 +297,7 @@ func TestDBCreateSendsQuotedRequest(t *testing.T) {
 		t.Fatalf("idempotencyKey = %q", key)
 	}
 	text := env.out.String()
-	for _, want := range []string{"$1.92/month", "is ready", "pg-1a2b.db.hubfly.test:31234", "hubfly db url orders --reveal", "hubfly db bind orders --to <project>"} {
+	for _, want := range []string{"$1.92/month", "is ready", "pg-1a2b.db.aqs.test:31234", "aqs db url orders --reveal", "aqs db bind orders --to <project>"} {
 		if !strings.Contains(text, want) {
 			t.Fatalf("create output missing %q:\n%s", want, text)
 		}
@@ -374,7 +374,7 @@ func TestDBDeleteConfirmsAndRespectsProtection(t *testing.T) {
 	protected["deletionProtection"] = true
 	env.dash.ok("GET", dbcTestBase, protected)
 	err := run([]string{"db", "delete", "pg", "--yes"})
-	if err == nil || !strings.Contains(err.Error(), "hubfly db protect pg off") {
+	if err == nil || !strings.Contains(err.Error(), "aqs db protect pg off") {
 		t.Fatalf("protected delete error = %v", err)
 	}
 }
@@ -395,7 +395,7 @@ func TestDBDeleteWaitTreatsGoneAsDone(t *testing.T) {
 func TestDBURLMasksPasswordUnlessRevealed(t *testing.T) {
 	env := setupDBTest(t, "postgresql")
 	mustRun(t, "db", "url", "pg")
-	if got := strings.TrimSpace(env.out.String()); got != "postgresql://admin:****@pg-1a2b.db.hubfly.test:31234/app?sslmode=require" {
+	if got := strings.TrimSpace(env.out.String()); got != "postgresql://admin:****@pg-1a2b.db.aqs.test:31234/app?sslmode=require" {
 		t.Fatalf("masked url = %q", got)
 	}
 	if len(env.dash.find("POST", dbcTestBase+"/credentials/reveal")) != 0 {
@@ -409,7 +409,7 @@ func TestDBURLMasksPasswordUnlessRevealed(t *testing.T) {
 	if err := json.Unmarshal([]byte(env.out.String()), &payload); err != nil {
 		t.Fatalf("--json stdout is not pure JSON: %q", env.out.String())
 	}
-	if payload["url"] != "postgresql://admin:s3cr3t%2Fp%40ss%20word@pg-1a2b.db.hubfly.test:31234/other?sslmode=require" || payload["passwordRevealed"] != true {
+	if payload["url"] != "postgresql://admin:s3cr3t%2Fp%40ss%20word@pg-1a2b.db.aqs.test:31234/other?sslmode=require" || payload["passwordRevealed"] != true {
 		t.Fatalf("revealed url = %v", payload)
 	}
 	if !strings.Contains(env.errOut.String(), "audit log") {
@@ -420,7 +420,7 @@ func TestDBURLMasksPasswordUnlessRevealed(t *testing.T) {
 func TestDBEnvFormats(t *testing.T) {
 	env := setupDBTest(t, "mysql")
 	mustRun(t, "db", "env", "pg")
-	if got := env.out.String(); got != "DATABASE_URL=\"mysql://admin:****@pg-1a2b.db.hubfly.test:31235/app?ssl-mode=REQUIRED\"\n" {
+	if got := env.out.String(); got != "DATABASE_URL=\"mysql://admin:****@pg-1a2b.db.aqs.test:31235/app?ssl-mode=REQUIRED\"\n" {
 		t.Fatalf("dotenv = %q", got)
 	}
 	env.out.buf.Reset()
@@ -434,10 +434,10 @@ func TestDBEnvFormats(t *testing.T) {
 func TestDBEnvLibsqlNeverInventsAToken(t *testing.T) {
 	env := setupDBTest(t, "libsql")
 	mustRun(t, "db", "env", "pg")
-	if got := env.out.String(); got != "LIBSQL_URL=libsql://sql-1a2b.db.hubfly.test\n" {
+	if got := env.out.String(); got != "LIBSQL_URL=libsql://sql-1a2b.db.aqs.test\n" {
 		t.Fatalf("libsql env = %q", got)
 	}
-	if !strings.Contains(env.errOut.String(), "hubfly db tokens create pg") {
+	if !strings.Contains(env.errOut.String(), "aqs db tokens create pg") {
 		t.Fatalf("token hint missing:\n%s", env.errOut.String())
 	}
 	if len(env.dash.find("POST", dbcTestBase+"/credentials/reveal")) != 0 {
@@ -555,7 +555,7 @@ func TestDBConnectPostgresPassesPasswordOnlyInEnvironment(t *testing.T) {
 	dbcExit = func(code int) { exitCode = code }
 	mustRun(t, "db", "connect", "pg", "--database", "other", "--", "-c", "select 1")
 	record := recorded()
-	if !strings.Contains(record, "ARGS:-h pg-1a2b.db.hubfly.test -p 31234 -U admin -d other -c select 1") {
+	if !strings.Contains(record, "ARGS:-h pg-1a2b.db.aqs.test -p 31234 -U admin -d other -c select 1") {
 		t.Fatalf("psql argv:\n%s", record)
 	}
 	if !strings.Contains(record, "PGPASSWORD:"+dbcTestPassword) || !strings.Contains(record, "PGSSLMODE:require") {
@@ -601,7 +601,7 @@ func TestDBConnectChecksAllowlistAndClient(t *testing.T) {
 		"revision": 1, "allowlistSupported": true, "maxEntries": 64, "allowlistScope": "connections",
 	})
 	err := run([]string{"db", "connect", "pg"})
-	if err == nil || !strings.Contains(err.Error(), "hubfly db network allow pg --my-ip") {
+	if err == nil || !strings.Contains(err.Error(), "aqs db network allow pg --my-ip") {
 		t.Fatalf("error = %v", err)
 	}
 	if len(env.dash.find("POST", dbcTestBase+"/credentials/reveal")) != 0 {
@@ -621,20 +621,20 @@ func TestDBConnectChecksAllowlistAndClient(t *testing.T) {
 func TestDBConnectLibsqlExplainsHTTPS(t *testing.T) {
 	env := setupDBTest(t, "libsql")
 	mustRun(t, "db", "connect", "pg")
-	if !strings.Contains(env.out.String(), "HTTPS") || !strings.Contains(env.out.String(), "hubfly db query pg") {
+	if !strings.Contains(env.out.String(), "HTTPS") || !strings.Contains(env.out.String(), "aqs db query pg") {
 		t.Fatalf("output:\n%s", env.out.String())
 	}
 }
 
 func TestDBShellChecks(t *testing.T) {
 	env := setupDBTest(t, "libsql")
-	if err := run([]string{"db", "shell", "pg"}); err == nil || !strings.Contains(err.Error(), "hubfly db query pg") {
+	if err := run([]string{"db", "shell", "pg"}); err == nil || !strings.Contains(err.Error(), "aqs db query pg") {
 		t.Fatalf("libsql shell error = %v", err)
 	}
 	stopped := dbcTestInstance("mi_pg", "pg", "postgresql")
 	stopped["status"] = "stopped"
 	env.dash.ok("GET", "/api/v1/projects/p-man/managed/instances", map[string]any{"items": []map[string]any{stopped}})
-	if err := run([]string{"db", "shell", "pg"}); err == nil || !strings.Contains(err.Error(), "hubfly db start pg") {
+	if err := run([]string{"db", "shell", "pg"}); err == nil || !strings.Contains(err.Error(), "aqs db start pg") {
 		t.Fatalf("stopped shell error = %v", err)
 	}
 	if len(env.dash.find("POST", dbcTestBase+"/shell/session")) != 0 {

@@ -9,7 +9,7 @@ import (
 	"unicode/utf8"
 )
 
-// Data and administration `hubfly db` commands: query, databases, users,
+// Data and administration `aqs db` commands: query, databases, users,
 // tokens, extensions, export/import, cert, sessions, insights and config.
 // Every command resolves the instance, reads its detail and checks the
 // engine's capabilities before it calls an engine-specific endpoint.
@@ -103,15 +103,15 @@ func (t dbdTarget) require(feature string) error {
 	case feature == "databases" && libsql:
 		return fmt.Errorf("'%s' is a %s instance with a single database (main); logical databases are a PostgreSQL and MySQL feature", name, label)
 	case feature == "users" && libsql:
-		return fmt.Errorf("'%s' is a %s instance: it uses access tokens instead of database users (see: hubfly db tokens %s)", name, label, name)
+		return fmt.Errorf("'%s' is a %s instance: it uses access tokens instead of database users (see: aqs db tokens %s)", name, label, name)
 	case feature == "tokens":
-		return fmt.Errorf("access tokens are only used by SQLite (libSQL) instances; '%s' is a %s instance and uses database users (see: hubfly db users %s)", name, label, name)
+		return fmt.Errorf("access tokens are only used by SQLite (libSQL) instances; '%s' is a %s instance and uses database users (see: aqs db users %s)", name, label, name)
 	case feature == "extensions":
 		return fmt.Errorf("extensions are available for PostgreSQL only; '%s' is a %s instance", name, label)
 	case feature == "certificate" && libsql:
 		return fmt.Errorf("'%s' is a %s instance: it is served over HTTPS with a publicly trusted certificate, so there is no instance certificate to download", name, label)
 	case feature == "config" && libsql:
-		return fmt.Errorf("'%s' is a %s instance: HubFly manages its settings (configuration is available for PostgreSQL and MySQL)", name, label)
+		return fmt.Errorf("'%s' is a %s instance: AQS Cloud manages its settings (configuration is available for PostgreSQL and MySQL)", name, label)
 	case (feature == "sessions" || feature == "insights") && libsql:
 		return fmt.Errorf("%s are available for PostgreSQL and MySQL; '%s' is a %s instance", dbdFeatureNoun(feature), name, label)
 	}
@@ -155,21 +155,21 @@ func (t dbdTarget) apiError(err error) error {
 	hint := ""
 	switch apiErr.Code {
 	case "MANAGED_INSTANCE_NOT_RUNNING":
-		hint = fmt.Sprintf("Start it with: hubfly db start %s", name)
+		hint = fmt.Sprintf("Start it with: aqs db start %s", name)
 	case "MANAGED_EXPORTS_UNAVAILABLE":
 		hint = "Exports and imports are not configured for this database's region yet."
 	case "MANAGED_RATE_LIMITED", "RATE_LIMITED":
 		hint = "Wait a moment and retry."
 	case "MANAGED_INSUFFICIENT_SPACE":
-		hint = fmt.Sprintf("Grow the storage with: hubfly db resize %s --storage <gib>", name)
+		hint = fmt.Sprintf("Grow the storage with: aqs db resize %s --storage <gib>", name)
 	case "MANAGED_JOB_RUNNING":
-		hint = fmt.Sprintf("Follow it with: hubfly db operations %s", name)
+		hint = fmt.Sprintf("Follow it with: aqs db operations %s", name)
 	case "MANAGED_CONFIG_CONFLICT":
 		hint = "Run the command again to use the current configuration."
 	case "MANAGED_EXPORT_EXPIRED":
-		hint = fmt.Sprintf("Exports are kept for 7 days; create a new one with: hubfly db export %s", name)
+		hint = fmt.Sprintf("Exports are kept for 7 days; create a new one with: aqs db export %s", name)
 	case "MANAGED_EXPORT_NOT_READY":
-		hint = fmt.Sprintf("Check its status with: hubfly db exports %s", name)
+		hint = fmt.Sprintf("Check its status with: aqs db exports %s", name)
 	}
 	if hint == "" {
 		return err
@@ -301,7 +301,7 @@ func formatThousands64(value int64) string {
 
 func runDBDatabasesGroup(args []string) error {
 	if len(args) == 0 {
-		return errors.New("usage: hubfly db databases [list|create|delete] <db> ...")
+		return errors.New("usage: aqs db databases [list|create|delete] <db> ...")
 	}
 	switch args[0] {
 	case "list", "ls":
@@ -317,7 +317,7 @@ func runDBDatabasesGroup(args []string) error {
 
 func runDBUsersGroup(args []string) error {
 	if len(args) == 0 {
-		return errors.New("usage: hubfly db users [list|create|update|delete|rotate] <db> ...")
+		return errors.New("usage: aqs db users [list|create|update|delete|rotate] <db> ...")
 	}
 	switch args[0] {
 	case "list", "ls":
@@ -337,7 +337,7 @@ func runDBUsersGroup(args []string) error {
 
 func runDBTokensGroup(args []string) error {
 	if len(args) == 0 {
-		return errors.New("usage: hubfly db tokens [list|create|revoke] <db> ...")
+		return errors.New("usage: aqs db tokens [list|create|revoke] <db> ...")
 	}
 	switch args[0] {
 	case "list", "ls":
@@ -353,7 +353,7 @@ func runDBTokensGroup(args []string) error {
 
 func runDBExtensionsGroup(args []string) error {
 	if len(args) == 0 {
-		return errors.New("usage: hubfly db extensions [list|install|remove] <db> ...")
+		return errors.New("usage: aqs db extensions [list|install|remove] <db> ...")
 	}
 	switch args[0] {
 	case "list", "ls":
@@ -369,7 +369,7 @@ func runDBExtensionsGroup(args []string) error {
 
 func runDBExportsGroup(args []string) error {
 	if len(args) == 0 {
-		return errors.New("usage: hubfly db exports [list|download] <db> ...")
+		return errors.New("usage: aqs db exports [list|download] <db> ...")
 	}
 	switch args[0] {
 	case "list", "ls":
@@ -383,7 +383,7 @@ func runDBExportsGroup(args []string) error {
 
 func runDBSessionsGroup(args []string) error {
 	if len(args) == 0 {
-		return errors.New("usage: hubfly db sessions [list|cancel|terminate] <db> ...")
+		return errors.New("usage: aqs db sessions [list|cancel|terminate] <db> ...")
 	}
 	switch args[0] {
 	case "list", "ls":
@@ -399,7 +399,7 @@ func runDBSessionsGroup(args []string) error {
 
 func runDBInsightsGroup(args []string) error {
 	if len(args) == 0 {
-		return errors.New("usage: hubfly db insights <db> [--order-by total_time|mean_time|calls] [--limit <n>] [--json]\n       hubfly db insights reset <db> [--yes]")
+		return errors.New("usage: aqs db insights <db> [--order-by total_time|mean_time|calls] [--limit <n>] [--json]\n       aqs db insights reset <db> [--yes]")
 	}
 	switch args[0] {
 	case "reset":
@@ -413,7 +413,7 @@ func runDBInsightsGroup(args []string) error {
 
 func runDBConfigGroup(args []string) error {
 	if len(args) == 0 {
-		return errors.New("usage: hubfly db config [show|set|history|revert] <db> ...")
+		return errors.New("usage: aqs db config [show|set|history|revert] <db> ...")
 	}
 	switch args[0] {
 	case "show", "get", "list", "ls":

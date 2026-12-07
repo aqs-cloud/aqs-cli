@@ -12,8 +12,8 @@ import (
 	"text/tabwriter"
 )
 
-// `hubfly db url | env | credentials | connect | shell`: connection details,
-// secrets (shown only with --reveal; reveals are audited by HubFly), the local
+// `aqs db url | env | credentials | connect | shell`: connection details,
+// secrets (shown only with --reveal; reveals are audited by AQS Cloud), the local
 // psql/mysql client and the in-browser-style terminal shell.
 
 var (
@@ -82,10 +82,10 @@ func buildDBConnectionURL(connection dbcConnection, username, password, database
 // dbConnectionReady explains why a database cannot be reached yet.
 func dbConnectionReady(name string, connection dbcConnection) error {
 	if !connection.PublicAccess {
-		return fmt.Errorf("database '%s' has no public endpoint: public access is off (turn it on with: hubfly db network public %s on)", name, name)
+		return fmt.Errorf("database '%s' has no public endpoint: public access is off (turn it on with: aqs db network public %s on)", name, name)
 	}
 	if !connection.Ready || connection.Host == "" {
-		return fmt.Errorf("the endpoint of database '%s' is still being prepared; try again shortly (status: hubfly db info %s)", name, name)
+		return fmt.Errorf("the endpoint of database '%s' is still being prepared; try again shortly (status: aqs db info %s)", name, name)
 	}
 	return nil
 }
@@ -97,7 +97,7 @@ func revealDBPassword(token string, instance rtInstance) (dbcSecret, error) {
 	if err != nil {
 		return secret, dbAPIError(instance.Name, err)
 	}
-	_, _ = fmt.Fprintln(rtErr, "Revealed the admin password (HubFly records reveals in the audit log).")
+	_, _ = fmt.Fprintln(rtErr, "Revealed the admin password (AQS Cloud records reveals in the audit log).")
 	return secret, nil
 }
 
@@ -124,7 +124,7 @@ func resolveDBConnection(ref, projectRef string) (dbConnectTarget, error) {
 }
 
 func libsqlTokenHint(name string) string {
-	return fmt.Sprintf("Authenticate with a token: hubfly db tokens create %s <name> (a token is shown once, when it is created).", name)
+	return fmt.Sprintf("Authenticate with a token: aqs db tokens create %s <name> (a token is shown once, when it is created).", name)
 }
 
 // dbURLVariables returns the variables `db url`/`db env` print. The password
@@ -161,7 +161,7 @@ func dbURLVariables(target dbConnectTarget, database string, reveal bool) ([]rtE
 // ---------------------------------------------------------------------------
 
 func dbURLFlow(args []string) error {
-	const usage = "hubfly db url <db> [--database <name>] [--reveal] [--project <id|name>] [--json]"
+	const usage = "aqs db url <db> [--database <name>] [--reveal] [--project <id|name>] [--json]"
 	fs := newRealtimeFlags("db url")
 	projectRef := fs.String("project", "", "")
 	database := fs.String("database", "", "")
@@ -201,7 +201,7 @@ func dbURLFlow(args []string) error {
 }
 
 func dbEnvFlow(args []string) error {
-	const usage = "hubfly db env <db> [--database <name>] [--reveal] [--format dotenv|json] [--project <id|name>]"
+	const usage = "aqs db env <db> [--database <name>] [--reveal] [--format dotenv|json] [--project <id|name>]"
 	fs := newRealtimeFlags("db env")
 	projectRef := fs.String("project", "", "")
 	database := fs.String("database", "", "")
@@ -271,7 +271,7 @@ func runDBCredentialsGroup(args []string) error {
 }
 
 func dbCredentialsShowFlow(args []string, revealDefault bool) error {
-	const usage = "hubfly db credentials <db> [--reveal] [--project <id|name>] [--json]"
+	const usage = "aqs db credentials <db> [--reveal] [--project <id|name>] [--json]"
 	fs := newRealtimeFlags("db credentials")
 	projectRef := fs.String("project", "", "")
 	reveal := fs.Bool("reveal", revealDefault, "")
@@ -293,7 +293,7 @@ func dbCredentialsShowFlow(args []string, revealDefault bool) error {
 			return rtPrintJSON(map[string]any{"kind": "token", "credentialsRotatedAt": connection.CredentialsRotatedAt})
 		}
 		_, _ = fmt.Fprintf(rtOut, "Database '%s' (SQLite/libSQL) authenticates with tokens, not a password.\n", target.instance.Name)
-		_, _ = fmt.Fprintf(rtOut, "List them with: hubfly db tokens list %s\n", target.instance.Name)
+		_, _ = fmt.Fprintf(rtOut, "List them with: aqs db tokens list %s\n", target.instance.Name)
 		_, _ = fmt.Fprintln(rtOut, libsqlTokenHint(target.instance.Name))
 		return nil
 	}
@@ -326,7 +326,7 @@ func dbCredentialsShowFlow(args []string, revealDefault bool) error {
 }
 
 func dbCredentialsRotateFlow(args []string) error {
-	const usage = "hubfly db credentials rotate <db> [--yes] [--project <id|name>] [--json]"
+	const usage = "aqs db credentials rotate <db> [--yes] [--project <id|name>] [--json]"
 	fs := newRealtimeFlags("db credentials rotate")
 	projectRef := fs.String("project", "", "")
 	yes := fs.Bool("yes", false, "")
@@ -375,7 +375,7 @@ func dbCredentialsRotateFlow(args []string) error {
 	}
 	if secret.Kind == "signing_key" {
 		_, _ = fmt.Fprintf(rtOut, "Rotated the signing key of '%s': %d tokens revoked, %d app bindings received a new token.\n", name, secret.RevokedTokens, secret.AppsReconnected)
-		_, _ = fmt.Fprintf(rtOut, "Create tokens for other clients with: hubfly db tokens create %s <name>\n", name)
+		_, _ = fmt.Fprintf(rtOut, "Create tokens for other clients with: aqs db tokens create %s <name>\n", name)
 		return nil
 	}
 	_, _ = fmt.Fprintf(rtOut, "Rotated the admin password of '%s'. It is shown once:\n", name)
@@ -383,7 +383,7 @@ func dbCredentialsRotateFlow(args []string) error {
 	_, _ = fmt.Fprintf(tw, "  Username:\t%s\n", secret.Username)
 	_, _ = fmt.Fprintf(tw, "  Password:\t%s\n", secret.Value)
 	_ = tw.Flush()
-	_, _ = fmt.Fprintf(rtOut, "Bindings with the admin user were updated; redeploy their apps to use it. Print the URL any time with: hubfly db url %s --reveal\n", name)
+	_, _ = fmt.Fprintf(rtOut, "Bindings with the admin user were updated; redeploy their apps to use it. Print the URL any time with: aqs db url %s --reveal\n", name)
 	return nil
 }
 
@@ -411,9 +411,9 @@ func ipAllowed(ip string, entries []mlAllowlistEntry) bool {
 
 func dbClientInstallHint(engine string) string {
 	if engine == "mysql" {
-		return "mysql was not found in PATH. Install the MySQL client (for example: apt install mysql-client, brew install mysql-client), or use: hubfly db shell / hubfly db query"
+		return "mysql was not found in PATH. Install the MySQL client (for example: apt install mysql-client, brew install mysql-client), or use: aqs db shell / aqs db query"
 	}
-	return "psql was not found in PATH. Install the PostgreSQL client (for example: apt install postgresql-client, brew install libpq), or use: hubfly db shell / hubfly db query"
+	return "psql was not found in PATH. Install the PostgreSQL client (for example: apt install postgresql-client, brew install libpq), or use: aqs db shell / aqs db query"
 }
 
 // mysqlOptionValue quotes a value for a MySQL option file.
@@ -422,7 +422,7 @@ func mysqlOptionValue(value string) string {
 }
 
 func dbConnectFlow(args []string) error {
-	const usage = "hubfly db connect <db> [--database <name>] [--project <id|name>] [-- <client args>...]"
+	const usage = "aqs db connect <db> [--database <name>] [--project <id|name>] [-- <client args>...]"
 	fs := newRealtimeFlags("db connect")
 	projectRef := fs.String("project", "", "")
 	database := fs.String("database", "", "")
@@ -452,7 +452,7 @@ func dbConnectFlow(args []string) error {
 			_, _ = fmt.Fprintf(rtOut, "URL: %s\n", url)
 		}
 		_, _ = fmt.Fprintln(rtOut, libsqlTokenHint(name))
-		_, _ = fmt.Fprintf(rtOut, "Run SQL from here with: hubfly db query %s \"select 1\"\n", name)
+		_, _ = fmt.Fprintf(rtOut, "Run SQL from here with: aqs db query %s \"select 1\"\n", name)
 		return nil
 	}
 	if err := dbConnectionReady(name, connection); err != nil {
@@ -466,9 +466,9 @@ func dbConnectFlow(args []string) error {
 		clientIP, ipErr := fetchManagedClientIP(target.token)
 		switch {
 		case ipErr != nil || clientIP.IP == nil || *clientIP.IP == "":
-			_, _ = fmt.Fprintf(rtErr, "Could not detect your IP address. If the connection is refused, allow it with: hubfly db network allow %s <your-ip>\n", name)
+			_, _ = fmt.Fprintf(rtErr, "Could not detect your IP address. If the connection is refused, allow it with: aqs db network allow %s <your-ip>\n", name)
 		case !ipAllowed(*clientIP.IP, network.Allowlist):
-			return fmt.Errorf("your IP address %s is not in the allowlist of database '%s'; allow it with: hubfly db network allow %s --my-ip", *clientIP.IP, name, name)
+			return fmt.Errorf("your IP address %s is not in the allowlist of database '%s'; allow it with: aqs db network allow %s --my-ip", *clientIP.IP, name, name)
 		}
 	}
 	client := dbClientName(connection.Engine)
@@ -492,7 +492,7 @@ func dbConnectFlow(args []string) error {
 	cleanup := func() {}
 	if connection.Engine == "mysql" {
 		// The password goes into a private option file, never onto argv.
-		dir, dirErr := os.MkdirTemp("", "hubfly-mysql-")
+		dir, dirErr := os.MkdirTemp("", "aqs-mysql-")
 		if dirErr != nil {
 			return dirErr
 		}
@@ -531,7 +531,7 @@ func dbConnectFlow(args []string) error {
 }
 
 func dbShellFlow(args []string) error {
-	const usage = "hubfly db shell <db> [--project <id|name>]"
+	const usage = "aqs db shell <db> [--project <id|name>]"
 	fs := newRealtimeFlags("db shell")
 	projectRef := fs.String("project", "", "")
 	positionals, err := parseRealtimeArgs(fs, args, usage)
@@ -550,16 +550,16 @@ func dbShellFlow(args []string) error {
 		return err
 	}
 	if instance.Engine == "libsql" {
-		return fmt.Errorf("database '%s' is SQLite (libSQL), which has no terminal shell; run SQL with: hubfly db query %s \"select 1\"", instance.Name, instance.Name)
+		return fmt.Errorf("database '%s' is SQLite (libSQL), which has no terminal shell; run SQL with: aqs db query %s \"select 1\"", instance.Name, instance.Name)
 	}
 	if instance.Status != "running" {
-		return fmt.Errorf("database '%s' is %s; start it first: hubfly db start %s", instance.Name, managedStatusLabel(instance), instance.Name)
+		return fmt.Errorf("database '%s' is %s; start it first: aqs db start %s", instance.Name, managedStatusLabel(instance), instance.Name)
 	}
 	session, err := createDBShellSession(token, instance)
 	if err != nil {
 		var apiErr *apiError
 		if errors.As(err, &apiErr) && apiErr.Code == "MANAGED_FEATURE_UNSUPPORTED" {
-			return fmt.Errorf("%w\nThis engine has no terminal shell; run SQL with: hubfly db query %s", err, instance.Name)
+			return fmt.Errorf("%w\nThis engine has no terminal shell; run SQL with: aqs db query %s", err, instance.Name)
 		}
 		return dbAPIError(instance.Name, err)
 	}
