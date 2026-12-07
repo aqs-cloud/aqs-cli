@@ -20,7 +20,7 @@ import (
 	"golang.org/x/term"
 )
 
-// `hubfly realtime` (alias `rt`): Managed Realtime servers, apps, keys,
+// `aqs realtime` (alias `rt`): Managed Realtime servers, apps, keys,
 // bindings, events, the live inspector and E2E key generation.
 
 var (
@@ -35,61 +35,61 @@ var (
 )
 
 const realtimeUsageText = `Managed Realtime (Pusher-compatible WebSockets with end-to-end encryption):
-  hubfly realtime list [--project <id|name>] [--json]
-  hubfly realtime info <server> [--json]
-  hubfly realtime create [<name>] [--size <preset>|--cpu <n> --memory <mib>] [--storage <gib>]
+  aqs realtime list [--project <id|name>] [--json]
+  aqs realtime info <server> [--json]
+  aqs realtime create [<name>] [--size <preset>|--cpu <n> --memory <mib>] [--storage <gib>]
                          [--project <id|name|new>] [--app <name>] [--yes] [--no-wait] [--json]
-  hubfly realtime delete <server> [--yes] [--wait]
-  hubfly realtime start|stop|restart <server> [--no-wait] [--json]
-  hubfly realtime resize <server> [--size <preset>|--cpu <n> --memory <mib>] [--storage <gib>] [--yes] [--no-wait] [--json]
-  hubfly realtime upgrade <server> [--yes] [--no-wait]
-  hubfly realtime rename <server> <new-name>
-  hubfly realtime protect <server> on|off
-  hubfly realtime network <server> [--json]
-  hubfly realtime network allow <server> (<cidr>|--my-ip) [--label <text>]
-  hubfly realtime network remove <server> <cidr>
+  aqs realtime delete <server> [--yes] [--wait]
+  aqs realtime start|stop|restart <server> [--no-wait] [--json]
+  aqs realtime resize <server> [--size <preset>|--cpu <n> --memory <mib>] [--storage <gib>] [--yes] [--no-wait] [--json]
+  aqs realtime upgrade <server> [--yes] [--no-wait]
+  aqs realtime rename <server> <new-name>
+  aqs realtime protect <server> on|off
+  aqs realtime network <server> [--json]
+  aqs realtime network allow <server> (<cidr>|--my-ip) [--label <text>]
+  aqs realtime network remove <server> <cidr>
                               (the allowlist guards the server HTTP API; WebSocket clients are never IP-restricted)
-  hubfly realtime logs <server> [--tail <bytes>] [--follow]
-  hubfly realtime metrics <server> [--window <duration>] [--json]
-  hubfly realtime operations <server> [--limit <n>] [--json]
-  hubfly realtime apps [list] <server> [--json]
-  hubfly realtime apps create <server> <name> [settings] [--reveal] [--json]
-  hubfly realtime apps update <server> <app> [--name <name>] [--enable|--disable] [settings] [--json]
-  hubfly realtime apps delete <server> <app> [--yes]
-  hubfly realtime keys list <server> [--app <app>] [--json]
-  hubfly realtime keys create <server> [--app <app>] [--json]
+  aqs realtime logs <server> [--tail <bytes>] [--follow]
+  aqs realtime metrics <server> [--window <duration>] [--json]
+  aqs realtime operations <server> [--limit <n>] [--json]
+  aqs realtime apps [list] <server> [--json]
+  aqs realtime apps create <server> <name> [settings] [--reveal] [--json]
+  aqs realtime apps update <server> <app> [--name <name>] [--enable|--disable] [settings] [--json]
+  aqs realtime apps delete <server> <app> [--yes]
+  aqs realtime keys list <server> [--app <app>] [--json]
+  aqs realtime keys create <server> [--app <app>] [--json]
                               (prints the new secret once; with --json it is in "secret")
-  hubfly realtime keys rotate <server> [<key>] [--app <app>] [--grace <duration>] [--reveal] [--yes] [--json]
-  hubfly realtime keys revoke <server> <key> [--app <app>] [--yes] [--json]
-  hubfly realtime keys reveal <server> [<key>] [--app <app>] [--json]
-  hubfly realtime bind <server> --to <project> [--app <app>] [--preset hubfly|laravel]
+  aqs realtime keys rotate <server> [<key>] [--app <app>] [--grace <duration>] [--reveal] [--yes] [--json]
+  aqs realtime keys revoke <server> <key> [--app <app>] [--yes] [--json]
+  aqs realtime keys reveal <server> [<key>] [--app <app>] [--json]
+  aqs realtime bind <server> --to <project> [--app <app>] [--preset aqs|laravel]
                        [--client-prefix none|NEXT_PUBLIC_|VITE_|PUBLIC_] [--key <key>] [--json]
-  hubfly realtime bind list <server> [--json]
-  hubfly realtime bind remove <server> <bindingId> [--keep-variables] [--yes]
-  hubfly realtime env <server> [--app <app>] [--preset hubfly|laravel] [--client-prefix <prefix>]
+  aqs realtime bind list <server> [--json]
+  aqs realtime bind remove <server> <bindingId> [--keep-variables] [--yes]
+  aqs realtime env <server> [--app <app>] [--preset aqs|laravel] [--client-prefix <prefix>]
                       [--key <key>] [--format dotenv|json] [--reveal]
-  hubfly realtime publish <server> --channel <name>... --event <name> [--data <text>|--data-file <path|->]
+  aqs realtime publish <server> --channel <name>... --event <name> [--data <text>|--data-file <path|->]
                           [--app <app>] [--exclude <socketId>] [--message-id <id>] [--json]
-  hubfly realtime send <server> (--connection <id>...|--user <id>) --event <name>
+  aqs realtime send <server> (--connection <id>...|--user <id>) --event <name>
                        [--data <text>|--data-file <path|->] [--app <app>] [--strip-key] [--json]
-  hubfly realtime tail <server> [--app <app>...] [--family conn,sub,member,msg,api,err,webhook]
+  aqs realtime tail <server> [--app <app>...] [--family conn,sub,member,msg,api,err,webhook]
                        [--channel-prefix <prefix>] [--preview] [--json]
-  hubfly realtime insights <server> [--app <app>] [--window <duration>] [--json]
-  hubfly realtime webhooks [list] <server> [--app <app>] [--json]
-  hubfly realtime webhooks create <server> --url <https-url> --events <a,b> [--key <key>] [--disabled] [--app <app>] [--json]
-  hubfly realtime webhooks update <server> <webhook> [--url <url>] [--events <a,b>] [--key <key>] [--enable|--disable] [--app <app>] [--json]
-  hubfly realtime webhooks delete <server> <webhook> [--app <app>] [--yes]
-  hubfly realtime webhooks test <server> <webhook> [--app <app>] [--json]
-  hubfly realtime webhooks deliveries <server> [--webhook <webhook>] [--status <status>] [--limit <n>] [--app <app>] [--json]
-  hubfly realtime webhooks redeliver <server> <deliveryId> [--app <app>] [--json]
-  hubfly realtime channels <server> [--app <app>] [--prefix <prefix>] [--limit <n>] [--json]
-  hubfly realtime channels inspect <server> <channel> [--app <app>] [--members <n>] [--json]
-  hubfly realtime history <server> --channel <name> [--app <app>] [--limit <n>] [--json]
-  hubfly realtime history purge <server> [--channel <name>] [--app <app>] [--yes]
-  hubfly realtime connections <server> [--app <app>] [--user <id>] [--channel <name>] [--limit <n>] [--json]
-  hubfly realtime disconnect <server> (--connection <socketId>...|--user <id>) [--app <app>] [--mode terminate|disconnect] [--yes]
-  hubfly realtime usage <server> [--app <app>] [--since <duration|YYYY-MM-DD>] [--json]
-  hubfly realtime keygen [--kid <kid>]
+  aqs realtime insights <server> [--app <app>] [--window <duration>] [--json]
+  aqs realtime webhooks [list] <server> [--app <app>] [--json]
+  aqs realtime webhooks create <server> --url <https-url> --events <a,b> [--key <key>] [--disabled] [--app <app>] [--json]
+  aqs realtime webhooks update <server> <webhook> [--url <url>] [--events <a,b>] [--key <key>] [--enable|--disable] [--app <app>] [--json]
+  aqs realtime webhooks delete <server> <webhook> [--app <app>] [--yes]
+  aqs realtime webhooks test <server> <webhook> [--app <app>] [--json]
+  aqs realtime webhooks deliveries <server> [--webhook <webhook>] [--status <status>] [--limit <n>] [--app <app>] [--json]
+  aqs realtime webhooks redeliver <server> <deliveryId> [--app <app>] [--json]
+  aqs realtime channels <server> [--app <app>] [--prefix <prefix>] [--limit <n>] [--json]
+  aqs realtime channels inspect <server> <channel> [--app <app>] [--members <n>] [--json]
+  aqs realtime history <server> --channel <name> [--app <app>] [--limit <n>] [--json]
+  aqs realtime history purge <server> [--channel <name>] [--app <app>] [--yes]
+  aqs realtime connections <server> [--app <app>] [--user <id>] [--channel <name>] [--limit <n>] [--json]
+  aqs realtime disconnect <server> (--connection <socketId>...|--user <id>) [--app <app>] [--mode terminate|disconnect] [--yes]
+  aqs realtime usage <server> [--app <app>] [--since <duration|YYYY-MM-DD>] [--json]
+  aqs realtime keygen [--kid <kid>]
 
 App settings (apps create/update):
   --origins <a,b> --client-events[=false] --subscription-count[=false] --require-auth[=false]
@@ -326,7 +326,7 @@ func pickRealtimeApp(apps []rtApp, serverName, ref string) (rtApp, error) {
 	if ref == "" {
 		switch len(apps) {
 		case 0:
-			return rtApp{}, fmt.Errorf("realtime server '%s' has no apps; create one with: hubfly realtime apps create %s <name>", serverName, serverName)
+			return rtApp{}, fmt.Errorf("realtime server '%s' has no apps; create one with: aqs realtime apps create %s <name>", serverName, serverName)
 		case 1:
 			return apps[0], nil
 		default:
@@ -365,7 +365,7 @@ func pickRealtimeKey(app rtApp, ref string) (rtKey, error) {
 			return active[0], nil
 		}
 		if len(active) == 0 {
-			return rtKey{}, fmt.Errorf("app '%s' has no active key; create one with: hubfly realtime keys create", app.Name)
+			return rtKey{}, fmt.Errorf("app '%s' has no active key; create one with: aqs realtime keys create", app.Name)
 		}
 		ids := make([]string, 0, len(active))
 		for _, key := range active {
@@ -408,9 +408,9 @@ func realtimeAPIError(err error) error {
 	case apiErr.Code == "MANAGED_REALTIME_ENGINE_UNSUPPORTED":
 		hint = "This realtime server's engine version does not support this yet."
 	case apiErr.Code == "MANAGED_REALTIME_E2E_REQUIRED":
-		hint = "This app requires end-to-end encryption: HubFly rejects plaintext. Encrypt events on your own server with the HubFly server SDK."
+		hint = "This app requires end-to-end encryption: AQS Cloud rejects plaintext. Encrypt events on your own server with the AQS Cloud server SDK."
 	case apiErr.Code == "MANAGED_REALTIME_E2E_CONNECTION_ID":
-		hint = "End-to-end connection ids carry a client key that must never reach HubFly. Send encrypted direct messages from your own server."
+		hint = "End-to-end connection ids carry a client key that must never reach AQS Cloud. Send encrypted direct messages from your own server."
 	case apiErr.Status == 413:
 		hint = "The event data is larger than this app's message size limit."
 	case apiErr.Code == "MANAGED_FEATURE_UNSUPPORTED":
@@ -562,7 +562,7 @@ func waitForRealtimeOperation(token string, instance rtInstance, operationID, la
 // ---------------------------------------------------------------------------
 
 func realtimeListFlow(args []string) error {
-	const usage = "hubfly realtime list [--project <id|name>] [--json]"
+	const usage = "aqs realtime list [--project <id|name>] [--json]"
 	fs := newRealtimeFlags("list")
 	projectRef := fs.String("project", "", "")
 	fs.StringVar(projectRef, "p", "", "")
@@ -589,7 +589,7 @@ func realtimeListFlow(args []string) error {
 		return rtPrintJSON(instances)
 	}
 	if len(instances) == 0 {
-		_, _ = fmt.Fprintln(rtOut, "No realtime servers found. Create one with: hubfly realtime create <name>")
+		_, _ = fmt.Fprintln(rtOut, "No realtime servers found. Create one with: aqs realtime create <name>")
 		return nil
 	}
 	tw := tabwriter.NewWriter(rtOut, 0, 2, 2, ' ', 0)
@@ -607,7 +607,7 @@ func realtimeListFlow(args []string) error {
 }
 
 func realtimeInfoFlow(args []string) error {
-	const usage = "hubfly realtime info <server> [--project <id|name>] [--json]"
+	const usage = "aqs realtime info <server> [--project <id|name>] [--json]"
 	fs := newRealtimeFlags("info")
 	projectRef := fs.String("project", "", "")
 	asJSON := fs.Bool("json", false, "")
@@ -708,7 +708,7 @@ type realtimeCreateOptions struct {
 	Timeout     time.Duration
 }
 
-const realtimeCreateUsage = "hubfly realtime create [<name>] [--size <preset>|--cpu <n> --memory <mib>] [--storage <gib>] [--project <id|name|new>] [--project-name <name>] [--app <name>] [--version <id>] [--yes] [--no-wait] [--timeout <duration>] [--json]"
+const realtimeCreateUsage = "aqs realtime create [<name>] [--size <preset>|--cpu <n> --memory <mib>] [--storage <gib>] [--project <id|name|new>] [--project-name <name>] [--app <name>] [--version <id>] [--yes] [--no-wait] [--timeout <duration>] [--json]"
 
 func parseRealtimeCreateOptions(args []string) (realtimeCreateOptions, error) {
 	var opts realtimeCreateOptions
@@ -879,7 +879,7 @@ func realtimeCreateFlow(args []string) error {
 	}
 	projectLabel := fmt.Sprintf("%s (%s)", target.Name, target.ID)
 	if createProject {
-		projectLabel = fmt.Sprintf("new managed project '%s' (HubFly chooses the region)", projectName)
+		projectLabel = fmt.Sprintf("new managed project '%s' (AQS Cloud chooses the region)", projectName)
 	}
 	quoteOut := rtOut
 	if opts.JSON {
@@ -979,13 +979,13 @@ func realtimeCreateFlow(args []string) error {
 	}
 	_ = tw.Flush()
 	_, _ = fmt.Fprintln(rtOut, "\nNext steps:")
-	_, _ = fmt.Fprintf(rtOut, "  hubfly realtime env %s --reveal         # print the app's environment variables\n", instance.Name)
-	_, _ = fmt.Fprintf(rtOut, "  hubfly realtime bind %s --to <project>  # write them into a Cell project\n", instance.Name)
+	_, _ = fmt.Fprintf(rtOut, "  aqs realtime env %s --reveal         # print the app's environment variables\n", instance.Name)
+	_, _ = fmt.Fprintf(rtOut, "  aqs realtime bind %s --to <project>  # write them into a Cell project\n", instance.Name)
 	return nil
 }
 
 func realtimeDeleteFlow(args []string) error {
-	const usage = "hubfly realtime delete <server> [--project <id|name>] [--yes] [--wait]"
+	const usage = "aqs realtime delete <server> [--project <id|name>] [--yes] [--wait]"
 	fs := newRealtimeFlags("delete")
 	projectRef := fs.String("project", "", "")
 	yes := fs.Bool("yes", false, "")
@@ -1060,7 +1060,7 @@ func generateRealtimeMasterKey(kid string) (string, error) {
 }
 
 func realtimeKeygenFlow(args []string) error {
-	const usage = "hubfly realtime keygen [--kid <kid>]"
+	const usage = "aqs realtime keygen [--kid <kid>]"
 	fs := newRealtimeFlags("keygen")
 	kid := fs.String("kid", "", "")
 	positionals, err := parseRealtimeArgs(fs, args, usage)
@@ -1076,7 +1076,7 @@ func realtimeKeygenFlow(args []string) error {
 	}
 	_, _ = fmt.Fprintln(rtOut, key)
 	if rtStderrIsTerminal() {
-		_, _ = fmt.Fprintln(rtErr, "Generated locally; HubFly never sees it. Put it first in HUBFLY_REALTIME_E2E_KEYS on your servers (comma-separated kid:base64 list; the first entry encrypts).")
+		_, _ = fmt.Fprintln(rtErr, "Generated locally; AQS Cloud never sees it. Put it first in AQS_REALTIME_E2E_KEYS on your servers (comma-separated kid:base64 list; the first entry encrypts).")
 	}
 	return nil
 }

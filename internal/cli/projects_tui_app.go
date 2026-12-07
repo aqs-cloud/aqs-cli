@@ -155,7 +155,7 @@ func newProjectsApp(token string, orgID string) projectsApp {
 	l.SetFilteringEnabled(true)
 	l.SetShowStatusBar(true)
 	l.SetShowHelp(true)
-	l.Title = "Hubfly Projects"
+	l.Title = "AQS Cloud Projects"
 
 	ti := textinput.New()
 	ti.Prompt = "> "
@@ -199,7 +199,7 @@ func (m projectsApp) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		if len(msg.projects) == 0 && len(msg.globals) == 0 {
 			m.status = "No projects found. Press q to quit."
 			m.list.SetItems([]list.Item{})
-			m.list.Title = "Hubfly Projects"
+			m.list.Title = "AQS Cloud Projects"
 			m.view = viewProjects
 			return m, nil
 		}
@@ -424,7 +424,7 @@ func (m projectsApp) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 				if item.idx >= len(m.projects) {
 					// Global projects have no containers of their own here.
 					if g := item.idx - len(m.projects); g < len(m.globals) {
-						m.status = fmt.Sprintf("Global project: run hubfly project get %s, or hubfly deploy --project %s --region <region>", m.globals[g].ID, m.globals[g].ID)
+						m.status = fmt.Sprintf("Global project: run aqs project get %s, or aqs deploy --project %s --region <region>", m.globals[g].ID, m.globals[g].ID)
 					}
 					return m, nil
 				}
@@ -662,7 +662,7 @@ func (m projectsApp) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 }
 
 func (m projectsApp) View() string {
-	header := "Hubfly CLI - Projects TUI\n"
+	header := "AQS Cloud CLI - Projects TUI\n"
 	if m.selectedProject.ID != "" {
 		header += fmt.Sprintf("Project: %s (%s)\n", m.selectedProject.Name, m.selectedProject.ID)
 	}

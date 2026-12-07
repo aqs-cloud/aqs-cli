@@ -168,7 +168,7 @@ func resolveRealtimeTarget(serverRef, projectRef string) (realtimeTarget, error)
 
 func runRealtimeAppsGroup(args []string) error {
 	if len(args) == 0 {
-		return errors.New("usage: hubfly realtime apps <list|create|update|delete> <server> ...")
+		return errors.New("usage: aqs realtime apps <list|create|update|delete> <server> ...")
 	}
 	switch args[0] {
 	case "list", "ls":
@@ -185,7 +185,7 @@ func runRealtimeAppsGroup(args []string) error {
 }
 
 func realtimeAppsListFlow(args []string) error {
-	const usage = "hubfly realtime apps list <server> [--project <id|name>] [--json]"
+	const usage = "aqs realtime apps list <server> [--project <id|name>] [--json]"
 	fs := newRealtimeFlags("apps list")
 	projectRef := fs.String("project", "", "")
 	asJSON := fs.Bool("json", false, "")
@@ -236,7 +236,7 @@ func realtimeAppsListFlow(args []string) error {
 }
 
 func realtimeAppsCreateFlow(args []string) error {
-	const usage = "hubfly realtime apps create <server> <name> [settings] [--project <id|name>] [--reveal] [--json]"
+	const usage = "aqs realtime apps create <server> <name> [settings] [--project <id|name>] [--reveal] [--json]"
 	fs := newRealtimeFlags("apps create")
 	projectRef := fs.String("project", "", "")
 	name := fs.String("name", "", "")
@@ -279,14 +279,14 @@ func realtimeAppsCreateFlow(args []string) error {
 	if *reveal {
 		_, _ = fmt.Fprintf(tw, "  Secret:\t%s\n", created.Secret)
 	} else {
-		_, _ = fmt.Fprintf(tw, "  Secret:\thidden (reveal it with: hubfly realtime keys reveal %s %s --app %s)\n", target.instance.Name, created.Key.ID, created.App.AppID)
+		_, _ = fmt.Fprintf(tw, "  Secret:\thidden (reveal it with: aqs realtime keys reveal %s %s --app %s)\n", target.instance.Name, created.Key.ID, created.App.AppID)
 	}
 	_, _ = fmt.Fprintf(tw, "  Config:\t%s\n", describeRealtimeSync(created.Sync))
 	return tw.Flush()
 }
 
 func realtimeAppsUpdateFlow(args []string) error {
-	const usage = "hubfly realtime apps update <server> <app> [--name <name>] [--enable|--disable] [settings] [--project <id|name>] [--json]"
+	const usage = "aqs realtime apps update <server> <app> [--name <name>] [--enable|--disable] [settings] [--project <id|name>] [--json]"
 	fs := newRealtimeFlags("apps update")
 	projectRef := fs.String("project", "", "")
 	newName := fs.String("name", "", "")
@@ -347,7 +347,7 @@ func realtimeAppsUpdateFlow(args []string) error {
 }
 
 func realtimeAppsDeleteFlow(args []string) error {
-	const usage = "hubfly realtime apps delete <server> <app> [--project <id|name>] [--yes]"
+	const usage = "aqs realtime apps delete <server> <app> [--project <id|name>] [--yes]"
 	fs := newRealtimeFlags("apps delete")
 	projectRef := fs.String("project", "", "")
 	yes := fs.Bool("yes", false, "")
@@ -396,7 +396,7 @@ func realtimeAppsDeleteFlow(args []string) error {
 
 func runRealtimeKeysGroup(args []string) error {
 	if len(args) == 0 {
-		return errors.New("usage: hubfly realtime keys <list|create|rotate|revoke|reveal> <server> ...")
+		return errors.New("usage: aqs realtime keys <list|create|rotate|revoke|reveal> <server> ...")
 	}
 	switch args[0] {
 	case "list", "ls":
@@ -456,7 +456,7 @@ func (c realtimeKeyCommand) resolve() (realtimeKeyArgs, error) {
 }
 
 func realtimeKeysListFlow(args []string) error {
-	const usage = "hubfly realtime keys list <server> [--app <app>] [--project <id|name>] [--json]"
+	const usage = "aqs realtime keys list <server> [--app <app>] [--project <id|name>] [--json]"
 	fs := newRealtimeFlags("keys list")
 	asJSON := fs.Bool("json", false, "")
 	command, err := parseRealtimeKeyCommand(fs, args, usage, 1, 1)
@@ -491,7 +491,7 @@ func realtimeKeysListFlow(args []string) error {
 }
 
 func realtimeKeysCreateFlow(args []string) error {
-	const usage = "hubfly realtime keys create <server> [--app <app>] [--project <id|name>] [--json]"
+	const usage = "aqs realtime keys create <server> [--app <app>] [--project <id|name>] [--json]"
 	fs := newRealtimeFlags("keys create")
 	asJSON := fs.Bool("json", false, "")
 	command, err := parseRealtimeKeyCommand(fs, args, usage, 1, 1)
@@ -522,7 +522,7 @@ func realtimeKeysCreateFlow(args []string) error {
 }
 
 func realtimeKeysRotateFlow(args []string) error {
-	const usage = "hubfly realtime keys rotate <server> [<key>] [--app <app>] [--grace <duration>] [--project <id|name>] [--reveal] [--yes] [--json]"
+	const usage = "aqs realtime keys rotate <server> [<key>] [--app <app>] [--grace <duration>] [--project <id|name>] [--reveal] [--yes] [--json]"
 	fs := newRealtimeFlags("keys rotate")
 	graceText := fs.String("grace", "", "")
 	reveal := fs.Bool("reveal", false, "")
@@ -599,7 +599,7 @@ func realtimeKeysRotateFlow(args []string) error {
 	if *reveal {
 		_, _ = fmt.Fprintf(tw, "  New secret:\t%s\n", rotated.Secret)
 	} else {
-		_, _ = fmt.Fprintf(tw, "  New secret:\thidden (pass --reveal, or: hubfly realtime keys reveal %s %s --app %s)\n", parsed.target.instance.Name, rotated.Key.ID, parsed.app.AppID)
+		_, _ = fmt.Fprintf(tw, "  New secret:\thidden (pass --reveal, or: aqs realtime keys reveal %s %s --app %s)\n", parsed.target.instance.Name, rotated.Key.ID, parsed.app.AppID)
 	}
 	oldUntil := "is revoked now"
 	if rotated.Retiring.ExpiresAt != nil && *rotated.Retiring.ExpiresAt != "" {
@@ -617,7 +617,7 @@ func realtimeKeysRotateFlow(args []string) error {
 }
 
 func realtimeKeysRevokeFlow(args []string) error {
-	const usage = "hubfly realtime keys revoke <server> <key> [--app <app>] [--project <id|name>] [--yes] [--json]"
+	const usage = "aqs realtime keys revoke <server> <key> [--app <app>] [--project <id|name>] [--yes] [--json]"
 	fs := newRealtimeFlags("keys revoke")
 	yes := fs.Bool("yes", false, "")
 	fs.BoolVar(yes, "y", false, "")
@@ -662,7 +662,7 @@ func realtimeKeysRevokeFlow(args []string) error {
 }
 
 func realtimeKeysRevealFlow(args []string) error {
-	const usage = "hubfly realtime keys reveal <server> [<key>] [--app <app>] [--project <id|name>] [--json]"
+	const usage = "aqs realtime keys reveal <server> [<key>] [--app <app>] [--project <id|name>] [--json]"
 	fs := newRealtimeFlags("keys reveal")
 	asJSON := fs.Bool("json", false, "")
 	command, err := parseRealtimeKeyCommand(fs, args, usage, 1, 2)
@@ -721,12 +721,12 @@ func normalizeRealtimeClientPrefix(value string) (string, error) {
 
 func normalizeRealtimePreset(value string) (string, error) {
 	switch strings.ToLower(strings.TrimSpace(value)) {
-	case "", "hubfly":
-		return "hubfly", nil
+	case "", "aqs":
+		return "aqs", nil
 	case "laravel", "pusher":
 		return "laravel", nil
 	default:
-		return "", fmt.Errorf("invalid --preset %q (expected hubfly or laravel)", value)
+		return "", fmt.Errorf("invalid --preset %q (expected aqs or laravel)", value)
 	}
 }
 
@@ -745,12 +745,12 @@ func runRealtimeBindGroup(args []string) error {
 }
 
 func realtimeBindCreateFlow(args []string) error {
-	const usage = "hubfly realtime bind <server> --to <project> [--app <app>] [--preset hubfly|laravel] [--client-prefix none|NEXT_PUBLIC_|VITE_|PUBLIC_] [--key <key>] [--project <id|name>] [--json]"
+	const usage = "aqs realtime bind <server> --to <project> [--app <app>] [--preset aqs|laravel] [--client-prefix none|NEXT_PUBLIC_|VITE_|PUBLIC_] [--key <key>] [--project <id|name>] [--json]"
 	fs := newRealtimeFlags("bind")
 	projectRef := fs.String("project", "", "")
 	targetRef := fs.String("to", "", "")
 	appRef := fs.String("app", "", "")
-	presetText := fs.String("preset", "hubfly", "")
+	presetText := fs.String("preset", "aqs", "")
 	prefixText := fs.String("client-prefix", "none", "")
 	keyRef := fs.String("key", "", "")
 	asJSON := fs.Bool("json", false, "")
@@ -805,7 +805,7 @@ func realtimeBindCreateFlow(args []string) error {
 	if *asJSON {
 		return rtPrintJSON(binding)
 	}
-	presetLabel := "HubFly"
+	presetLabel := "AQS Cloud"
 	if binding.Preset == "laravel" {
 		presetLabel = "Laravel/Pusher"
 	}
@@ -817,7 +817,7 @@ func realtimeBindCreateFlow(args []string) error {
 }
 
 func realtimeBindListFlow(args []string) error {
-	const usage = "hubfly realtime bind list <server> [--project <id|name>] [--json]"
+	const usage = "aqs realtime bind list <server> [--project <id|name>] [--json]"
 	fs := newRealtimeFlags("bind list")
 	projectRef := fs.String("project", "", "")
 	asJSON := fs.Bool("json", false, "")
@@ -857,7 +857,7 @@ func realtimeBindListFlow(args []string) error {
 }
 
 func realtimeBindRemoveFlow(args []string) error {
-	const usage = "hubfly realtime bind remove <server> <bindingId> [--keep-variables] [--project <id|name>] [--yes]"
+	const usage = "aqs realtime bind remove <server> <bindingId> [--keep-variables] [--project <id|name>] [--yes]"
 	fs := newRealtimeFlags("bind remove")
 	projectRef := fs.String("project", "", "")
 	keep := fs.Bool("keep-variables", false, "")
@@ -923,7 +923,7 @@ type rtEnvVar struct {
 	Secret bool
 }
 
-const realtimeE2EKeysEnv = "HUBFLY_REALTIME_E2E_KEYS"
+const realtimeE2EKeysEnv = "AQS_REALTIME_E2E_KEYS"
 
 // realtimeEnvVariables mirrors the Dashboard's realtimeBindingVariables
 // (shared/managed-services/realtime-bindings.ts): what "Bind to app" writes.
@@ -947,15 +947,15 @@ func realtimeEnvVariables(preset, clientPrefix, host, appID, key, secret string)
 	}
 	url := "https://" + host
 	variables := []rtEnvVar{
-		{Key: "HUBFLY_REALTIME_URL", Value: url},
-		{Key: "HUBFLY_REALTIME_APP_ID", Value: appID},
-		{Key: "HUBFLY_REALTIME_KEY", Value: key},
-		{Key: "HUBFLY_REALTIME_SECRET", Value: secret, Secret: true},
+		{Key: "AQS_REALTIME_URL", Value: url},
+		{Key: "AQS_REALTIME_APP_ID", Value: appID},
+		{Key: "AQS_REALTIME_KEY", Value: key},
+		{Key: "AQS_REALTIME_SECRET", Value: secret, Secret: true},
 	}
 	if clientPrefix != "" && clientPrefix != "none" {
 		variables = append(variables,
-			rtEnvVar{Key: clientPrefix + "HUBFLY_REALTIME_URL", Value: url},
-			rtEnvVar{Key: clientPrefix + "HUBFLY_REALTIME_KEY", Value: key},
+			rtEnvVar{Key: clientPrefix + "AQS_REALTIME_URL", Value: url},
+			rtEnvVar{Key: clientPrefix + "AQS_REALTIME_KEY", Value: key},
 		)
 	}
 	return variables
@@ -972,11 +972,11 @@ func formatDotenvValue(value string) string {
 }
 
 func realtimeEnvFlow(args []string) error {
-	const usage = "hubfly realtime env <server> [--app <app>] [--preset hubfly|laravel] [--client-prefix <prefix>] [--key <key>] [--format dotenv|json] [--reveal] [--project <id|name>]"
+	const usage = "aqs realtime env <server> [--app <app>] [--preset aqs|laravel] [--client-prefix <prefix>] [--key <key>] [--format dotenv|json] [--reveal] [--project <id|name>]"
 	fs := newRealtimeFlags("env")
 	projectRef := fs.String("project", "", "")
 	appRef := fs.String("app", "", "")
-	presetText := fs.String("preset", "hubfly", "")
+	presetText := fs.String("preset", "aqs", "")
 	prefixText := fs.String("client-prefix", "none", "")
 	keyRef := fs.String("key", "", "")
 	format := fs.String("format", "dotenv", "")
@@ -1019,7 +1019,7 @@ func realtimeEnvFlow(args []string) error {
 	} else {
 		var ok bool
 		if key, ok = newestActiveRealtimeKey(app); !ok {
-			return fmt.Errorf("app '%s' has no active key; create one with: hubfly realtime keys create %s --app %s", app.Name, target.instance.Name, app.AppID)
+			return fmt.Errorf("app '%s' has no active key; create one with: aqs realtime keys create %s --app %s", app.Name, target.instance.Name, app.AppID)
 		}
 	}
 	connection, err := fetchRealtimeConnectionInfo(target.token, target.instance.ProjectID, target.instance.ID)
@@ -1055,11 +1055,11 @@ func realtimeEnvFlow(args []string) error {
 			_, _ = fmt.Fprintf(rtErr, "Omitted %s; pass --reveal to include it.\n", strings.Join(hidden, ", "))
 		}
 		if e2e {
-			_, _ = fmt.Fprintf(rtErr, "%s (end-to-end master keys) is yours to set: generate one with 'hubfly realtime keygen'; HubFly never stores it.\n", realtimeE2EKeysEnv)
+			_, _ = fmt.Fprintf(rtErr, "%s (end-to-end master keys) is yours to set: generate one with 'aqs realtime keygen'; AQS Cloud never stores it.\n", realtimeE2EKeysEnv)
 		}
 		return rtPrintJSON(out)
 	}
-	_, _ = fmt.Fprintf(rtOut, "# HubFly Realtime: app %s (%s) on %s\n", app.Name, app.AppID, target.instance.Name)
+	_, _ = fmt.Fprintf(rtOut, "# AQS Cloud Realtime: app %s (%s) on %s\n", app.Name, app.AppID, target.instance.Name)
 	for _, variable := range variables {
 		if variable.Secret && !*reveal {
 			_, _ = fmt.Fprintf(rtOut, "# %s is hidden; pass --reveal to print it\n", variable.Key)
@@ -1068,7 +1068,7 @@ func realtimeEnvFlow(args []string) error {
 		_, _ = fmt.Fprintf(rtOut, "%s=%s\n", variable.Key, formatDotenvValue(variable.Value))
 	}
 	if e2e {
-		_, _ = fmt.Fprintf(rtOut, "# %s (end-to-end master keys) is yours: generate with 'hubfly realtime keygen'; HubFly never stores it\n", realtimeE2EKeysEnv)
+		_, _ = fmt.Fprintf(rtOut, "# %s (end-to-end master keys) is yours: generate with 'aqs realtime keygen'; AQS Cloud never stores it\n", realtimeE2EKeysEnv)
 	}
 	return nil
 }

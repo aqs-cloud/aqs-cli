@@ -283,7 +283,7 @@ type rtConnectionInfo struct {
 		Encryption string  `json:"encryption"`
 	} `json:"apps"`
 	Env struct {
-		Hubfly  []string `json:"hubfly"`
+		Aqs     []string `json:"aqs"`
 		Laravel []string `json:"laravel"`
 		Secret  []string `json:"secret"`
 		E2EKeys string   `json:"e2eKeys"`
@@ -416,7 +416,7 @@ func createManagedProject(token, name string) (project, error) {
 }
 
 // createManagedProjectFor creates a managed project placed for one service
-// ("database" or "realtime"). HubFly places managed projects itself (the API
+// ("database" or "realtime"). AQS Cloud places managed projects itself (the API
 // ignores a requested region).
 func createManagedProjectFor(token, name, service string) (project, error) {
 	body := map[string]any{
