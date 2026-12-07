@@ -25,7 +25,7 @@ import (
 	"syscall"
 	"time"
 
-	"hubfly-cli/internal/version"
+	"aqs-cli/internal/version"
 )
 
 const (

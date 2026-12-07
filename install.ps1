@@ -15,7 +15,7 @@ switch ($machineArch.ToUpperInvariant()) {
     default { throw "Unsupported Windows architecture: $machineArch" }
 }
 
-$releaseBase = 'https://github.com/hubfly-space/hubfly-cli/releases'
+$releaseBase = 'https://github.com/aqs-cloud/aqs-cli/releases'
 if ($Version -eq 'latest') {
     $downloadBase = "$releaseBase/latest/download"
 } else {

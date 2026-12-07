@@ -16,7 +16,7 @@ import (
 	"strings"
 	"time"
 
-	"hubfly-cli/internal/version"
+	"aqs-cli/internal/version"
 )
 
 const (

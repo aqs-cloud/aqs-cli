@@ -1,15 +1,15 @@
-# hubfly-cli
+# aqs-cli
 
 Open-source Hubfly CLI written in Go.
 
-Repo: https://github.com/hubfly-space/hubfly-cli
+Repo: https://github.com/aqs-cloud/aqs-cli
 
 ## Quick install
 
 ### Linux / macOS
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/hubfly-space/hubfly-cli/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/aqs-cloud/aqs-cli/main/install.sh | bash
 ```
 
 Verify the installation:
@@ -23,7 +23,7 @@ hubfly version
 Open Windows PowerShell or PowerShell in Windows Terminal and run:
 
 ```powershell
-irm https://raw.githubusercontent.com/hubfly-space/hubfly-cli/main/install.ps1 | iex
+irm https://raw.githubusercontent.com/aqs-cloud/aqs-cli/main/install.ps1 | iex
 hubfly version
 hubfly login
 ```
@@ -39,14 +39,14 @@ For a custom installation directory, download and run the installer:
 ```powershell
 $installer = Join-Path $env:TEMP 'hubfly-install.ps1'
 Invoke-WebRequest -UseBasicParsing `
-  -Uri 'https://raw.githubusercontent.com/hubfly-space/hubfly-cli/main/install.ps1' `
+  -Uri 'https://raw.githubusercontent.com/aqs-cloud/aqs-cli/main/install.ps1' `
   -OutFile $installer
 & $installer -InstallDir "$env:USERPROFILE\Tools\HubFly"
 ```
 
 To install a specific published release, also pass `-Version <release-tag>`
 (replace `<release-tag>` with the desired tag from the
-[releases page](https://github.com/hubfly-space/hubfly-cli/releases)).
+[releases page](https://github.com/aqs-cloud/aqs-cli/releases)).
 
 If PowerShell blocks the downloaded script, run it with an execution-policy
 override for that process, then open a new terminal:
@@ -68,7 +68,7 @@ user PATH and reopen the terminal.
 
 Download `hubfly_windows_amd64.zip` for x64 or `hubfly_windows_arm64.zip` for
 ARM64, plus its matching `.sha256` file, from the
-[releases page](https://github.com/hubfly-space/hubfly-cli/releases).
+[releases page](https://github.com/aqs-cloud/aqs-cli/releases).
 In the download directory, verify and extract the archive (change `$asset` for
 ARM64):
 
@@ -1078,8 +1078,8 @@ It uses Tailwind through the CDN and can be shipped directly with GitHub Pages f
 Linux/macOS:
 
 ```bash
-git clone https://github.com/hubfly-space/hubfly-cli.git
-cd hubfly-cli
+git clone https://github.com/aqs-cloud/aqs-cli.git
+cd aqs-cli
 go build -o hubfly .
 ./hubfly version
 ```
@@ -1087,8 +1087,8 @@ go build -o hubfly .
 Windows (PowerShell, with Go installed):
 
 ```powershell
-git clone https://github.com/hubfly-space/hubfly-cli.git
-cd hubfly-cli
+git clone https://github.com/aqs-cloud/aqs-cli.git
+cd aqs-cli
 go build -o hubfly.exe .
 .\hubfly.exe version
 ```

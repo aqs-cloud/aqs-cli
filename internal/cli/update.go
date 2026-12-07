@@ -21,7 +21,7 @@ import (
 
 	"golang.org/x/mod/semver"
 
-	"hubfly-cli/internal/version"
+	"aqs-cli/internal/version"
 )
 
 type githubRelease struct {

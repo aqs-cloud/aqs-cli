@@ -89,9 +89,9 @@ def main():
         "ref": os.environ.get("GITHUB_REF", "refs/heads/main"),
         "scanned": run(["date", "-u", "+%Y-%m-%dT%H:%M:%SZ"]).strip(),
         "detector": {
-            "name": os.environ.get("SNAPSHOT_DETECTOR_NAME", "hubfly-cli"),
+            "name": os.environ.get("SNAPSHOT_DETECTOR_NAME", "aqs-cli"),
             "url": os.environ.get(
-                "SNAPSHOT_DETECTOR_URL", "https://github.com/hubfly-space/hubfly-cli"
+                "SNAPSHOT_DETECTOR_URL", "https://github.com/aqs-cloud/aqs-cli"
             ),
             "version": os.environ.get("SNAPSHOT_DETECTOR_VERSION", "1.0.0"),
         },

@@ -21,7 +21,7 @@ import (
 	"github.com/hashicorp/yamux"
 	"golang.org/x/net/websocket"
 
-	"hubfly-cli/internal/version"
+	"aqs-cli/internal/version"
 )
 
 const tunnelDialTimeout = 10 * time.Second

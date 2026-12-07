@@ -1,4 +1,4 @@
-module hubfly-cli
+module aqs-cli
 
 go 1.26.0
 

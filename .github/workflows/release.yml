@@ -61,7 +61,7 @@ jobs:
           CGO_ENABLED=0 GOOS=${{ matrix.goos }} GOARCH=${{ matrix.goarch }} \
             go build \
               -trimpath \
-              -ldflags "-s -w -X hubfly-cli/internal/version.Version=${VERSION} -X hubfly-cli/internal/version.Commit=${GITHUB_SHA} -X hubfly-cli/internal/version.Date=${DATE}" \
+              -ldflags "-s -w -X aqs-cli/internal/version.Version=${VERSION} -X aqs-cli/internal/version.Commit=${GITHUB_SHA} -X aqs-cli/internal/version.Date=${DATE}" \
               -o "build/${BIN_NAME}" \
               .
 

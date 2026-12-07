@@ -18,7 +18,7 @@ import (
 	"golang.org/x/net/websocket"
 	"golang.org/x/term"
 
-	"hubfly-cli/internal/version"
+	"aqs-cli/internal/version"
 )
 
 const (

@@ -9,8 +9,8 @@ var (
 )
 
 const (
-	RepoOwner = "hubfly-space"
-	RepoName  = "hubfly-cli"
+	RepoOwner = "aqs-cloud"
+	RepoName  = "aqs-cli"
 )
 
 // UserAgent identifies the CLI build on outgoing HTTP requests.

@@ -17,7 +17,7 @@ import (
 	"github.com/zalando/go-keyring"
 	"golang.org/x/mod/semver"
 
-	"hubfly-cli/internal/version"
+	"aqs-cli/internal/version"
 )
 
 var (

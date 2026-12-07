@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-REPO_OWNER="hubfly-space"
-REPO_NAME="hubfly-cli"
+REPO_OWNER="aqs-cloud"
+REPO_NAME="aqs-cli"
 BINARY_NAME="hubfly"
 
 uname_os="$(uname -s | tr '[:upper:]' '[:lower:]')"

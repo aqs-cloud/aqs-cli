@@ -5,8 +5,8 @@ import (
 	"os"
 	"strconv"
 
-	"hubfly-cli/internal/cli"
-	"hubfly-cli/internal/service"
+	"aqs-cli/internal/cli"
+	"aqs-cli/internal/service"
 )
 
 func main() {
