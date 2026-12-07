@@ -5,14 +5,14 @@ import (
 	"testing"
 )
 
-func TestHubflyTokenEnvironmentVariableTakesPrecedence(t *testing.T) {
-	t.Setenv("HUBFLY_TOKEN", "hf_test_from_environment")
+func TestAqsTokenEnvironmentVariableTakesPrecedence(t *testing.T) {
+	t.Setenv("AQS_TOKEN", "hf_test_from_environment")
 	token, err := getToken()
 	if err != nil {
 		t.Fatal(err)
 	}
 	if token != "hf_test_from_environment" {
-		t.Fatalf("getToken() = %q, want HUBFLY_TOKEN", token)
+		t.Fatalf("getToken() = %q, want AQS_TOKEN", token)
 	}
 }
 
@@ -22,10 +22,10 @@ func TestDocumentedCommandEntrypointsRemainRegistered(t *testing.T) {
 		args    []string
 		wantErr string
 	}{
-		{name: "build", args: []string{"build"}, wantErr: "hubfly build"},
-		{name: "stack", args: []string{"stack"}, wantErr: "hubfly stack"},
-		{name: "exec", args: []string{"exec", "api"}, wantErr: "hubfly exec"},
-		{name: "projects", args: []string{"projects", "--invalid"}, wantErr: "hubfly projects"},
+		{name: "build", args: []string{"build"}, wantErr: "aqs build"},
+		{name: "stack", args: []string{"stack"}, wantErr: "aqs stack"},
+		{name: "exec", args: []string{"exec", "api"}, wantErr: "aqs exec"},
+		{name: "projects", args: []string{"projects", "--invalid"}, wantErr: "aqs projects"},
 		{name: "deploy", args: []string{"deploy", "--mode", "invalid"}, wantErr: "invalid deploy mode"},
 	}
 

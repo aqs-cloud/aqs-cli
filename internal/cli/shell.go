@@ -114,8 +114,8 @@ func sshBoxFlow(token, projectID string, box *Box) error {
 	}
 	fmt.Println("\nNo public SSH port mapping found on port 22.")
 	fmt.Println("To connect to this Box via SSH:")
-	fmt.Printf("  1. Map a public SSH port:   hubfly vm port-map %s 22\n", box.Name)
-	fmt.Printf("  2. Or open a mesh tunnel:   hubfly tunnel %s 2222 22\n", box.Name)
+	fmt.Printf("  1. Map a public SSH port:   aqs vm port-map %s 22\n", box.Name)
+	fmt.Printf("  2. Or open a mesh tunnel:   aqs tunnel %s 2222 22\n", box.Name)
 	fmt.Printf("     Then connect with:       ssh -p 2222 root@localhost\n")
 	return nil
 }

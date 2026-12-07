@@ -328,7 +328,7 @@ authenticated:
 		// single-use, so say so instead of leaving a dead local listener.
 		_ = listener.Close()
 		wg.Wait()
-		return errors.New("tunnel connection to the gateway was lost; run the same hubfly tunnel command again to reconnect")
+		return errors.New("tunnel connection to the gateway was lost; run the same aqs tunnel command again to reconnect")
 	}
 
 	wg.Wait()
