@@ -20,8 +20,8 @@ import (
 )
 
 const (
-	builderRepoOwner = "hubfly-space"
-	builderRepoName  = "hubfly-builder"
+	builderRepoOwner = "aqs-cloud"
+	builderRepoName  = "aqs-builder"
 )
 
 type builderInstallState struct {
@@ -54,7 +54,7 @@ func deployFlowWithOptions(opts deployOptions) error {
 		return err
 	}
 	if cfg.Version < 2 {
-		return fmt.Errorf("hubfly.build.json schema version %d requires explicit migration; run `hubfly config migrate --config %s`", cfg.Version, cfgPath)
+		return fmt.Errorf("aqs.build.json schema version %d requires explicit migration; run `aqs config migrate --config %s`", cfg.Version, cfgPath)
 	}
 	quietJSONPlan := opts.PlanOnly && opts.JSON
 	if !quietJSONPlan {
@@ -276,7 +276,7 @@ func deployFlowWithOptions(opts deployOptions) error {
 	}
 	if err := completeDeployUploadWithRetry(ctx, token, session, imageDigest); err != nil {
 		return withDeployExitCode(exitDeployUnknown, fmt.Errorf(
-			"finalize uploaded image: %w. The image is uploaded; check `hubfly deploy status %s` before redeploying",
+			"finalize uploaded image: %w. The image is uploaded; check `aqs deploy status %s` before redeploying",
 			err, session.BuildID,
 		))
 	}
@@ -288,7 +288,7 @@ func deployFlowWithOptions(opts deployOptions) error {
 	}
 
 	if opts.Detach {
-		fmt.Printf("Upload finished. Deployment is continuing in Hubfly.\n")
+		fmt.Printf("Upload finished. Deployment is continuing in AQS Cloud.\n")
 		fmt.Printf("Project:   %s (%s)\n", session.ProjectName, session.ProjectID)
 		fmt.Printf("Build ID:  %s\n", session.BuildID)
 		fmt.Printf("Config:    %s\n", cfgPath)
@@ -320,7 +320,7 @@ func deployFlowWithOptions(opts deployOptions) error {
 	fmt.Printf("Deployment succeeded.\n")
 	fmt.Printf("Project:   %s (%s)\n", status.Build.ProjectName, status.Build.ProjectID)
 	fmt.Printf("Container: %s (%s)\n", cfg.Container.Name, cfg.Container.ID)
-	fmt.Printf("Image:     %s\n", displayDeployValue(status.Build.ImageDisplay, "Managed by Hubfly"))
+	fmt.Printf("Image:     %s\n", displayDeployValue(status.Build.ImageDisplay, "Managed by AQS Cloud"))
 	fmt.Printf("Config:    %s\n", cfgPath)
 	return nil
 }
@@ -702,7 +702,7 @@ func wrapBuilderInspectError(projectDir string, cfg deployConfigFile, cause erro
 	}
 
 	return fmt.Errorf(
-		"%s\nAdd a project Dockerfile and run `hubfly deploy` again, or set `build.mode` to `dockerfile` in %s to use a custom Dockerfile directly.",
+		"%s\nAdd a project Dockerfile and run `aqs deploy` again, or set `build.mode` to `dockerfile` in %s to use a custom Dockerfile directly.",
 		message,
 		deployConfigPath(projectDir),
 	)
@@ -953,14 +953,14 @@ func ensureLocalBuilderBinary(request builderInstallRequest) (string, string, er
 	}
 	requestedVersion := normalizeVersion(request.RequestedVersion)
 
-	downloadURL := strings.TrimSpace(os.Getenv("HUBFLY_BUILDER_URL"))
+	downloadURL := strings.TrimSpace(os.Getenv("AQS_BUILDER_URL"))
 	if downloadURL != "" {
 		sourceKey := builderInstallSourceForURL(downloadURL)
 		if path, version, ok := reuseInstalledBuilder(targetPath, sourceKey, ""); ok {
-			fmt.Printf("Using hubfly-builder %s\n", version)
+			fmt.Printf("Using aqs-builder %s\n", version)
 			return path, version, nil
 		}
-		fmt.Printf("Downloading hubfly-builder from %s\n", downloadURL)
+		fmt.Printf("Downloading aqs-builder from %s\n", downloadURL)
 		version, err := installBuilderFromURL(targetPath, downloadURL)
 		if err != nil {
 			return cachedBuilderOrVersionError(targetPath, requestedVersion, err)
@@ -970,7 +970,7 @@ func ensureLocalBuilderBinary(request builderInstallRequest) (string, string, er
 			Source:    sourceKey,
 			UpdatedAt: time.Now().UTC().Format(time.RFC3339),
 		})
-		fmt.Printf("Using hubfly-builder %s (downloaded now)\n", version)
+		fmt.Printf("Using aqs-builder %s (downloaded now)\n", version)
 		return targetPath, version, nil
 	}
 
@@ -979,7 +979,7 @@ func ensureLocalBuilderBinary(request builderInstallRequest) (string, string, er
 		return cachedBuilderOrVersionError(
 			targetPath,
 			requestedVersion,
-			fmt.Errorf("failed to fetch hubfly-builder release metadata: %w", err),
+			fmt.Errorf("failed to fetch aqs-builder release metadata: %w", err),
 		)
 	}
 
@@ -990,17 +990,17 @@ func ensureLocalBuilderBinary(request builderInstallRequest) (string, string, er
 
 	sourceKey := builderInstallSourceForRelease(release.TagName, assetName)
 	if path, version, ok := reuseInstalledBuilder(targetPath, sourceKey, release.TagName); ok {
-		fmt.Printf("Using hubfly-builder %s\n", version)
+		fmt.Printf("Using aqs-builder %s\n", version)
 		return path, version, nil
 	}
 
-	fmt.Printf("Downloading hubfly-builder %s for %s/%s\n", release.TagName, runtime.GOOS, runtime.GOARCH)
+	fmt.Printf("Downloading aqs-builder %s for %s/%s\n", release.TagName, runtime.GOOS, runtime.GOARCH)
 	version, err := installBuilderFromRelease(targetPath, release, assetName)
 	if err != nil {
 		return cachedBuilderOrVersionError(
 			targetPath,
 			requestedVersion,
-			fmt.Errorf("failed to install hubfly-builder %s for %s/%s: %w", release.TagName, runtime.GOOS, runtime.GOARCH, err),
+			fmt.Errorf("failed to install aqs-builder %s for %s/%s: %w", release.TagName, runtime.GOOS, runtime.GOARCH, err),
 		)
 	}
 	if strings.TrimSpace(version) == "" || strings.EqualFold(version, "unknown") {
@@ -1011,7 +1011,7 @@ func ensureLocalBuilderBinary(request builderInstallRequest) (string, string, er
 		Source:    sourceKey,
 		UpdatedAt: time.Now().UTC().Format(time.RFC3339),
 	})
-	fmt.Printf("Using hubfly-builder %s (downloaded now)\n", version)
+	fmt.Printf("Using aqs-builder %s (downloaded now)\n", version)
 	return targetPath, version, nil
 }
 
@@ -1097,7 +1097,7 @@ func runBuilderInspect(builderPath, projectDir, cfgPath string) (builderInspectO
 	)
 	output, err := cmd.CombinedOutput()
 	if err != nil {
-		return builderInspectOutput{}, fmt.Errorf("hubfly-builder inspect failed: %s", strings.TrimSpace(string(output)))
+		return builderInspectOutput{}, fmt.Errorf("aqs-builder inspect failed: %s", strings.TrimSpace(string(output)))
 	}
 
 	var inspect builderInspectOutput
@@ -1275,7 +1275,7 @@ func generateLocalImageTag(buildID string) string {
 	tag := strings.TrimSpace(strings.ToLower(buildID))
 	tag = strings.ReplaceAll(tag, "_", "-")
 	tag = strings.ReplaceAll(tag, ":", "-")
-	return "hubfly-local:" + tag
+	return "aqs-local:" + tag
 }
 
 func buildLocalImage(ctx context.Context, projectDir, dockerfilePath, localTag string, cfg deployConfigFile) error {
@@ -1284,7 +1284,7 @@ func buildLocalImage(ctx context.Context, projectDir, dockerfilePath, localTag s
 	if !filepath.IsAbs(ignoreDockerfile) {
 		ignoreDockerfile = filepath.Join(projectDir, ignoreDockerfile)
 	}
-	removeIgnore, err := applyHubflyIgnore(contextPath, ignoreDockerfile)
+	removeIgnore, err := applyAqsIgnore(contextPath, ignoreDockerfile)
 	if err != nil {
 		return err
 	}
@@ -1329,7 +1329,7 @@ func buildLocalImage(ctx context.Context, projectDir, dockerfilePath, localTag s
 
 func writeBuildSecretFiles(envVars []deployEnvVar) (map[string]string, func(), error) {
 	files := make(map[string]string)
-	tmpDir, err := os.MkdirTemp("", "hubfly-build-secrets-*")
+	tmpDir, err := os.MkdirTemp("", "aqs-build-secrets-*")
 	if err != nil {
 		return nil, nil, err
 	}
@@ -1445,19 +1445,19 @@ func waitForDeploySessionContext(ctx context.Context, token, buildID string) (de
 			}
 			if time.Since(offlineSince) >= maxOfflineDuration {
 				return deploySessionStatusResponse{}, &deployExitError{code: exitDeployUnknown, err: fmt.Errorf(
-					"lost contact with Hubfly for %s (%v); deployment %s may still be running. Check it with `hubfly deploy status %s`",
+					"lost contact with AQS Cloud for %s (%v); deployment %s may still be running. Check it with `aqs deploy status %s`",
 					maxOfflineDuration, err, buildID, buildID,
 				)}
 			}
 			delay := deployBackoff(failures, 20*time.Second)
-			fmt.Printf("Connection to Hubfly lost (%v); reconnecting in %s...\n", err, delay.Round(time.Second))
+			fmt.Printf("Connection to AQS Cloud lost (%v); reconnecting in %s...\n", err, delay.Round(time.Second))
 			if !sleepContext(ctx, delay) {
 				return deploySessionStatusResponse{}, interruptedDuringRollout(buildID)
 			}
 			continue
 		}
 		if failures > 0 {
-			fmt.Printf("Reconnected to Hubfly after %s.\n", time.Since(offlineSince).Round(time.Second))
+			fmt.Printf("Reconnected to AQS Cloud after %s.\n", time.Since(offlineSince).Round(time.Second))
 			failures = 0
 			offlineSince = time.Time{}
 		}
@@ -1501,13 +1501,13 @@ func waitForDeploySessionContext(ctx context.Context, token, buildID string) (de
 
 		if now.After(deadline) {
 			return deploySessionStatusResponse{}, &deployExitError{code: exitDeployUnknown, err: fmt.Errorf(
-				"timed out after 30m waiting for deployment %s (last status: %s); it may still finish. Check it with `hubfly deploy status %s`",
+				"timed out after 30m waiting for deployment %s (last status: %s); it may still finish. Check it with `aqs deploy status %s`",
 				buildID, status.Build.Status, buildID,
 			)}
 		}
 		if now.Sub(lastProgress) >= stalledDeployLimit {
 			return deploySessionStatusResponse{}, &deployExitError{code: exitDeployUnknown, err: fmt.Errorf(
-				"deployment %s made no progress for %s (last status: %s). Inspect it with `hubfly deploy events %s` or stop it with `hubfly deploy cancel %s`",
+				"deployment %s made no progress for %s (last status: %s). Inspect it with `aqs deploy events %s` or stop it with `aqs deploy cancel %s`",
 				buildID, stalledDeployLimit, status.Build.Status, buildID, buildID,
 			)}
 		}
@@ -1572,7 +1572,7 @@ func cachedBuilderOrVersionError(targetPath, requestedVersion string, cause erro
 
 	fmt.Fprintf(
 		os.Stderr,
-		"Warning: %v\nUsing cached hubfly-builder %s at %s\n",
+		"Warning: %v\nUsing cached aqs-builder %s at %s\n",
 		cause,
 		version,
 		targetPath,
@@ -1586,20 +1586,20 @@ func localBuilderVersion(targetPath string) (string, error) {
 
 func builderBinaryCandidates() []string {
 	if runtime.GOOS == "windows" {
-		return []string{"hubfly-builder.exe", "hubfly-builder"}
+		return []string{"aqs-builder.exe", "aqs-builder"}
 	}
-	return []string{"hubfly-builder", "hubfly-builder.exe"}
+	return []string{"aqs-builder", "aqs-builder.exe"}
 }
 
 func expectedBuilderAssetName(goos, goarch string) (string, error) {
 	switch goos {
 	case "linux", "darwin":
-		return fmt.Sprintf("hubfly-builder_%s_%s.tar.gz", goos, goarch), nil
+		return fmt.Sprintf("aqs-builder_%s_%s.tar.gz", goos, goarch), nil
 	case "windows":
-		return fmt.Sprintf("hubfly-builder_%s_%s.zip", goos, goarch), nil
+		return fmt.Sprintf("aqs-builder_%s_%s.zip", goos, goarch), nil
 	default:
 		return "", fmt.Errorf(
-			"hubfly-builder releases do not publish binaries for %s/%s. Supported OS families are linux, darwin, and windows",
+			"aqs-builder releases do not publish binaries for %s/%s. Supported OS families are linux, darwin, and windows",
 			goos,
 			goarch,
 		)
@@ -1622,13 +1622,13 @@ func findBuilderAssetURL(rel githubRelease, assetName string) (string, error) {
 	}
 	if len(available) == 0 {
 		return "", fmt.Errorf(
-			"latest hubfly-builder release %s has no downloadable binary assets",
+			"latest aqs-builder release %s has no downloadable binary assets",
 			rel.TagName,
 		)
 	}
 
 	return "", fmt.Errorf(
-		"latest hubfly-builder release %s does not include %q for %s/%s. Available assets: %s",
+		"latest aqs-builder release %s does not include %q for %s/%s. Available assets: %s",
 		rel.TagName,
 		assetName,
 		runtime.GOOS,

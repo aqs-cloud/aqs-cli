@@ -122,7 +122,7 @@ func fetchGitHubReleaseAtURL(url string) (githubRelease, error) {
 		return rel, err
 	}
 	req.Header.Set("Accept", "application/vnd.github+json")
-	req.Header.Set("User-Agent", "hubfly-cli/"+version.Version)
+	req.Header.Set("User-Agent", "aqs-cli/"+version.Version)
 
 	client := &http.Client{Timeout: 20 * time.Second}
 	resp, err := client.Do(req)
@@ -172,9 +172,9 @@ func installBuilderFromRelease(targetPath string, release githubRelease, assetNa
 		return "", err
 	}
 
-	outputName := "hubfly-builder"
+	outputName := "aqs-builder"
 	if runtime.GOOS == "windows" {
-		outputName = "hubfly-builder.exe"
+		outputName = "aqs-builder.exe"
 	}
 	tmpBinary := filepath.Join(filepath.Dir(archivePath), outputName)
 	switch {
@@ -207,7 +207,7 @@ func downloadAssetToTemp(assetURL, suffix string) (string, func(), error) {
 		return "", nil, err
 	}
 	req.Header.Set("Accept", "application/octet-stream")
-	req.Header.Set("User-Agent", "hubfly-cli/"+version.Version)
+	req.Header.Set("User-Agent", "aqs-cli/"+version.Version)
 
 	client := &http.Client{Timeout: 2 * time.Minute}
 	resp, err := client.Do(req)
@@ -221,7 +221,7 @@ func downloadAssetToTemp(assetURL, suffix string) (string, func(), error) {
 		return "", nil, fmt.Errorf("download failed with %d: %s", resp.StatusCode, strings.TrimSpace(string(body)))
 	}
 
-	tmpDir, err := os.MkdirTemp("", "hubfly-builder-download-*")
+	tmpDir, err := os.MkdirTemp("", "aqs-builder-download-*")
 	if err != nil {
 		return "", nil, err
 	}
@@ -251,7 +251,7 @@ func downloadReleaseChecksum(assetURL string) (string, error) {
 		return "", err
 	}
 	req.Header.Set("Accept", "application/octet-stream")
-	req.Header.Set("User-Agent", "hubfly-cli/"+version.Version)
+	req.Header.Set("User-Agent", "aqs-cli/"+version.Version)
 
 	client := &http.Client{Timeout: 30 * time.Second}
 	resp, err := client.Do(req)
@@ -297,7 +297,7 @@ func verifyFileSHA256(path, expectedChecksum string) error {
 	actual := hex.EncodeToString(hash.Sum(nil))
 	expected := strings.ToLower(strings.TrimSpace(expectedChecksum))
 	if actual != expected {
-		return fmt.Errorf("checksum mismatch for hubfly-builder download: expected %s, got %s", expected, actual)
+		return fmt.Errorf("checksum mismatch for aqs-builder download: expected %s, got %s", expected, actual)
 	}
 	return nil
 }
@@ -312,7 +312,7 @@ func probeBuilderVersion(targetPath string) (string, error) {
 	}
 	versionOutput = strings.TrimSpace(versionOutput)
 	if versionOutput == "" {
-		return "", fmt.Errorf("hubfly-builder at %s did not return a version", targetPath)
+		return "", fmt.Errorf("aqs-builder at %s did not return a version", targetPath)
 	}
 	return versionOutput, nil
 }

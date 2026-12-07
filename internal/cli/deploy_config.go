@@ -11,7 +11,7 @@ import (
 	"unicode"
 )
 
-const deployConfigFileName = "hubfly.build.json"
+const deployConfigFileName = "aqs.build.json"
 
 func deployConfigPath(projectDir string) string {
 	return filepath.Join(projectDir, deployConfigFileName)
@@ -48,23 +48,23 @@ func resolveDeployWorkspace(configInput string) (string, string, error) {
 }
 
 func generatedDockerfilePath(projectDir string) string {
-	return filepath.Join(projectDir, ".hubfly", "Dockerfile.generated")
+	return filepath.Join(projectDir, ".aqs", "Dockerfile.generated")
 }
 
 func builderBinaryPath() string {
-	name := "hubfly-builder"
+	name := "aqs-builder"
 	if runtime.GOOS == "windows" {
 		name += ".exe"
 	}
-	return filepath.Join(hubflyDir(), "tools", name)
+	return filepath.Join(aqsDir(), "tools", name)
 }
 
 func builderInstallStatePath() string {
-	return filepath.Join(hubflyDir(), "tools", "hubfly-builder.json")
+	return filepath.Join(aqsDir(), "tools", "aqs-builder.json")
 }
 
 func builderReleaseCachePath() string {
-	return filepath.Join(hubflyDir(), "tools", "hubfly-builder-release-cache.json")
+	return filepath.Join(aqsDir(), "tools", "aqs-builder-release-cache.json")
 }
 
 func loadOrInitDeployConfig(projectDir string) (deployConfigFile, bool, error) {

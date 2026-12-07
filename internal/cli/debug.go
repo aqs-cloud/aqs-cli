@@ -27,7 +27,7 @@ var (
 )
 
 func configureDebug(args []string) []string {
-	for _, envName := range []string{"HUBFLY_DEBUG", "DEBUG"} {
+	for _, envName := range []string{"AQS_DEBUG", "DEBUG"} {
 		value := strings.TrimSpace(strings.ToLower(os.Getenv(envName)))
 		if value == "1" || value == "true" || value == "yes" || value == "on" {
 			debugEnabled = true
@@ -67,7 +67,7 @@ func debugf(format string, a ...any) {
 		return
 	}
 
-	logDir := filepath.Join(hubflyDir(), "logs")
+	logDir := filepath.Join(aqsDir(), "logs")
 	if err := os.MkdirAll(logDir, 0o700); err != nil {
 		return
 	}
@@ -91,7 +91,7 @@ func maskToken(token string) string {
 }
 
 // ---------------------------------------------------------------------------
-// hubfly doctor: connectivity, auth, version and clock-skew checks.
+// aqs doctor: connectivity, auth, version and clock-skew checks.
 
 type doctorCheck struct {
 	Name   string `json:"name"`
@@ -109,11 +109,11 @@ func doctorFlow(args []string) error {
 		case "--json":
 			jsonOut = true
 		case "-h", "--help", "help":
-			fmt.Println("usage: hubfly doctor [--json]")
+			fmt.Println("usage: aqs doctor [--json]")
 			fmt.Println("Checks API connectivity, proxy, clock skew, authentication, CLI version and Docker.")
 			return nil
 		default:
-			return fmt.Errorf("usage: hubfly doctor [--json] (unknown argument %q)", arg)
+			return fmt.Errorf("usage: aqs doctor [--json] (unknown argument %q)", arg)
 		}
 	}
 
@@ -122,7 +122,7 @@ func doctorFlow(args []string) error {
 		checks = append(checks, doctorCheck{Name: name, Status: status, Detail: detail, Hint: hint})
 	}
 
-	add("cli", "ok", fmt.Sprintf("hubfly %s (%s, %s/%s)", version.Version, version.Commit, runtime.GOOS, runtime.GOARCH), "")
+	add("cli", "ok", fmt.Sprintf("aqs %s (%s, %s/%s)", version.Version, version.Commit, runtime.GOOS, runtime.GOARCH), "")
 	host := strings.TrimRight(apiHost, "/")
 	add("api", "ok", host, "")
 
@@ -166,9 +166,9 @@ func doctorFlow(args []string) error {
 	token, tokenErr := getToken()
 	switch {
 	case tokenErr != nil:
-		add("auth", "fail", tokenErr.Error(), "Run `hubfly login`.")
+		add("auth", "fail", tokenErr.Error(), "Run `aqs login`.")
 	case strings.TrimSpace(token) == "":
-		add("auth", "warn", "not logged in", "Run `hubfly login` (or set HUBFLY_TOKEN).")
+		add("auth", "warn", "not logged in", "Run `aqs login` (or set AQS_TOKEN).")
 	case healthErr != nil:
 		add("auth", "warn", "token found ("+source+"); not verified because the API is unreachable", "")
 	default:
@@ -180,7 +180,7 @@ func doctorFlow(args []string) error {
 			if errors.As(err, &apiErr) && (apiErr.Status == http.StatusUnauthorized || apiErr.Status == http.StatusForbidden) {
 				status = "fail"
 				if hint == "" {
-					hint = "Run `hubfly login`."
+					hint = "Run `aqs login`."
 				}
 			}
 			add("auth", status, fmt.Sprintf("token from %s rejected: %v", source, err), hint)
@@ -197,7 +197,7 @@ func doctorFlow(args []string) error {
 	if rel, err := fetchLatestRelease(); err != nil {
 		add("version", "warn", "could not check for updates: "+err.Error(), "")
 	} else if latest := normalizeVersion(rel.TagName); current != "" && latest != "" && semver.Compare(current, latest) < 0 {
-		add("version", "warn", fmt.Sprintf("%s available (you have %s)", latest, version.Version), "Run `hubfly update`.")
+		add("version", "warn", fmt.Sprintf("%s available (you have %s)", latest, version.Version), "Run `aqs update`.")
 	} else if current == "" {
 		add("version", "ok", fmt.Sprintf("development build; latest release is %s", rel.TagName), "")
 	} else {
@@ -205,7 +205,7 @@ func doctorFlow(args []string) error {
 	}
 
 	if path, err := exec.LookPath("docker"); err != nil {
-		add("docker", "warn", "docker not found in PATH", "Install Docker to build images locally with `hubfly deploy`; remote commands work without it.")
+		add("docker", "warn", "docker not found in PATH", "Install Docker to build images locally with `aqs deploy`; remote commands work without it.")
 	} else {
 		add("docker", "ok", path, "")
 	}
@@ -263,7 +263,7 @@ func doctorProbeHealth(host string) (time.Time, time.Duration, error) {
 
 func doctorTokenSource() string {
 	if tokenFromEnv() {
-		return "HUBFLY_TOKEN"
+		return "AQS_TOKEN"
 	}
 	if _, err := keyring.Get(credentialService, credentialAccount); err == nil {
 		return "OS credential store"
