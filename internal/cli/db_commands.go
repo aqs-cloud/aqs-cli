@@ -4,83 +4,83 @@ import (
 	"fmt"
 )
 
-// `hubfly db` (aliases `database`, `databases`): Managed Databases —
-// PostgreSQL, MySQL and SQLite (libSQL) instances that HubFly operates.
-// Lifecycle commands shared with `hubfly realtime` live in
+// `aqs db` (aliases `database`, `databases`): Managed Databases —
+// PostgreSQL, MySQL and SQLite (libSQL) instances that AQS Cloud operates.
+// Lifecycle commands shared with `aqs realtime` live in
 // managed_lifecycle.go, logs/metrics/operations in managed_observe.go.
 
-const dbUsageText = `Managed Databases (PostgreSQL, MySQL and SQLite/libSQL operated by HubFly):
-  hubfly db list [--project <id|name>] [--json]
-  hubfly db engines [--json]
-  hubfly db info <db> [--json]
-  hubfly db create [<name>] [--engine postgresql|mysql|libsql] [--version <v>]
+const dbUsageText = `Managed Databases (PostgreSQL, MySQL and SQLite/libSQL operated by AQS Cloud):
+  aqs db list [--project <id|name>] [--json]
+  aqs db engines [--json]
+  aqs db info <db> [--json]
+  aqs db create [<name>] [--engine postgresql|mysql|libsql] [--version <v>]
                    [--size <preset>|--cpu <n> --memory <mib>] [--storage <gib>]
                    [--project <id|name|new>] [--project-name <name>]
                    [--database <name>]
                    [--private] [--allow <cidr>]... [--allow-my-ip]
                    [--yes] [--no-wait] [--timeout <duration>] [--json]
-  hubfly db delete <db> [--yes] [--wait]
-  hubfly db start|stop|restart <db> [--no-wait] [--json]
-  hubfly db resize <db> [--size <preset>|--cpu <n> --memory <mib>] [--storage <gib>] [--restart] [--yes] [--no-wait] [--json]
-  hubfly db upgrade <db> [--yes] [--no-wait]
-  hubfly db rename <db> <new-name>
-  hubfly db protect <db> on|off
+  aqs db delete <db> [--yes] [--wait]
+  aqs db start|stop|restart <db> [--no-wait] [--json]
+  aqs db resize <db> [--size <preset>|--cpu <n> --memory <mib>] [--storage <gib>] [--restart] [--yes] [--no-wait] [--json]
+  aqs db upgrade <db> [--yes] [--no-wait]
+  aqs db rename <db> <new-name>
+  aqs db protect <db> on|off
 
 Connect:
-  hubfly db url <db> [--database <name>] [--reveal] [--json]
-  hubfly db env <db> [--database <name>] [--reveal] [--format dotenv|json]
-  hubfly db credentials <db> [--reveal] [--json]
-  hubfly db credentials rotate <db> [--yes] [--json]
-  hubfly db connect <db> [--database <name>] [-- <client args>...]
-  hubfly db shell <db>
-  hubfly db cert <db> [--output <file>]
+  aqs db url <db> [--database <name>] [--reveal] [--json]
+  aqs db env <db> [--database <name>] [--reveal] [--format dotenv|json]
+  aqs db credentials <db> [--reveal] [--json]
+  aqs db credentials rotate <db> [--yes] [--json]
+  aqs db connect <db> [--database <name>] [-- <client args>...]
+  aqs db shell <db>
+  aqs db cert <db> [--output <file>]
 
 Data:
-  hubfly db query <db> [<sql>|--file <path|->] [--database <name>] [--write] [--max-rows <n>]
+  aqs db query <db> [<sql>|--file <path|->] [--database <name>] [--write] [--max-rows <n>]
                   [--timeout <duration>] [--format table|json|csv]
-  hubfly db databases [list] <db> [--json]
-  hubfly db databases create <db> <name> [--owner <user>] [--json]
-  hubfly db databases delete <db> <name> [--force] [--yes]
-  hubfly db users [list] <db> [--json]
-  hubfly db users create <db> <name> [--preset read_only|read_write|admin] [--databases <a,b>|--all-databases] [--json]
-  hubfly db users update <db> <name> [--preset <preset>] [--databases <a,b>|--all-databases] [--json]
-  hubfly db users delete <db> <name> [--reassign-to <user>] [--yes]
-  hubfly db users rotate <db> <name> [--yes] [--json]
-  hubfly db tokens [list] <db> [--json]                                  (SQLite/libSQL)
-  hubfly db tokens create <db> <name> [--access read_only|full_access] [--expires <days>] [--json]
-  hubfly db tokens revoke <db> <tokenId> [--yes]
-  hubfly db extensions [list] <db> [--database <name>] [--json]          (PostgreSQL)
-  hubfly db extensions install <db> <name> [--database <name>]
-  hubfly db extensions remove <db> <name> [--database <name>] [--cascade] [--yes]
-  hubfly db export <db> [--database <name>] [--format native|sql] [--output <file>] [--no-wait]
-  hubfly db exports [list] <db> [--json]
-  hubfly db exports download <db> <exportId> [--output <file>]
-  hubfly db import <db> <file> [--database <name>] [--format native|sql] [--yes] [--no-wait]
+  aqs db databases [list] <db> [--json]
+  aqs db databases create <db> <name> [--owner <user>] [--json]
+  aqs db databases delete <db> <name> [--force] [--yes]
+  aqs db users [list] <db> [--json]
+  aqs db users create <db> <name> [--preset read_only|read_write|admin] [--databases <a,b>|--all-databases] [--json]
+  aqs db users update <db> <name> [--preset <preset>] [--databases <a,b>|--all-databases] [--json]
+  aqs db users delete <db> <name> [--reassign-to <user>] [--yes]
+  aqs db users rotate <db> <name> [--yes] [--json]
+  aqs db tokens [list] <db> [--json]                                  (SQLite/libSQL)
+  aqs db tokens create <db> <name> [--access read_only|full_access] [--expires <days>] [--json]
+  aqs db tokens revoke <db> <tokenId> [--yes]
+  aqs db extensions [list] <db> [--database <name>] [--json]          (PostgreSQL)
+  aqs db extensions install <db> <name> [--database <name>]
+  aqs db extensions remove <db> <name> [--database <name>] [--cascade] [--yes]
+  aqs db export <db> [--database <name>] [--format native|sql] [--output <file>] [--no-wait]
+  aqs db exports [list] <db> [--json]
+  aqs db exports download <db> <exportId> [--output <file>]
+  aqs db import <db> <file> [--database <name>] [--format native|sql] [--yes] [--no-wait]
 
 Network and apps:
-  hubfly db network <db> [--json]
-  hubfly db network public <db> on|off [--yes]
-  hubfly db network allow <db> (<cidr>|--my-ip) [--label <text>]
-  hubfly db network remove <db> <cidr>
-  hubfly db bind <db> --to <project> [--env <NAME>] [--database <name>] [--new-user [--access read_only|read_write]] [--json]
-  hubfly db bind list <db> [--json]
-  hubfly db bind remove <db> <bindingId> [--keep-variable] [--yes]
+  aqs db network <db> [--json]
+  aqs db network public <db> on|off [--yes]
+  aqs db network allow <db> (<cidr>|--my-ip) [--label <text>]
+  aqs db network remove <db> <cidr>
+  aqs db bind <db> --to <project> [--env <NAME>] [--database <name>] [--new-user [--access read_only|read_write]] [--json]
+  aqs db bind list <db> [--json]
+  aqs db bind remove <db> <bindingId> [--keep-variable] [--yes]
 
 Operate:
-  hubfly db logs <db> [--tail <bytes>] [--follow]
-  hubfly db metrics <db> [--window <duration>] [--json]
-  hubfly db operations <db> [--limit <n>] [--json]
-  hubfly db sessions [list] <db> [--json]
-  hubfly db sessions cancel|terminate <db> <sessionId> [--yes]
-  hubfly db insights <db> [--order-by total_time|mean_time|calls] [--limit <n>] [--json]
-  hubfly db insights reset <db> [--yes]
-  hubfly db config <db> [--all] [--json]
-  hubfly db config set <db> <key>=<value>... [--restart now|later] [--note <text>] [--yes]
-  hubfly db config history <db> [--limit <n>] [--json]
-  hubfly db config revert <db> <revisionId> [--restart now|later] [--yes]
+  aqs db logs <db> [--tail <bytes>] [--follow]
+  aqs db metrics <db> [--window <duration>] [--json]
+  aqs db operations <db> [--limit <n>] [--json]
+  aqs db sessions [list] <db> [--json]
+  aqs db sessions cancel|terminate <db> <sessionId> [--yes]
+  aqs db insights <db> [--order-by total_time|mean_time|calls] [--limit <n>] [--json]
+  aqs db insights reset <db> [--yes]
+  aqs db config <db> [--all] [--json]
+  aqs db config set <db> <key>=<value>... [--restart now|later] [--note <text>] [--yes]
+  aqs db config history <db> [--limit <n>] [--json]
+  aqs db config revert <db> <revisionId> [--restart now|later] [--yes]
 
 <db> is a database instance id or name (narrow with --project). Sizes: nano, small, medium,
-large, xlarge (see: hubfly db engines). HubFly chooses the region. Secrets are printed only
+large, xlarge (see: aqs db engines). AQS Cloud chooses the region. Secrets are printed only
 with --reveal or once when they are created. "database" and "databases" are aliases of "db".`
 
 func printDBUsage() {
@@ -117,7 +117,7 @@ func runDBGroup(args []string) error {
 		return dbShellFlow(rest)
 	case "bind", "bindings":
 		return runDBBindGroup(rest)
-	// Shared with `hubfly realtime`: managed_lifecycle.go / managed_observe.go
+	// Shared with `aqs realtime`: managed_lifecycle.go / managed_observe.go
 	case "start", "stop", "restart", "resize", "upgrade", "rename", "protect", "network":
 		return runManagedLifecycleCommand(managedServiceDatabase, command, rest)
 	case "logs", "metrics", "operations", "ops":
@@ -148,6 +148,6 @@ func runDBGroup(args []string) error {
 	case "config":
 		return runDBConfigGroup(rest)
 	default:
-		return fmt.Errorf("unknown db command %q (run: hubfly db help)", command)
+		return fmt.Errorf("unknown db command %q (run: aqs db help)", command)
 	}
 }

@@ -10,7 +10,7 @@ import (
 	"time"
 )
 
-// Core `hubfly db` commands: list, engines, info, create, delete and bind.
+// Core `aqs db` commands: list, engines, info, create, delete and bind.
 // url, env, credentials, connect and shell live in db_core_connect.go.
 
 var dbEngineIDs = []string{"postgresql", "mysql", "libsql"}
@@ -100,7 +100,7 @@ func derefString(value *string) string {
 // ---------------------------------------------------------------------------
 
 func dbListFlow(args []string) error {
-	const usage = "hubfly db list [--project <id|name>] [--json]"
+	const usage = "aqs db list [--project <id|name>] [--json]"
 	fs := newRealtimeFlags("db list")
 	projectRef := fs.String("project", "", "")
 	fs.StringVar(projectRef, "p", "", "")
@@ -127,7 +127,7 @@ func dbListFlow(args []string) error {
 		return rtPrintJSON(instances)
 	}
 	if len(instances) == 0 {
-		_, _ = fmt.Fprintln(rtOut, "No databases found. Create one with: hubfly db create <name>")
+		_, _ = fmt.Fprintln(rtOut, "No databases found. Create one with: aqs db create <name>")
 		return nil
 	}
 	tw := tabwriter.NewWriter(rtOut, 0, 2, 2, ' ', 0)
@@ -141,7 +141,7 @@ func dbListFlow(args []string) error {
 }
 
 func dbEnginesFlow(args []string) error {
-	const usage = "hubfly db engines [--json]"
+	const usage = "aqs db engines [--json]"
 	fs := newRealtimeFlags("db engines")
 	asJSON := fs.Bool("json", false, "")
 	positionals, err := parseRealtimeArgs(fs, args, usage)
@@ -216,13 +216,13 @@ func dbEnginesFlow(args []string) error {
 		strconv.FormatFloat(catalog.Sizes.MemoryMib.Min, 'f', -1, 64), strconv.FormatFloat(catalog.Sizes.MemoryMib.Max, 'f', -1, 64), strconv.FormatFloat(catalog.Sizes.MemoryMib.Step, 'f', -1, 64))
 	_, _ = fmt.Fprintf(rtOut, "Storage: %d-%d GiB (default %d), can grow but never shrink.\n", int(catalog.Sizes.StorageGib.Min), int(catalog.Sizes.StorageGib.Max), storage)
 	if catalog.MaxInstancesPerAccount > 0 {
-		_, _ = fmt.Fprintf(rtOut, "Up to %d managed instances per account. Billed hourly; the quote shown by hubfly db create is authoritative.\n", catalog.MaxInstancesPerAccount)
+		_, _ = fmt.Fprintf(rtOut, "Up to %d managed instances per account. Billed hourly; the quote shown by aqs db create is authoritative.\n", catalog.MaxInstancesPerAccount)
 	}
 	return nil
 }
 
 func dbInfoFlow(args []string) error {
-	const usage = "hubfly db info <db> [--project <id|name>] [--json]"
+	const usage = "aqs db info <db> [--project <id|name>] [--json]"
 	fs := newRealtimeFlags("db info")
 	projectRef := fs.String("project", "", "")
 	asJSON := fs.Bool("json", false, "")
@@ -262,7 +262,7 @@ func dbInfoFlow(args []string) error {
 		engine += " (" + *detail.EngineVersion + ")"
 	}
 	if detail.UpdateAvailable != nil {
-		engine += fmt.Sprintf("; %s is available (hubfly db upgrade %s)", detail.UpdateAvailable.VersionLabel, name)
+		engine += fmt.Sprintf("; %s is available (aqs db upgrade %s)", detail.UpdateAvailable.VersionLabel, name)
 	}
 	storage := fmt.Sprintf("%d GiB", detail.Size.StorageGib)
 	if detail.StorageUsedBytes != nil {
@@ -281,7 +281,7 @@ func dbInfoFlow(args []string) error {
 	endpoint := managedEndpointText(connection.Host, connection.Port)
 	switch {
 	case !connection.PublicAccess:
-		endpoint = "none: public access is off (hubfly db network public " + name + " on)"
+		endpoint = "none: public access is off (aqs db network public " + name + " on)"
 	case !connection.Ready || endpoint == "":
 		endpoint = "being prepared"
 	}
@@ -290,7 +290,7 @@ func dbInfoFlow(args []string) error {
 		if url := derefString(connection.HTTPURL); url != "" {
 			rows = append(rows, [2]string{"HTTP URL", url})
 		}
-		rows = append(rows, [2]string{"Auth", fmt.Sprintf("tokens (hubfly db tokens create %s <name>)", name)})
+		rows = append(rows, [2]string{"Auth", fmt.Sprintf("tokens (aqs db tokens create %s <name>)", name)})
 	} else {
 		rows = append(rows, [2]string{"Host", endpoint})
 		rows = append(rows, [2]string{"Default database", firstNonEmpty(derefString(connection.Database), "-")})
@@ -299,7 +299,7 @@ func dbInfoFlow(args []string) error {
 	tls := "required"
 	switch connection.TLS.Verification {
 	case "self_signed":
-		tls += fmt.Sprintf(" (per-instance certificate; for verify-full: hubfly db cert %s)", name)
+		tls += fmt.Sprintf(" (per-instance certificate; for verify-full: aqs db cert %s)", name)
 	case "public_ca":
 		tls += " (publicly trusted certificate)"
 	}
@@ -313,9 +313,9 @@ func dbInfoFlow(args []string) error {
 	rows = append(rows, [2]string{"Public access", public})
 	rows = append(rows, [2]string{"Deletion protection", onOff(detail.DeletionProtection)})
 	if detail.PendingRestart {
-		rows = append(rows, [2]string{"Pending restart", "yes: settings apply after hubfly db restart " + name})
+		rows = append(rows, [2]string{"Pending restart", "yes: settings apply after aqs db restart " + name})
 	}
-	rows = append(rows, [2]string{"Backups", "automatic backups are coming soon; export with: hubfly db export " + name})
+	rows = append(rows, [2]string{"Backups", "automatic backups are coming soon; export with: aqs db export " + name})
 	tw := tabwriter.NewWriter(rtOut, 0, 2, 2, ' ', 0)
 	for _, row := range rows {
 		_, _ = fmt.Fprintf(tw, "%s:\t%s\n", row[0], row[1])
@@ -357,7 +357,7 @@ type dbCreateOptions struct {
 	Timeout      time.Duration
 }
 
-const dbCreateUsage = "hubfly db create [<name>] [--engine postgresql|mysql|libsql] [--version <v>] [--size <preset>|--cpu <n> --memory <mib>] [--storage <gib>] [--project <id|name|new>] [--project-name <name>] [--database <name>] [--private] [--allow <cidr>]... [--allow-my-ip] [--yes] [--no-wait] [--timeout <duration>] [--json]"
+const dbCreateUsage = "aqs db create [<name>] [--engine postgresql|mysql|libsql] [--version <v>] [--size <preset>|--cpu <n> --memory <mib>] [--storage <gib>] [--project <id|name|new>] [--project-name <name>] [--database <name>] [--private] [--allow <cidr>]... [--allow-my-ip] [--yes] [--no-wait] [--timeout <duration>] [--json]"
 
 func parseDBCreateOptions(args []string) (dbCreateOptions, error) {
 	opts := dbCreateOptions{Allow: rtList{split: true}}
@@ -400,7 +400,7 @@ func parseDBCreateOptions(args []string) (dbCreateOptions, error) {
 		// The Dashboard ignores adminUsername at create time and always uses
 		// the engine's default admin user, so the flag is refused rather
 		// than silently dropped.
-		return opts, errors.New("invalid arguments: --admin-user is not supported yet; HubFly creates the admin user 'admin' (add more users later with: hubfly db users create)")
+		return opts, errors.New("invalid arguments: --admin-user is not supported yet; AQS Cloud creates the admin user 'admin' (add more users later with: aqs db users create)")
 	}
 	if opts.Engine != "" {
 		if opts.Engine, err = normalizeDBEngine(opts.Engine); err != nil {
@@ -437,7 +437,7 @@ func pickDBEngine(catalog dbcCatalog, flagValue string) (dbcEngine, error) {
 	if flagValue != "" {
 		engine, ok := catalog.engine(flagValue)
 		if !ok {
-			return dbcEngine{}, fmt.Errorf("engine %q is not offered right now (see: hubfly db engines)", flagValue)
+			return dbcEngine{}, fmt.Errorf("engine %q is not offered right now (see: aqs db engines)", flagValue)
 		}
 		return engine, nil
 	}
@@ -664,7 +664,7 @@ func dbCreateFlow(args []string) error {
 	}
 	projectLabel := fmt.Sprintf("%s (%s)", target.Name, target.ID)
 	if createProject {
-		projectLabel = fmt.Sprintf("new managed project '%s' (HubFly chooses the region)", projectName)
+		projectLabel = fmt.Sprintf("new managed project '%s' (AQS Cloud chooses the region)", projectName)
 	}
 	network := "public, open to all addresses (TLS required)"
 	switch {
@@ -768,7 +768,7 @@ func dbCreateFlow(args []string) error {
 	if operation != nil {
 		_, _ = fmt.Fprintf(rtOut, "Database '%s' is ready.\n", instance.Name)
 	} else {
-		_, _ = fmt.Fprintf(rtOut, "Creating database '%s' (operation %s). Follow it with: hubfly db info %s\n", instance.Name, created.OperationID, instance.Name)
+		_, _ = fmt.Fprintf(rtOut, "Creating database '%s' (operation %s). Follow it with: aqs db info %s\n", instance.Name, created.OperationID, instance.Name)
 	}
 	tw = tabwriter.NewWriter(rtOut, 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintf(tw, "  ID:\t%s\n", instance.ID)
@@ -786,14 +786,14 @@ func dbCreateFlow(args []string) error {
 	_ = tw.Flush()
 	_, _ = fmt.Fprintln(rtOut, "\nNext steps:")
 	if engine.ID == "libsql" {
-		_, _ = fmt.Fprintf(rtOut, "  hubfly db tokens create %s <name>    # create an auth token (shown once)\n", instance.Name)
-		_, _ = fmt.Fprintf(rtOut, "  hubfly db bind %s --to <project>     # write LIBSQL_URL and LIBSQL_AUTH_TOKEN into a Cell project\n", instance.Name)
-		_, _ = fmt.Fprintf(rtOut, "  hubfly db query %s \"select 1\"       # run SQL\n", instance.Name)
+		_, _ = fmt.Fprintf(rtOut, "  aqs db tokens create %s <name>    # create an auth token (shown once)\n", instance.Name)
+		_, _ = fmt.Fprintf(rtOut, "  aqs db bind %s --to <project>     # write LIBSQL_URL and LIBSQL_AUTH_TOKEN into a Cell project\n", instance.Name)
+		_, _ = fmt.Fprintf(rtOut, "  aqs db query %s \"select 1\"       # run SQL\n", instance.Name)
 		return nil
 	}
-	_, _ = fmt.Fprintf(rtOut, "  hubfly db url %s --reveal            # print the connection URL with the password\n", instance.Name)
-	_, _ = fmt.Fprintf(rtOut, "  hubfly db bind %s --to <project>     # write DATABASE_URL into a Cell project\n", instance.Name)
-	_, _ = fmt.Fprintf(rtOut, "  hubfly db connect %s                 # open %s\n", instance.Name, dbClientName(engine.ID))
+	_, _ = fmt.Fprintf(rtOut, "  aqs db url %s --reveal            # print the connection URL with the password\n", instance.Name)
+	_, _ = fmt.Fprintf(rtOut, "  aqs db bind %s --to <project>     # write DATABASE_URL into a Cell project\n", instance.Name)
+	_, _ = fmt.Fprintf(rtOut, "  aqs db connect %s                 # open %s\n", instance.Name, dbClientName(engine.ID))
 	return nil
 }
 
@@ -802,7 +802,7 @@ func dbCreateFlow(args []string) error {
 // ---------------------------------------------------------------------------
 
 func dbDeleteFlow(args []string) error {
-	const usage = "hubfly db delete <db> [--project <id|name>] [--yes] [--wait]"
+	const usage = "aqs db delete <db> [--project <id|name>] [--yes] [--wait]"
 	fs := newRealtimeFlags("db delete")
 	projectRef := fs.String("project", "", "")
 	yes := fs.Bool("yes", false, "")
@@ -828,14 +828,14 @@ func dbDeleteFlow(args []string) error {
 		return dbAPIError(instance.Name, err)
 	}
 	if detail.DeletionProtection {
-		return fmt.Errorf("database '%s' has deletion protection on; turn it off first: hubfly db protect %s off", instance.Name, instance.Name)
+		return fmt.Errorf("database '%s' has deletion protection on; turn it off first: aqs db protect %s off", instance.Name, instance.Name)
 	}
 	if !*yes {
 		if !rtInteractive() {
 			return errors.New("invalid arguments: confirmation required; re-run with --yes to delete")
 		}
 		confirmed, promptErr := confirmTyped(fmt.Sprintf(
-			"This permanently deletes database '%s' (%s, %s) in project '%s' with all its data. Automatic backups are not available yet; export first if you need the data (hubfly db export %s).",
+			"This permanently deletes database '%s' (%s, %s) in project '%s' with all its data. Automatic backups are not available yet; export first if you need the data (aqs db export %s).",
 			instance.Name, instance.ID, instance.VersionLabel, instance.ProjectName, instance.Name), instance.Name)
 		if promptErr != nil {
 			return promptErr
@@ -887,7 +887,7 @@ func bindingVariables(binding dbcBinding) []string {
 }
 
 func dbBindCreateFlow(args []string) error {
-	const usage = "hubfly db bind <db> --to <project> [--env <NAME>] [--database <name>] [--new-user [--access read_only|read_write]] [--project <id|name>] [--json]"
+	const usage = "aqs db bind <db> --to <project> [--env <NAME>] [--database <name>] [--new-user [--access read_only|read_write]] [--project <id|name>] [--json]"
 	fs := newRealtimeFlags("db bind")
 	projectRef := fs.String("project", "", "")
 	targetRef := fs.String("to", "", "")
@@ -960,7 +960,7 @@ func dbBindCreateFlow(args []string) error {
 }
 
 func dbBindListFlow(args []string) error {
-	const usage = "hubfly db bind list <db> [--project <id|name>] [--json]"
+	const usage = "aqs db bind list <db> [--project <id|name>] [--json]"
 	fs := newRealtimeFlags("db bind list")
 	projectRef := fs.String("project", "", "")
 	asJSON := fs.Bool("json", false, "")
@@ -987,7 +987,7 @@ func dbBindListFlow(args []string) error {
 		return rtPrintJSON(bindings)
 	}
 	if len(bindings) == 0 {
-		_, _ = fmt.Fprintf(rtOut, "Database '%s' has no bindings. Add one with: hubfly db bind %s --to <project>\n", instance.Name, instance.Name)
+		_, _ = fmt.Fprintf(rtOut, "Database '%s' has no bindings. Add one with: aqs db bind %s --to <project>\n", instance.Name, instance.Name)
 		return nil
 	}
 	tw := tabwriter.NewWriter(rtOut, 0, 2, 2, ' ', 0)
@@ -1004,7 +1004,7 @@ func dbBindListFlow(args []string) error {
 }
 
 func dbBindRemoveFlow(args []string) error {
-	const usage = "hubfly db bind remove <db> <bindingId> [--keep-variable] [--project <id|name>] [--yes]"
+	const usage = "aqs db bind remove <db> <bindingId> [--keep-variable] [--project <id|name>] [--yes]"
 	fs := newRealtimeFlags("db bind remove")
 	projectRef := fs.String("project", "", "")
 	keep := fs.Bool("keep-variable", false, "")
@@ -1037,7 +1037,7 @@ func dbBindRemoveFlow(args []string) error {
 		}
 	}
 	if binding == nil {
-		return fmt.Errorf("binding '%s' not found on database '%s' (list them with: hubfly db bind list %s)", positionals[1], instance.Name, instance.Name)
+		return fmt.Errorf("binding '%s' not found on database '%s' (list them with: aqs db bind list %s)", positionals[1], instance.Name, instance.Name)
 	}
 	variables := strings.Join(bindingVariables(*binding), ", ")
 	if !*yes {

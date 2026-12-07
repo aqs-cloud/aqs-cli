@@ -73,12 +73,12 @@ func TestContainerCommandRoutingValidation(t *testing.T) {
 		args    []string
 		wantErr string
 	}{
-		{name: "inspect missing arg", args: []string{"container", "inspect"}, wantErr: "usage: hubfly container inspect"},
-		{name: "start missing arg", args: []string{"container", "start"}, wantErr: "usage: hubfly container start"},
-		{name: "stop missing arg", args: []string{"container", "stop"}, wantErr: "usage: hubfly container stop"},
-		{name: "restart missing arg", args: []string{"container", "restart"}, wantErr: "usage: hubfly container restart"},
-		{name: "delete missing arg", args: []string{"container", "delete"}, wantErr: "usage: hubfly container delete"},
-		{name: "logs missing arg", args: []string{"container", "logs"}, wantErr: "usage: hubfly container logs"},
+		{name: "inspect missing arg", args: []string{"container", "inspect"}, wantErr: "usage: aqs container inspect"},
+		{name: "start missing arg", args: []string{"container", "start"}, wantErr: "usage: aqs container start"},
+		{name: "stop missing arg", args: []string{"container", "stop"}, wantErr: "usage: aqs container stop"},
+		{name: "restart missing arg", args: []string{"container", "restart"}, wantErr: "usage: aqs container restart"},
+		{name: "delete missing arg", args: []string{"container", "delete"}, wantErr: "usage: aqs container delete"},
+		{name: "logs missing arg", args: []string{"container", "logs"}, wantErr: "usage: aqs container logs"},
 		{name: "unknown subcommand", args: []string{"container", "unknown-cmd"}, wantErr: "unknown container command"},
 	}
 
@@ -120,7 +120,7 @@ func TestContainerAPIOperations(t *testing.T) {
 				"kind": "service",
 				"resources": {"cpu": 1.0, "ram": 512, "storage": 10},
 				"source": {"type": "docker", "dockerImage": "nginx:alpine"},
-				"networking": {"ports": [{"container": 80, "protocol": "tcp", "tunnelUrl": "https://web.hubfly.space"}]}
+				"networking": {"ports": [{"container": 80, "protocol": "tcp", "tunnelUrl": "https://web.aqscloud.online"}]}
 			}`))
 
 		case r.Method == "GET" && strings.HasSuffix(r.URL.Path, "/containers"):

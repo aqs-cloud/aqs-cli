@@ -7,7 +7,7 @@ import (
 	"strings"
 )
 
-// Dashboard API types and calls behind the core `hubfly db` commands.
+// Dashboard API types and calls behind the core `aqs db` commands.
 
 type dbcEngineVersion struct {
 	ID        string `json:"id"`
@@ -157,7 +157,7 @@ func withoutDebugBodies(fn func() error) error {
 	return fn()
 }
 
-// revealDBCredentials returns the admin password (audited by HubFly).
+// revealDBCredentials returns the admin password (audited by AQS Cloud).
 func revealDBCredentials(token string, instance rtInstance) (dbcSecret, error) {
 	var payload dbcSecret
 	err := withoutDebugBodies(func() error {
