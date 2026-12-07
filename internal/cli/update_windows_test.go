@@ -12,7 +12,7 @@ import (
 // Exercise replacement while Windows holds an executable image open.
 func TestReplaceRunningExecutable(t *testing.T) {
 	dir := t.TempDir()
-	current := filepath.Join(dir, "hubfly.exe")
+	current := filepath.Join(dir, "aqs.exe")
 	executable, err := os.Executable()
 	if err != nil {
 		t.Fatal(err)
@@ -25,7 +25,7 @@ func TestReplaceRunningExecutable(t *testing.T) {
 		t.Fatal(err)
 	}
 	cmd := exec.Command(current, "-test.run=^TestUpdateRunningProcessHelper$")
-	cmd.Env = append(os.Environ(), "HUBFLY_TEST_UPDATE_BINARY="+replacement)
+	cmd.Env = append(os.Environ(), "AQS_TEST_UPDATE_BINARY="+replacement)
 	if output, err := cmd.CombinedOutput(); err != nil {
 		t.Fatalf("running update failed: %v\n%s", err, output)
 	}
@@ -36,7 +36,7 @@ func TestReplaceRunningExecutable(t *testing.T) {
 }
 
 func TestUpdateRunningProcessHelper(t *testing.T) {
-	replacement := os.Getenv("HUBFLY_TEST_UPDATE_BINARY")
+	replacement := os.Getenv("AQS_TEST_UPDATE_BINARY")
 	if replacement == "" {
 		return
 	}

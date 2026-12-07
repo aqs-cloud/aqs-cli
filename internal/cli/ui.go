@@ -13,7 +13,7 @@ func renderScreen(title string, subtitle string) {
 	clearScreen()
 	line := strings.Repeat("=", 80)
 	fmt.Println(line)
-	fmt.Printf("Hubfly CLI | %s\n", title)
+	fmt.Printf("AQS Cloud CLI | %s\n", title)
 	if strings.TrimSpace(subtitle) != "" {
 		fmt.Println(subtitle)
 	}

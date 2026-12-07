@@ -34,7 +34,7 @@ type githubRelease struct {
 }
 
 func showVersion() {
-	fmt.Printf("hubfly version %s\n", version.Version)
+	fmt.Printf("aqs version %s\n", version.Version)
 	fmt.Printf("commit: %s\n", version.Commit)
 	fmt.Printf("date:   %s\n", version.Date)
 	fmt.Printf("os/arch: %s/%s\n", runtime.GOOS, runtime.GOARCH)
@@ -72,7 +72,7 @@ func updateFlow(checkOnly bool) error {
 		return err
 	}
 
-	fmt.Printf("Updating hubfly: %s -> %s\n", version.Version, latest)
+	fmt.Printf("Updating aqs: %s -> %s\n", version.Version, latest)
 	exePath, err := os.Executable()
 	if err != nil {
 		return fmt.Errorf("failed to resolve current executable: %w", err)
@@ -87,7 +87,7 @@ func updateFlow(checkOnly bool) error {
 		return err
 	}
 
-	newBinary, err := downloadAndExtractVerifiedBinary(assetURL, checksum, []string{"hubfly", "hubfly-cli", "hubfly.exe"})
+	newBinary, err := downloadAndExtractVerifiedBinary(assetURL, checksum, []string{"aqs", "aqs-cli", "aqs.exe"})
 	if err != nil {
 		return err
 	}
@@ -107,7 +107,7 @@ func updateFlow(checkOnly bool) error {
 	// exit; the next update removes it.
 	_ = os.Remove(backupPath)
 
-	fmt.Println("Update successful. Re-run `hubfly version` to confirm.")
+	fmt.Println("Update successful. Re-run `aqs version` to confirm.")
 	return nil
 }
 
@@ -126,7 +126,7 @@ func fetchLatestReleaseForRepo(owner, repo string) (githubRelease, error) {
 		return rel, err
 	}
 	req.Header.Set("Accept", "application/vnd.github+json")
-	req.Header.Set("User-Agent", "hubfly-cli/"+version.Version)
+	req.Header.Set("User-Agent", "aqs-cli/"+version.Version)
 
 	resp, err := DoHTTP(req)
 	if err != nil {
@@ -170,7 +170,7 @@ func expectedAssetName(goos, goarch string) string {
 	if goos == "windows" {
 		ext = ".zip"
 	}
-	return fmt.Sprintf("hubfly_%s_%s%s", goos, goarch, ext)
+	return fmt.Sprintf("aqs_%s_%s%s", goos, goarch, ext)
 }
 
 func findAssetURL(rel githubRelease, name string) (string, error) {
@@ -185,7 +185,7 @@ func findAssetURL(rel githubRelease, name string) (string, error) {
 func downloadAndExtractBinary(assetURL string) (string, error) {
 	return downloadAndExtractNamedBinary(
 		assetURL,
-		[]string{"hubfly", "hubfly-cli", "hubfly.exe"},
+		[]string{"aqs", "aqs-cli", "aqs.exe"},
 	)
 }
 
@@ -206,7 +206,7 @@ func fetchReleaseChecksum(rel githubRelease, assetName string) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	req.Header.Set("User-Agent", "hubfly-cli/"+version.Version)
+	req.Header.Set("User-Agent", "aqs-cli/"+version.Version)
 	resp, err := DoHTTP(req)
 	if err != nil {
 		return "", fmt.Errorf("download checksum: %w", err)
@@ -248,7 +248,7 @@ func downloadAndExtractVerifiedBinary(assetURL, expectedSHA256 string, binaryCan
 		return "", err
 	}
 	req.Header.Set("Accept", "application/octet-stream")
-	req.Header.Set("User-Agent", "hubfly-cli/"+version.Version)
+	req.Header.Set("User-Agent", "aqs-cli/"+version.Version)
 
 	resp, err := DoHTTP(req)
 	if err != nil {
@@ -261,7 +261,7 @@ func downloadAndExtractVerifiedBinary(assetURL, expectedSHA256 string, binaryCan
 		return "", fmt.Errorf("download failed with %d: %s", resp.StatusCode, strings.TrimSpace(string(body)))
 	}
 
-	tmpDir, err := os.MkdirTemp("", "hubfly-update-*")
+	tmpDir, err := os.MkdirTemp("", "aqs-update-*")
 	if err != nil {
 		return "", err
 	}
@@ -324,7 +324,7 @@ func downloadAndExtractVerifiedBinary(assetURL, expectedSHA256 string, binaryCan
 }
 
 func extractBinaryFromTarGz(archivePath, outputPath string) error {
-	return extractBinaryFromTarGzByNames(archivePath, outputPath, "hubfly", "hubfly-cli", "hubfly.exe")
+	return extractBinaryFromTarGzByNames(archivePath, outputPath, "aqs", "aqs-cli", "aqs.exe")
 }
 
 func extractBinaryFromTarGzByNames(archivePath, outputPath string, binaryCandidates ...string) error {
@@ -380,7 +380,7 @@ func extractBinaryFromTarGzByNames(archivePath, outputPath string, binaryCandida
 }
 
 func extractBinaryFromZip(archivePath, outputPath string) error {
-	return extractBinaryFromZipByNames(archivePath, outputPath, "hubfly.exe", "hubfly", "hubfly-cli")
+	return extractBinaryFromZipByNames(archivePath, outputPath, "aqs.exe", "aqs", "aqs-cli")
 }
 
 func extractBinaryFromZipByNames(archivePath, outputPath string, binaryCandidates ...string) error {
@@ -442,8 +442,8 @@ func replaceExecutable(currentPath, newBinaryPath string) error {
 // executable but keeps it locked until exit.
 func swapExecutable(currentPath, newBinaryPath string) (string, error) {
 	dir := filepath.Dir(currentPath)
-	stagedPath := filepath.Join(dir, ".hubfly.new")
-	backupPath := filepath.Join(dir, ".hubfly.old")
+	stagedPath := filepath.Join(dir, ".aqs.new")
+	backupPath := filepath.Join(dir, ".aqs.old")
 	if runtime.GOOS == "windows" {
 		stagedPath += ".exe"
 		backupPath += ".exe"
@@ -493,7 +493,7 @@ func swapExecutable(currentPath, newBinaryPath string) (string, error) {
 
 // rollbackExecutable restores backupPath over currentPath.
 func rollbackExecutable(currentPath, backupPath string) error {
-	failedPath := filepath.Join(filepath.Dir(currentPath), ".hubfly.failed")
+	failedPath := filepath.Join(filepath.Dir(currentPath), ".aqs.failed")
 	if runtime.GOOS == "windows" {
 		failedPath += ".exe"
 	}
@@ -518,7 +518,7 @@ func verifyInstalledExecutable(path string) error {
 	if err != nil {
 		return fmt.Errorf("new binary failed to start: %v: %s", err, strings.TrimSpace(string(output)))
 	}
-	if !strings.Contains(string(output), "hubfly version") {
+	if !strings.Contains(string(output), "aqs version") {
 		return fmt.Errorf("new binary printed unexpected version output: %s", strings.TrimSpace(string(output)))
 	}
 	return nil

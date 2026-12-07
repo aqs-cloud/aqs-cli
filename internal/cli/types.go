@@ -9,7 +9,7 @@ import (
 var apiHost = getAPIHost()
 
 func getAPIHost() string {
-	if url := os.Getenv("HUBFLY_API_URL"); url != "" {
+	if url := os.Getenv("AQS_API_URL"); url != "" {
 		return url
 	}
 	return "https://api.aqscloud.online"
