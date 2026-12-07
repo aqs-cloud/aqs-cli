@@ -391,8 +391,8 @@ func TestValidateInspectorURL(t *testing.T) {
 func TestAPIOriginStripsPath(t *testing.T) {
 	original := apiHost
 	t.Cleanup(func() { apiHost = original })
-	apiHost = "https://api.hubfly.space/"
-	if got, err := apiOrigin(); err != nil || got != "https://api.hubfly.space" {
+	apiHost = "https://api.aqscloud.online/"
+	if got, err := apiOrigin(); err != nil || got != "https://api.aqscloud.online" {
 		t.Fatalf("apiOrigin = %q, %v", got, err)
 	}
 	apiHost = "http://127.0.0.1:3000/base"

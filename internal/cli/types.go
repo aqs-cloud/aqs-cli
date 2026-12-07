@@ -12,7 +12,7 @@ func getAPIHost() string {
 	if url := os.Getenv("HUBFLY_API_URL"); url != "" {
 		return url
 	}
-	return "https://api.hubfly.space"
+	return "https://api.aqscloud.online"
 }
 
 type apiError struct {

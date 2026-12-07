@@ -579,7 +579,7 @@ func apiHost() string {
 	if url := os.Getenv("HUBFLY_API_URL"); url != "" {
 		return url
 	}
-	return "https://api.hubfly.space"
+	return "https://api.aqscloud.online"
 }
 
 func max(a, b int) int {

@@ -814,7 +814,7 @@ hubfly whoami
 By default the CLI talks to:
 
 ```bash
-https://api.hubfly.space
+https://api.aqscloud.online
 ```
 
 Override it for local or staging environments:
