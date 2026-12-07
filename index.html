@@ -3,10 +3,10 @@
     <head>
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <title>Hubfly CLI</title>
+        <title>AQS Cloud CLI</title>
         <meta
             name="description"
-            content="Install, authenticate, deploy, tunnel, inspect, and automate Hubfly from the terminal, including managed databases, realtime servers, and object storage."
+            content="Install, authenticate, deploy, tunnel, inspect, and automate AQS Cloud from the terminal, including managed databases, realtime servers, and object storage."
         />
         <link
             rel="icon"
@@ -101,17 +101,17 @@
                 <a
                     href="#top"
                     class="flex items-center gap-3"
-                    aria-label="Hubfly CLI"
+                    aria-label="AQS Cloud CLI"
                 >
                     <span class="overflow-hidden">
                         <img
                             src="./assets/brand/logo.png"
-                            alt="Hubfly"
+                            alt="AQS Cloud"
                             class="size-9 object-cover"
                         />
                     </span>
                     <span class="text-sm font-semibold tracking-wide"
-                        >Hubfly CLI</span
+                        >AQS Cloud CLI</span
                     >
                 </a>
 
@@ -157,7 +157,7 @@
                         <p
                             class="mb-4 inline-flex rounded border border-mint/25 bg-white px-3 py-1 text-xs font-semibold uppercase tracking-[0.18em] text-mint"
                         >
-                            Open-source terminal for Hubfly
+                            Open-source terminal for AQS Cloud
                         </p>
                         <h1
                             class="text-4xl font-semibold leading-tight text-ink sm:text-5xl lg:text-6xl"
@@ -166,7 +166,7 @@
                             from one CLI.
                         </h1>
                         <p class="mt-5 max-w-2xl text-lg leading-8 text-ink/72">
-                            Hubfly CLI connects your local machine to Hubfly
+                            AQS Cloud CLI connects your local machine to AQS Cloud
                             Dashboard and regional runtime services. Use it for
                             authenticated project management, local image
                             deploys, SSH tunnels, command execution, logs, and
@@ -237,7 +237,7 @@
                                 ></span>
                             </div>
                             <p class="font-mono text-xs text-white/55">
-                                hubfly deploy
+                                aqs deploy
                             </p>
                         </div>
                         <div
@@ -245,11 +245,11 @@
                         >
                             <pre
                                 class="min-w-[34rem] text-white"
-                            ><span class="text-[#8fd4bd]">$</span> hubfly login --token hf_...
+                            ><span class="text-[#8fd4bd]">$</span> aqs login --token hf_...
 Successfully logged in as Bonheur
 
-<span class="text-[#8fd4bd]">$</span> hubfly deploy --project testing --region eu-1 --yes
-Hubfly Deploy
+<span class="text-[#8fd4bd]">$</span> aqs deploy --project testing --region eu-1 --yes
+AQS Cloud Deploy
 Project      testing
 Region       EUROPE
 Container    api
@@ -283,7 +283,7 @@ Deployment succeeded</pre>
                         <p class="mt-4 leading-7 text-ink/70">
                             Install the latest release on Linux, macOS, or
                             Windows. The Windows PowerShell installer verifies
-                            the release checksum and adds Hubfly to your path.
+                            the release checksum and adds AQS Cloud to your path.
                         </p>
                     </div>
 
@@ -339,7 +339,7 @@ Deployment succeeded</pre>
                                 <p class="text-sm font-semibold">Verify</p>
                                 <pre
                                     class="mt-3 overflow-x-auto rounded bg-white p-3 font-mono text-sm"
-                                ><code>hubfly version</code></pre>
+                                ><code>aqs version</code></pre>
                             </div>
                             <div
                                 class="rounded border border-line bg-paper p-4"
@@ -351,7 +351,7 @@ Deployment succeeded</pre>
                                     class="mt-3 overflow-x-auto rounded bg-white p-3 font-mono text-sm"
                                 ><code>git clone https://github.com/aqs-cloud/aqs-cli.git
 cd aqs-cli
-go build -o hubfly .</code></pre>
+go build -o aqs .</code></pre>
                             </div>
                         </div>
                     </div>
@@ -375,7 +375,7 @@ go build -o hubfly .</code></pre>
                     <p class="max-w-xl leading-7 text-ink/70">
                         Commands use the dashboard API by default and can be
                         pointed at a different API with
-                        <code class="font-mono">HUBFLY_API_URL</code>.
+                        <code class="font-mono">AQS_API_URL</code>.
                     </p>
                 </div>
 
@@ -385,14 +385,14 @@ go build -o hubfly .</code></pre>
                     >
                         <h3 class="font-semibold">Authentication</h3>
                         <p class="mt-2 text-sm leading-6 text-ink/66">
-                            Store, clear, and verify your Hubfly token.
+                            Store, clear, and verify your AQS Cloud token.
                         </p>
                         <pre
                             class="mt-4 overflow-x-auto rounded bg-paper p-3 font-mono text-sm"
-                        ><code>hubfly login
-hubfly login --token hf_...
-hubfly logout
-hubfly whoami</code></pre>
+                        ><code>aqs login
+aqs login --token hf_...
+aqs logout
+aqs whoami</code></pre>
                     </article>
 
                     <article
@@ -405,8 +405,8 @@ hubfly whoami</code></pre>
                         </p>
                         <pre
                             class="mt-4 overflow-x-auto rounded bg-paper p-3 font-mono text-sm"
-                        ><code>hubfly projects
-hubfly projects --org team-slug</code></pre>
+                        ><code>aqs projects
+aqs projects --org team-slug</code></pre>
                     </article>
 
                     <article
@@ -419,9 +419,9 @@ hubfly projects --org team-slug</code></pre>
                         </p>
                         <pre
                             class="mt-4 overflow-x-auto rounded bg-paper p-3 font-mono text-sm"
-                        ><code>hubfly deploy
-hubfly deploy advanced
-hubfly deploy --project api --region eu-1 --yes</code></pre>
+                        ><code>aqs deploy
+aqs deploy advanced
+aqs deploy --project api --region eu-1 --yes</code></pre>
                     </article>
 
                     <article
@@ -430,14 +430,14 @@ hubfly deploy --project api --region eu-1 --yes</code></pre>
                         <h3 class="font-semibold">Build config</h3>
                         <p class="mt-2 text-sm leading-6 text-ink/66">
                             Create, validate, edit, or explain
-                            <code class="font-mono">hubfly.build.json</code>.
+                            <code class="font-mono">aqs.build.json</code>.
                         </p>
                         <pre
                             class="mt-4 overflow-x-auto rounded bg-paper p-3 font-mono text-sm"
-                        ><code>hubfly build init
-hubfly build validate --json
-hubfly build edit
-hubfly build explain</code></pre>
+                        ><code>aqs build init
+aqs build validate --json
+aqs build edit
+aqs build explain</code></pre>
                     </article>
 
                     <article
@@ -450,11 +450,11 @@ hubfly build explain</code></pre>
                         </p>
                         <pre
                             class="mt-4 overflow-x-auto rounded bg-paper p-3 font-mono text-sm"
-                        ><code>hubfly tunnel api 8080 80
-hubfly ssh api
-hubfly ssh api -- ls -la /app
-hubfly exec api -- printenv
-hubfly logs api --follow</code></pre>
+                        ><code>aqs tunnel api 8080 80
+aqs ssh api
+aqs ssh api -- ls -la /app
+aqs exec api -- printenv
+aqs logs api --follow</code></pre>
                     </article>
 
                     <article
@@ -467,10 +467,10 @@ hubfly logs api --follow</code></pre>
                         </p>
                         <pre
                             class="mt-4 overflow-x-auto rounded bg-paper p-3 font-mono text-sm"
-                        ><code>hubfly service
-hubfly service --port 5600
-hubfly update --check
-hubfly update</code></pre>
+                        ><code>aqs service
+aqs service --port 5600
+aqs update --check
+aqs update</code></pre>
                     </article>
 
                     <article
@@ -484,11 +484,11 @@ hubfly update</code></pre>
                         </p>
                         <pre
                             class="mt-4 overflow-x-auto rounded bg-paper p-3 font-mono text-sm"
-                        ><code>hubfly db create app-db --engine postgresql
-hubfly db bind app-db --to web
-hubfly db connect app-db
-hubfly db query app-db "select now()"
-hubfly db export app-db --format sql</code></pre>
+                        ><code>aqs db create app-db --engine postgresql
+aqs db bind app-db --to web
+aqs db connect app-db
+aqs db query app-db "select now()"
+aqs db export app-db --format sql</code></pre>
                     </article>
 
                     <article
@@ -501,11 +501,11 @@ hubfly db export app-db --format sql</code></pre>
                         </p>
                         <pre
                             class="mt-4 overflow-x-auto rounded bg-paper p-3 font-mono text-sm"
-                        ><code>hubfly rt create chat --size small
-hubfly rt bind chat --to web
-hubfly rt publish chat --channel orders \
+                        ><code>aqs rt create chat --size small
+aqs rt bind chat --to web
+aqs rt publish chat --channel orders \
   --event order.updated --data '{"id":42}'
-hubfly rt tail chat</code></pre>
+aqs rt tail chat</code></pre>
                     </article>
 
                     <article
@@ -518,11 +518,11 @@ hubfly rt tail chat</code></pre>
                         </p>
                         <pre
                             class="mt-4 overflow-x-auto rounded bg-paper p-3 font-mono text-sm"
-                        ><code>hubfly storage create assets --region eu-1
-hubfly storage buckets create uploads
-hubfly storage put ./logo.png uploads/images/
-hubfly storage ls uploads
-hubfly storage keys create web --to web</code></pre>
+                        ><code>aqs storage create assets --region eu-1
+aqs storage buckets create uploads
+aqs storage put ./logo.png uploads/images/
+aqs storage ls uploads
+aqs storage keys create web --to web</code></pre>
                     </article>
                 </div>
             </section>
@@ -615,10 +615,10 @@ hubfly storage keys create web --to web</code></pre>
 
                             <pre
                                 class="code-scroll overflow-x-auto rounded border border-line bg-[#1f2328] p-5 font-mono text-sm leading-7 text-white"
-                            ><code>hubfly deploy \
+                            ><code>aqs deploy \
   --project testing \
   --region eu-1 \
-  --config ./hubfly.build.json \
+  --config ./aqs.build.json \
   --dockerfile ./Dockerfile \
   --yes</code></pre>
                         </div>
@@ -642,7 +642,7 @@ hubfly storage keys create web --to web</code></pre>
                         </h2>
                         <p class="mt-4 leading-7 text-ink/70">
                             Use service mode when another local tool needs to
-                            start, stop, or inspect Hubfly tunnels without
+                            start, stop, or inspect AQS Cloud tunnels without
                             driving the interactive TUI.
                         </p>
                     </div>
@@ -679,7 +679,7 @@ hubfly storage keys create web --to web</code></pre>
                     <div class="grid gap-5 md:grid-cols-2 xl:grid-cols-4">
                         <div class="rounded border border-line bg-paper p-5">
                             <p class="font-semibold">Environment</p>
-                            <p class="mt-3 font-mono text-sm">HUBFLY_API_URL</p>
+                            <p class="mt-3 font-mono text-sm">AQS_API_URL</p>
                             <p class="mt-2 text-sm leading-6 text-ink/65">
                                 Overrides the dashboard API host. Default:
                                 <code class="font-mono"
@@ -697,7 +697,7 @@ hubfly storage keys create web --to web</code></pre>
                         </div>
                         <div class="rounded border border-line bg-paper p-5">
                             <p class="font-semibold">Storage</p>
-                            <p class="mt-3 font-mono text-sm">~/.hubfly</p>
+                            <p class="mt-3 font-mono text-sm">~/.aqs</p>
                             <p class="mt-2 text-sm leading-6 text-ink/65">
                                 Token config, managed SSH keys, known hosts, and
                                 debug logs.
@@ -705,7 +705,7 @@ hubfly storage keys create web --to web</code></pre>
                         </div>
                         <div class="rounded border border-line bg-paper p-5">
                             <p class="font-semibold">Updates</p>
-                            <p class="mt-3 font-mono text-sm">hubfly update</p>
+                            <p class="mt-3 font-mono text-sm">aqs update</p>
                             <p class="mt-2 text-sm leading-6 text-ink/65">
                                 Checks GitHub releases and replaces the local
                                 binary.
@@ -720,7 +720,7 @@ hubfly storage keys create web --to web</code></pre>
             <div
                 class="mx-auto flex max-w-7xl flex-col justify-between gap-3 px-5 py-8 text-sm text-ink/62 md:flex-row lg:px-8"
             >
-                <p>Hubfly CLI documentation page for GitHub Pages.</p>
+                <p>AQS Cloud CLI documentation page for GitHub Pages.</p>
                 <div class="flex gap-4">
                     <a class="hover:text-ink" href="#install">Install</a>
                     <a class="hover:text-ink" href="#commands">Commands</a>

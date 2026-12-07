@@ -10,39 +10,39 @@ import (
 	"text/tabwriter"
 )
 
-// `hubfly analytics`: Web Analytics sites, install snippets, reports,
+// `aqs analytics`: Web Analytics sites, install snippets, reports,
 // exports, usage and ingest keys. Shares the flag parsing, JSON output,
-// prompts and helpers of `hubfly realtime` and `hubfly storage`.
+// prompts and helpers of `aqs realtime` and `aqs storage`.
 
 const analyticsUsageText = `Web Analytics (cookieless website analytics):
-  hubfly analytics sites [list] [--project <p>] [--json]
-  hubfly analytics sites create <domain> [--name <name>] [--domain <domain>]... [--include-subdomains]
+  aqs analytics sites [list] [--project <p>] [--json]
+  aqs analytics sites create <domain> [--name <name>] [--domain <domain>]... [--include-subdomains]
                                 [--timezone <tz>] [--retention <days>] [--project <p>|new] [--region <id|name>]
                                 [--yes] [--json]
-  hubfly analytics sites enable --domain <hostname> [--name <name>] [--no-inject] [--project <p>] [--json]
-  hubfly analytics sites info|status <site> [--json]
-  hubfly analytics sites pause|resume <site> [--json]
-  hubfly analytics sites delete <site> [--yes]
-  hubfly analytics verify <domain> [--project <p>] [--json]
-  hubfly analytics snippet <site> [--json]
+  aqs analytics sites enable --domain <hostname> [--name <name>] [--no-inject] [--project <p>] [--json]
+  aqs analytics sites info|status <site> [--json]
+  aqs analytics sites pause|resume <site> [--json]
+  aqs analytics sites delete <site> [--yes]
+  aqs analytics verify <domain> [--project <p>] [--json]
+  aqs analytics snippet <site> [--json]
 
 Reports:
-  hubfly analytics stats <site> [--period today|7d|30d|month|6mo|12mo | --from <date> --to <date>]
+  aqs analytics stats <site> [--period today|7d|30d|month|6mo|12mo | --from <date> --to <date>]
                          [--by <dimension>] [--limit <n>] [--filter <dim>=<value>]... [--compare] [--json]
-  hubfly analytics realtime <site> [--watch] [--json]
-  hubfly analytics export <site> --from <date> --to <date> [--kind events|sessions|summaries]
+  aqs analytics realtime <site> [--watch] [--json]
+  aqs analytics export <site> --from <date> --to <date> [--kind events|sessions|summaries]
                           [--format csv|ndjson] [--output <file>|-] [--force]
-  hubfly analytics usage [<project>] [--json]
+  aqs analytics usage [<project>] [--json]
 
 Ingest keys (server-side events API):
-  hubfly analytics keys [list] <site> [--json]
-  hubfly analytics keys create <site> <name> [--json]
-  hubfly analytics keys revoke <site> <keyId> [--yes]
+  aqs analytics keys [list] <site> [--json]
+  aqs analytics keys create <site> <name> [--json]
+  aqs analytics keys revoke <site> <keyId> [--yes]
 
 <site> is a site id, public id (hfa_…), name or domain; it may be omitted when you have exactly one
 site. <p> is a project id or name. "sites create" tracks a website hosted anywhere: its domain must be
-a verified custom domain (see "hubfly analytics verify"); with --project new it creates a standalone
-Analytics project. "sites enable" tracks a domain your Cell or Box project serves on HubFly and
+a verified custom domain (see "aqs analytics verify"); with --project new it creates a standalone
+Analytics project. "sites enable" tracks a domain your Cell or Box project serves on AQS Cloud and
 injects the script for you. Dates are site-local (YYYY-MM-DD). An ingest key is printed once.`
 
 func printAnalyticsUsage() {
@@ -75,7 +75,7 @@ func runAnalyticsGroup(args []string) error {
 	case "keys", "key":
 		return runAnalyticsKeysGroup(rest)
 	default:
-		return fmt.Errorf("unknown analytics command %q (run: hubfly analytics help)", command)
+		return fmt.Errorf("unknown analytics command %q (run: aqs analytics help)", command)
 	}
 }
 
@@ -102,7 +102,7 @@ func runAnalyticsSitesGroup(args []string) error {
 	case "delete", "remove", "rm":
 		return analyticsSiteDeleteFlow(rest)
 	default:
-		return fmt.Errorf("unknown analytics sites command %q (run: hubfly analytics help)", command)
+		return fmt.Errorf("unknown analytics sites command %q (run: aqs analytics help)", command)
 	}
 }
 
@@ -155,7 +155,7 @@ func analyticsProjects(token, ref string) ([]project, error) {
 	}
 	switch len(byName) {
 	case 0:
-		return nil, fmt.Errorf("project '%s' not found (list them with: hubfly projects)", ref)
+		return nil, fmt.Errorf("project '%s' not found (list them with: aqs projects)", ref)
 	case 1:
 		if !isAnalyticsHostProject(byName[0]) {
 			return nil, fmt.Errorf("project '%s' is a %s project; Web Analytics sites live in Cell, Box or Analytics projects", byName[0].Name, byName[0].Type)
@@ -211,7 +211,7 @@ func resolveAnalyticsSite(token, ref, projectRef string) (analyticsSite, error) 
 	if ref == "" {
 		switch len(sites) {
 		case 0:
-			return analyticsSite{}, errors.New("no Web Analytics sites found; add one with: hubfly analytics sites create <domain>")
+			return analyticsSite{}, errors.New("no Web Analytics sites found; add one with: aqs analytics sites create <domain>")
 		case 1:
 			return sites[0], nil
 		}
@@ -232,7 +232,7 @@ func resolveAnalyticsSite(token, ref, projectRef string) (analyticsSite, error) 
 	if len(byName) > 1 {
 		return analyticsSite{}, fmt.Errorf("site '%s' is ambiguous (%s); use the site id or --project", ref, analyticsSiteList(byName))
 	}
-	return analyticsSite{}, fmt.Errorf("site '%s' not found (list them with: hubfly analytics sites)", ref)
+	return analyticsSite{}, fmt.Errorf("site '%s' not found (list them with: aqs analytics sites)", ref)
 }
 
 func analyticsSiteHasDomain(site analyticsSite, domain string) bool {
@@ -293,7 +293,7 @@ func analyticsAPIError(err error) error {
 	hint := ""
 	switch apiErr.Code {
 	case "ANALYTICS_DOMAIN_UNVERIFIED":
-		hint = "Verify the domain first: hubfly analytics verify <domain> --project <p>."
+		hint = "Verify the domain first: aqs analytics verify <domain> --project <p>."
 	case "ANALYTICS_UNAVAILABLE":
 		hint = "Existing sites keep collecting; new sites can be added once Web Analytics opens in this region."
 	case "ANALYTICS_UNREACHABLE":
@@ -303,7 +303,7 @@ func analyticsAPIError(err error) error {
 	case "ANALYTICS_RETENTION_REQUIRES_BALANCE":
 		hint = "Top up your balance to keep data longer."
 	case "ANALYTICS_PROJECT_TYPE_UNSUPPORTED":
-		hint = "Sites live in Cell, Box or Analytics projects (create one with: hubfly analytics sites create <domain> --project new)."
+		hint = "Sites live in Cell, Box or Analytics projects (create one with: aqs analytics sites create <domain> --project new)."
 	}
 	if hint == "" && apiErr.Status == 403 {
 		hint = "Your role on this project does not allow this action."
@@ -319,7 +319,7 @@ func analyticsAPIError(err error) error {
 // ---------------------------------------------------------------------------
 
 func analyticsSitesListFlow(args []string) error {
-	const usage = "hubfly analytics sites [list] [--project <p>] [--json]"
+	const usage = "aqs analytics sites [list] [--project <p>] [--json]"
 	fs := newAnalyticsFlags("sites list")
 	projectRef := storageProjectFlag(fs)
 	asJSON := fs.Bool("json", false, "")
@@ -348,7 +348,7 @@ func analyticsSitesListFlow(args []string) error {
 		return rtPrintJSON(sites)
 	}
 	if len(sites) == 0 {
-		_, _ = fmt.Fprintln(rtOut, "No Web Analytics sites found. Add one with: hubfly analytics sites create <domain>")
+		_, _ = fmt.Fprintln(rtOut, "No Web Analytics sites found. Add one with: aqs analytics sites create <domain>")
 		return nil
 	}
 	tw := tabwriter.NewWriter(rtOut, 0, 2, 2, ' ', 0)
@@ -360,8 +360,8 @@ func analyticsSitesListFlow(args []string) error {
 }
 
 func analyticsSourceLabel(source string) string {
-	if source == "hubfly_route" {
-		return "hubfly"
+	if source == "aqs_route" {
+		return "aqs"
 	}
 	return valueOrDash(source)
 }
@@ -386,7 +386,7 @@ func analyticsLastEvent(value *string) string {
 }
 
 func analyticsSiteInfoFlow(args []string) error {
-	const usage = "hubfly analytics sites info <site> [--project <p>] [--json]"
+	const usage = "aqs analytics sites info <site> [--project <p>] [--json]"
 	var asJSON *bool
 	_, site, _, rest, err := analyticsSiteTarget("sites info", usage, args, func(fs *flag.FlagSet) { asJSON = fs.Bool("json", false, "") })
 	if err != nil {
@@ -415,12 +415,12 @@ func printAnalyticsSite(site analyticsSite) {
 		domains += " (and subdomains)"
 	}
 	row("Domains:", domains)
-	if site.Source == "hubfly_route" {
+	if site.Source == "aqs_route" {
 		inject := "no (add the snippet yourself)"
 		if site.InjectEnabled {
 			inject = "yes"
 		}
-		row("Served by:", "HubFly")
+		row("Served by:", "AQS Cloud")
 		row("Script injected:", inject)
 	} else {
 		row("Served by:", "your own host (external)")
@@ -441,7 +441,7 @@ func printAnalyticsSite(site analyticsSite) {
 }
 
 func analyticsSiteStatusFlow(args []string) error {
-	const usage = "hubfly analytics sites status <site> [--project <p>] [--json]"
+	const usage = "aqs analytics sites status <site> [--project <p>] [--json]"
 	var asJSON *bool
 	token, site, _, rest, err := analyticsSiteTarget("sites status", usage, args, func(fs *flag.FlagSet) { asJSON = fs.Bool("json", false, "") })
 	if err != nil {
@@ -463,13 +463,13 @@ func analyticsSiteStatusFlow(args []string) error {
 	case status.Installed:
 		_, _ = fmt.Fprintf(rtOut, "%s is installed: last event %s, %d events today, %s stored.\n", site.Name, analyticsLastEvent(status.LastEventAt), status.EventsToday, formatBytes(status.DBBytes))
 	default:
-		_, _ = fmt.Fprintf(rtOut, "%s has not received any event yet. Add the snippet (hubfly analytics snippet %s) and open the site.\n", site.Name, site.ID)
+		_, _ = fmt.Fprintf(rtOut, "%s has not received any event yet. Add the snippet (aqs analytics snippet %s) and open the site.\n", site.Name, site.ID)
 	}
 	return nil
 }
 
 func analyticsSiteStateFlow(action string, args []string) error {
-	usage := "hubfly analytics sites " + action + " <site> [--project <p>] [--json]"
+	usage := "aqs analytics sites " + action + " <site> [--project <p>] [--json]"
 	var asJSON *bool
 	token, site, _, rest, err := analyticsSiteTarget("sites "+action, usage, args, func(fs *flag.FlagSet) { asJSON = fs.Bool("json", false, "") })
 	if err != nil {
@@ -499,7 +499,7 @@ func analyticsSiteStateFlow(action string, args []string) error {
 }
 
 func analyticsSiteDeleteFlow(args []string) error {
-	const usage = "hubfly analytics sites delete <site> [--yes] [--project <p>]"
+	const usage = "aqs analytics sites delete <site> [--yes] [--project <p>]"
 	var yes *bool
 	token, site, _, rest, err := analyticsSiteTarget("sites delete", usage, args, func(fs *flag.FlagSet) { yes = storageYesFlag(fs) })
 	if err != nil {
@@ -517,7 +517,7 @@ func analyticsSiteDeleteFlow(args []string) error {
 		return analyticsAPIError(err)
 	}
 	if result.Pending {
-		_, _ = fmt.Fprintf(rtOut, "Deleted %s. HubFly finishes removing its data in the region shortly.\n", site.Name)
+		_, _ = fmt.Fprintf(rtOut, "Deleted %s. AQS Cloud finishes removing its data in the region shortly.\n", site.Name)
 	} else {
 		_, _ = fmt.Fprintf(rtOut, "Deleted %s.\n", site.Name)
 	}
@@ -657,7 +657,7 @@ func normalizeAnalyticsDomain(value string) (string, error) {
 }
 
 func analyticsSitesCreateFlow(args []string) error {
-	const usage = "hubfly analytics sites create <domain> [--name <name>] [--domain <domain>]... [--include-subdomains] [--timezone <tz>] [--retention <days>] [--project <p>|new] [--region <id|name>] [--yes] [--json]"
+	const usage = "aqs analytics sites create <domain> [--name <name>] [--domain <domain>]... [--include-subdomains] [--timezone <tz>] [--retention <days>] [--project <p>|new] [--region <id|name>] [--yes] [--json]"
 	fs := newAnalyticsFlags("sites create")
 	projectRef := storageProjectFlag(fs)
 	name := fs.String("name", "", "")
@@ -745,7 +745,7 @@ func containsString(values []string, value string) bool {
 }
 
 func analyticsSitesEnableFlow(args []string) error {
-	const usage = "hubfly analytics sites enable --domain <hostname> [--name <name>] [--no-inject] [--project <p>] [--json]"
+	const usage = "aqs analytics sites enable --domain <hostname> [--name <name>] [--no-inject] [--project <p>] [--json]"
 	fs := newAnalyticsFlags("sites enable")
 	projectRef := storageProjectFlag(fs)
 	domainRef := fs.String("domain", "", "")
@@ -809,7 +809,7 @@ func analyticsSitesEnableFlow(args []string) error {
 		matches = append(matches, found[index]...)
 	}
 	if len(matches) == 0 {
-		return fmt.Errorf("no Cell or Box project serves %s on HubFly; for a website hosted elsewhere use: hubfly analytics sites create %s", domain, domain)
+		return fmt.Errorf("no Cell or Box project serves %s on AQS Cloud; for a website hosted elsewhere use: aqs analytics sites create %s", domain, domain)
 	}
 	if len(matches) > 1 {
 		names := make([]string, 0, len(matches))
@@ -820,14 +820,14 @@ func analyticsSitesEnableFlow(args []string) error {
 	}
 	chosen := matches[0]
 	if chosen.route.SiteID != nil && *chosen.route.SiteID != "" {
-		return fmt.Errorf("%s already has a site (%s); see: hubfly analytics sites info %s", domain, *chosen.route.SiteID, *chosen.route.SiteID)
+		return fmt.Errorf("%s already has a site (%s); see: aqs analytics sites info %s", domain, *chosen.route.SiteID, *chosen.route.SiteID)
 	}
 	siteName := strings.TrimSpace(*name)
 	if siteName == "" {
 		siteName = domain
 	}
 	body := map[string]any{
-		"name": siteName, "source": "hubfly_route", "domain": domain,
+		"name": siteName, "source": "aqs_route", "domain": domain,
 		"routeType": chosen.route.RouteType, "routeId": chosen.route.RouteID, "injectEnabled": !*noInject,
 	}
 	site, err := createAnalyticsSite(token, chosen.project.ID, body)
@@ -840,7 +840,7 @@ func analyticsSitesEnableFlow(args []string) error {
 	}
 	_, _ = fmt.Fprintf(rtOut, "Enabled Web Analytics on %s (site %s, project %s).\n", domain, site.ID, chosen.project.Name)
 	if site.InjectEnabled {
-		_, _ = fmt.Fprintln(rtOut, "HubFly adds the script to your HTML pages; nothing to install. Check it with: hubfly analytics sites status "+site.ID)
+		_, _ = fmt.Fprintln(rtOut, "AQS Cloud adds the script to your HTML pages; nothing to install. Check it with: aqs analytics sites status "+site.ID)
 		return nil
 	}
 	_, _ = fmt.Fprintln(rtOut)
@@ -849,7 +849,7 @@ func analyticsSitesEnableFlow(args []string) error {
 }
 
 func analyticsVerifyFlow(args []string) error {
-	const usage = "hubfly analytics verify <domain> [--project <p>] [--json]"
+	const usage = "aqs analytics verify <domain> [--project <p>] [--json]"
 	fs := newAnalyticsFlags("verify")
 	projectRef := storageProjectFlag(fs)
 	asJSON := fs.Bool("json", false, "")
@@ -861,7 +861,7 @@ func analyticsVerifyFlow(args []string) error {
 		return fmt.Errorf("usage: %s", usage)
 	}
 	if strings.EqualFold(strings.TrimSpace(*projectRef), "new") {
-		return errors.New("invalid arguments: verify a domain in an existing project (create one with: hubfly analytics sites create <domain> --project new)")
+		return errors.New("invalid arguments: verify a domain in an existing project (create one with: aqs analytics sites create <domain> --project new)")
 	}
 	domain, err := normalizeAnalyticsDomain(positionals[0])
 	if err != nil {
@@ -883,7 +883,7 @@ func analyticsVerifyFlow(args []string) error {
 		return rtPrintJSON(result)
 	}
 	if result.Status == "verified" {
-		_, _ = fmt.Fprintf(rtOut, "%s is verified. Add it with: hubfly analytics sites create %s\n", result.Domain, result.Domain)
+		_, _ = fmt.Fprintf(rtOut, "%s is verified. Add it with: aqs analytics sites create %s\n", result.Domain, result.Domain)
 		return nil
 	}
 	_, _ = fmt.Fprintf(rtOut, "%s is not verified yet. Add this DNS record, then run this command again:\n\n", result.Domain)
@@ -898,7 +898,7 @@ func analyticsVerifyFlow(args []string) error {
 }
 
 func analyticsSnippetFlow(args []string) error {
-	const usage = "hubfly analytics snippet <site> [--project <p>] [--json]"
+	const usage = "aqs analytics snippet <site> [--project <p>] [--json]"
 	var asJSON *bool
 	_, site, _, rest, err := analyticsSiteTarget("snippet", usage, args, func(fs *flag.FlagSet) { asJSON = fs.Bool("json", false, "") })
 	if err != nil {
@@ -916,13 +916,13 @@ func analyticsSnippetFlow(args []string) error {
 
 func printAnalyticsSnippet(site analyticsSite) {
 	if site.Install.AutoInjected {
-		_, _ = fmt.Fprintf(rtOut, "HubFly adds the script to the HTML pages of %s; you only need the snippet for pages served elsewhere:\n\n", site.PrimaryDomain)
+		_, _ = fmt.Fprintf(rtOut, "AQS Cloud adds the script to the HTML pages of %s; you only need the snippet for pages served elsewhere:\n\n", site.PrimaryDomain)
 	} else {
 		_, _ = fmt.Fprintf(rtOut, "Add this to the <head> of every page of %s:\n\n", site.PrimaryDomain)
 	}
 	_, _ = fmt.Fprintln(rtOut, strings.TrimSpace(site.Install.Snippet))
 	if site.Install.EventsAPIURL != "" {
-		_, _ = fmt.Fprintf(rtOut, "\nServer-side events: POST %s with an ingest key (hubfly analytics keys create %s <name>).\n", site.Install.EventsAPIURL, site.ID)
+		_, _ = fmt.Fprintf(rtOut, "\nServer-side events: POST %s with an ingest key (aqs analytics keys create %s <name>).\n", site.Install.EventsAPIURL, site.ID)
 	}
 }
 
@@ -931,7 +931,7 @@ func printAnalyticsSnippet(site analyticsSite) {
 // ---------------------------------------------------------------------------
 
 func analyticsUsageFlow(args []string) error {
-	const usage = "hubfly analytics usage [<project>] [--json]"
+	const usage = "aqs analytics usage [<project>] [--json]"
 	fs := newAnalyticsFlags("usage")
 	projectRef := storageProjectFlag(fs)
 	asJSON := fs.Bool("json", false, "")
@@ -962,9 +962,9 @@ func analyticsUsageFlow(args []string) error {
 		}
 		if len(ids) != 1 {
 			if len(ids) == 0 {
-				return errors.New("no Web Analytics sites found; add one with: hubfly analytics sites create <domain>")
+				return errors.New("no Web Analytics sites found; add one with: aqs analytics sites create <domain>")
 			}
-			return errors.New("invalid arguments: your sites are in several projects; name one: hubfly analytics usage <project>")
+			return errors.New("invalid arguments: your sites are in several projects; name one: aqs analytics usage <project>")
 		}
 		for id, name := range ids {
 			host = project{ID: id, Name: name}
@@ -1063,7 +1063,7 @@ func runAnalyticsKeysGroup(args []string) error {
 }
 
 func analyticsKeysListFlow(args []string) error {
-	const usage = "hubfly analytics keys [list] <site> [--project <p>] [--json]"
+	const usage = "aqs analytics keys [list] <site> [--project <p>] [--json]"
 	var asJSON *bool
 	token, site, _, rest, err := analyticsSiteTarget("keys list", usage, args, func(fs *flag.FlagSet) { asJSON = fs.Bool("json", false, "") })
 	if err != nil {
@@ -1080,7 +1080,7 @@ func analyticsKeysListFlow(args []string) error {
 		return rtPrintJSON(keys)
 	}
 	if len(keys) == 0 {
-		_, _ = fmt.Fprintf(rtOut, "No ingest keys for %s. Create one with: hubfly analytics keys create %s <name>\n", site.Name, site.ID)
+		_, _ = fmt.Fprintf(rtOut, "No ingest keys for %s. Create one with: aqs analytics keys create %s <name>\n", site.Name, site.ID)
 		return nil
 	}
 	tw := tabwriter.NewWriter(rtOut, 0, 2, 2, ' ', 0)
@@ -1100,7 +1100,7 @@ func analyticsKeysListFlow(args []string) error {
 }
 
 func analyticsKeysCreateFlow(args []string) error {
-	const usage = "hubfly analytics keys create <site> <name> [--project <p>] [--json]"
+	const usage = "aqs analytics keys create <site> <name> [--project <p>] [--json]"
 	var asJSON *bool
 	token, site, _, rest, err := analyticsSiteTarget("keys create", usage, args, func(fs *flag.FlagSet) { asJSON = fs.Bool("json", false, "") })
 	if err != nil {
@@ -1125,7 +1125,7 @@ func analyticsKeysCreateFlow(args []string) error {
 }
 
 func analyticsKeysRevokeFlow(args []string) error {
-	const usage = "hubfly analytics keys revoke <site> <keyId> [--yes] [--project <p>]"
+	const usage = "aqs analytics keys revoke <site> <keyId> [--yes] [--project <p>]"
 	var yes *bool
 	token, site, _, rest, err := analyticsSiteTarget("keys revoke", usage, args, func(fs *flag.FlagSet) { yes = storageYesFlag(fs) })
 	if err != nil {
@@ -1146,7 +1146,7 @@ func analyticsKeysRevokeFlow(args []string) error {
 		}
 	}
 	if key == nil {
-		return fmt.Errorf("ingest key '%s' not found (list them with: hubfly analytics keys %s)", rest[0], site.ID)
+		return fmt.Errorf("ingest key '%s' not found (list them with: aqs analytics keys %s)", rest[0], site.ID)
 	}
 	confirmed, err := storageConfirm(*yes, fmt.Sprintf("Revoke ingest key %s (%s…)? Servers using it stop sending events.", key.Name, key.Prefix), "revoke the key")
 	if err != nil || !confirmed {

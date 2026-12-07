@@ -3,7 +3,7 @@ set -euo pipefail
 
 REPO_OWNER="aqs-cloud"
 REPO_NAME="aqs-cli"
-BINARY_NAME="hubfly"
+BINARY_NAME="aqs"
 
 uname_os="$(uname -s | tr '[:upper:]' '[:lower:]')"
 uname_arch="$(uname -m)"
@@ -26,7 +26,7 @@ case "$uname_arch" in
     ;;
 esac
 
-asset="hubfly_${os}_${arch}.tar.gz"
+asset="aqs_${os}_${arch}.tar.gz"
 url="https://github.com/${REPO_OWNER}/${REPO_NAME}/releases/latest/download/${asset}"
 
 tmp_dir="$(mktemp -d)"
@@ -59,8 +59,8 @@ else
 fi
 
 echo "Installed ${BINARY_NAME} to ${install_dir}/${BINARY_NAME}"
-if ! command -v hubfly >/dev/null 2>&1; then
-  echo "Add ${install_dir} to your PATH, then run: hubfly version"
+if ! command -v aqs >/dev/null 2>&1; then
+  echo "Add ${install_dir} to your PATH, then run: aqs version"
 else
-  echo "Run: hubfly version"
+  echo "Run: aqs version"
 fi

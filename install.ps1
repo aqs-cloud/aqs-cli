@@ -1,6 +1,6 @@
 param(
     [string]$Version = 'latest',
-    [string]$InstallDir = (Join-Path $env:LOCALAPPDATA 'HubFly\bin')
+    [string]$InstallDir = (Join-Path $env:LOCALAPPDATA 'AQS\bin')
 )
 
 $ErrorActionPreference = 'Stop'
@@ -26,8 +26,8 @@ if ($Version -eq 'latest') {
     $downloadBase = "$releaseBase/download/$Version"
 }
 
-$asset = "hubfly_windows_$arch.zip"
-$tempDir = Join-Path ([IO.Path]::GetTempPath()) ('hubfly-install-' + [Guid]::NewGuid().ToString('N'))
+$asset = "aqs_windows_$arch.zip"
+$tempDir = Join-Path ([IO.Path]::GetTempPath()) ('aqs-install-' + [Guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $tempDir | Out-Null
 try {
     $archive = Join-Path $tempDir $asset
@@ -42,13 +42,13 @@ try {
     }
 
     Expand-Archive -LiteralPath $archive -DestinationPath $tempDir
-    $binary = Join-Path $tempDir 'hubfly.exe'
+    $binary = Join-Path $tempDir 'aqs.exe'
     if (-not (Test-Path -LiteralPath $binary -PathType Leaf)) {
-        throw 'hubfly.exe was not found in the release archive.'
+        throw 'aqs.exe was not found in the release archive.'
     }
     New-Item -ItemType Directory -Force -Path $InstallDir | Out-Null
     $InstallDir = (Resolve-Path -LiteralPath $InstallDir).Path
-    $target = Join-Path $InstallDir 'hubfly.exe'
+    $target = Join-Path $InstallDir 'aqs.exe'
     Copy-Item -LiteralPath $binary -Destination $target -Force
 
     $userPath = [string][Environment]::GetEnvironmentVariable('Path', 'User')
@@ -59,7 +59,7 @@ try {
     if (($env:Path -split ';') -notcontains $InstallDir) {
         $env:Path = $env:Path.TrimEnd(';') + ';' + $InstallDir
     }
-    Write-Host "Installed hubfly to $target"
+    Write-Host "Installed aqs to $target"
     & $target version
     if ($LASTEXITCODE -ne 0) { throw 'The installed CLI did not run successfully.' }
 } finally {
