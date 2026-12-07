@@ -110,7 +110,7 @@ func TestStreamPushDryRunPrintsArgvWithoutAKey(t *testing.T) {
 	mustRun(t, "stream", "push", "live-show", video, "--loop", "--dry-run")
 	out := env.out.String()
 	if !strings.HasPrefix(out, "/usr/bin/ffmpeg -hide_banner") || !strings.Contains(out, "'"+video+"'") || !strings.Contains(out, "pipe:1") ||
-		!strings.Contains(out, "srt://live-1a2b.live.hubfly.test:9000 (streamid publish:<key>)") {
+		!strings.Contains(out, "srt://live-1a2b.live.aqs.test:9000 (streamid publish:<key>)") {
 		t.Fatalf("dry-run output:\n%s", out)
 	}
 	assertNoStreamSecret(t, "dry-run", out)

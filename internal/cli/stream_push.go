@@ -18,7 +18,7 @@ import (
 	srt "github.com/datarhei/gosrt"
 )
 
-// `hubfly stream push`: publish a file or a capture device to an input with
+// `aqs stream push`: publish a file or a capture device to an input with
 // a local ffmpeg.
 //
 // The stream key never reaches ffmpeg. ffmpeg only encodes, to its stdout
@@ -286,7 +286,7 @@ func (s *streamRTMPSink) Close() error { return s.pub.Close() }
 // Command
 // ---------------------------------------------------------------------------
 
-const streamPushUsage = "hubfly stream push <server> <file|device[:<spec>]> [--input <input>] [--protocol srt|rtmps] [--loop] [--key-stdin] [--role primary|backup] [--bitrate <kbps>] [--ffmpeg <path>] [--dry-run] [--project <id|name>]"
+const streamPushUsage = "aqs stream push <server> <file|device[:<spec>]> [--input <input>] [--protocol srt|rtmps] [--loop] [--key-stdin] [--role primary|backup] [--bitrate <kbps>] [--ffmpeg <path>] [--dry-run] [--project <id|name>]"
 
 func streamPushFlow(args []string) error {
 	fs := newRealtimeFlags("stream push")
@@ -329,7 +329,7 @@ func streamPushFlow(args []string) error {
 	}
 	resolved, lookErr := streamLookPath(program)
 	if lookErr != nil && !*dryRun {
-		return fmt.Errorf("ffmpeg was not found (%s). hubfly stream push encodes with a local ffmpeg.\n%s", terminalSafe(program), streamPushInstallHint(streamGOOS))
+		return fmt.Errorf("ffmpeg was not found (%s). aqs stream push encodes with a local ffmpeg.\n%s", terminalSafe(program), streamPushInstallHint(streamGOOS))
 	}
 	if resolved == "" {
 		resolved = program
@@ -347,13 +347,13 @@ func streamPushFlow(args []string) error {
 	}
 	inputID, inputName := streamString(input, "id"), terminalSafe(streamString(input, "name"))
 	if input["enabled"] == false {
-		return fmt.Errorf("input '%s' is disabled; enable it with: hubfly stream inputs update %s %s --enable", inputName, target.instance.Name, inputID)
+		return fmt.Errorf("input '%s' is disabled; enable it with: aqs stream inputs update %s %s --enable", inputName, target.instance.Name, inputID)
 	}
 	if streamString(input, "kind") == "pull" {
 		return fmt.Errorf("input '%s' pulls from a URL; push to a push input instead", inputName)
 	}
 	if protocols, ok := input["protocols"].([]any); ok && len(protocols) > 0 && !streamContains(protocols, *protocol) {
-		return fmt.Errorf("input '%s' does not accept %s; allow it with: hubfly stream inputs update %s %s --protocols %s,%s",
+		return fmt.Errorf("input '%s' does not accept %s; allow it with: aqs stream inputs update %s %s --protocols %s,%s",
 			inputName, strings.ToUpper(*protocol), target.instance.Name, inputID, streamListOf(input, "protocols"), *protocol)
 	}
 	destination := fmt.Sprintf("srt://%s:%d (streamid publish:<key>)", server.Host, streamSRTPort)
@@ -362,7 +362,7 @@ func streamPushFlow(args []string) error {
 	}
 	if *dryRun {
 		_, _ = fmt.Fprintf(rtOut, "%s %s\n", streamShellQuote([]string{resolved}), streamShellQuote(ffmpegArgs))
-		_, _ = fmt.Fprintf(rtOut, "# ffmpeg writes to stdout; hubfly carries the stream to %s for input '%s'.\n", destination, inputName)
+		_, _ = fmt.Fprintf(rtOut, "# ffmpeg writes to stdout; aqs carries the stream to %s for input '%s'.\n", destination, inputName)
 		_, _ = fmt.Fprintln(rtOut, "# The stream key never appears in ffmpeg's arguments, environment or logs.")
 		if lookErr != nil {
 			_, _ = fmt.Fprintf(rtErr, "Note: ffmpeg was not found. %s\n", streamPushInstallHint(streamGOOS))
@@ -386,7 +386,7 @@ func streamPushFlow(args []string) error {
 			err := streamAPIError(revealErr)
 			var apiErr *apiError
 			if errors.As(revealErr, &apiErr) && apiErr.Status == 403 {
-				return fmt.Errorf("%w\nRevealing keys needs stream admin; pass the key on stdin instead: hubfly stream push … --key-stdin", err)
+				return fmt.Errorf("%w\nRevealing keys needs stream admin; pass the key on stdin instead: aqs stream push … --key-stdin", err)
 			}
 			return err
 		}
@@ -396,7 +396,7 @@ func streamPushFlow(args []string) error {
 		}
 	}
 	if !strings.HasPrefix(key, "hfls_") {
-		return fmt.Errorf("input '%s' has no %s stream key (or the key is not a HubFly stream key)", inputName, *role)
+		return fmt.Errorf("input '%s' has no %s stream key (or the key is not an AQS Cloud stream key)", inputName, *role)
 	}
 
 	ctx, stop := streamPushContext()
@@ -474,7 +474,7 @@ func pickStreamPushInput(target streamTarget, ref string) (map[string]any, error
 	case 1:
 		return push[0], nil
 	case 0:
-		return nil, fmt.Errorf("stream server '%s' has no push input; create one with: hubfly stream inputs create %s <name>", target.instance.Name, target.instance.Name)
+		return nil, fmt.Errorf("stream server '%s' has no push input; create one with: aqs stream inputs create %s <name>", target.instance.Name, target.instance.Name)
 	}
 	names := []string{}
 	for _, item := range push {

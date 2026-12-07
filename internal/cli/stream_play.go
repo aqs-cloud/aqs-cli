@@ -8,7 +8,7 @@ import (
 	"strings"
 )
 
-// `hubfly stream play`: open a channel's HLS playback in mpv or ffplay, with
+// `aqs stream play`: open a channel's HLS playback in mpv or ffplay, with
 // a short-lived test token when the channel needs one (signed by the
 // Dashboard with the server's newest active playback key).
 
@@ -28,7 +28,7 @@ func streamPlayerArgs(player, playURL, title string) []string {
 }
 
 func streamPlayFlow(args []string) error {
-	const usage = "hubfly stream play <server> <channel> [--url-only] [--ttl <duration>] [--player mpv|ffplay] [--project <id|name>] [--json]"
+	const usage = "aqs stream play <server> <channel> [--url-only] [--ttl <duration>] [--player mpv|ffplay] [--project <id|name>] [--json]"
 	fs := newRealtimeFlags("stream play")
 	urlOnly := fs.Bool("url-only", false, "")
 	ttl := fs.String("ttl", "1h", "")
@@ -55,12 +55,12 @@ func streamPlayFlow(args []string) error {
 		return streamAPIError(err)
 	}
 	if playback.URLs.HLS == "" {
-		return fmt.Errorf("channel '%s' has no HLS output; turn it on with: hubfly stream channels update %s %s --hls", terminalSafe(streamString(channel, "name")), target.instance.Name, channelID)
+		return fmt.Errorf("channel '%s' has no HLS output; turn it on with: aqs stream channels update %s %s --hls", terminalSafe(streamString(channel, "name")), target.instance.Name, channelID)
 	}
 	playURL := playback.URLs.HLS
 	expiresAt := ""
 	if playback.TokenRequired {
-		token, expires, tokenErr := createStreamTestToken(target.token, target.instance, channelID, map[string]any{"ttlSeconds": seconds, "sub": "hubfly-cli"})
+		token, expires, tokenErr := createStreamTestToken(target.token, target.instance, channelID, map[string]any{"ttlSeconds": seconds, "sub": "aqs-cli"})
 		if tokenErr != nil {
 			return streamAPIError(tokenErr)
 		}
@@ -93,7 +93,7 @@ func streamPlayFlow(args []string) error {
 		if lookErr != nil {
 			continue
 		}
-		title := "HubFly: " + streamString(channel, "name")
+		title := "AQS Cloud: " + streamString(channel, "name")
 		_, _ = fmt.Fprintf(rtErr, "Opening channel '%s' in %s (low-latency HLS can take a few seconds to start)…\n", terminalSafe(streamString(channel, "name")), candidate)
 		if err := streamRunPlayer(program, streamPlayerArgs(candidate, playURL, title)); err != nil {
 			var exitErr *exec.ExitError
