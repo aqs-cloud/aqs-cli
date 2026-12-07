@@ -236,11 +236,11 @@ func TestStreamTailFatalCloseCodes(t *testing.T) {
 }
 
 func TestValidateStudioURL(t *testing.T) {
-	good, err := validateStudioURL("wss://live-1a2b.live.hubfly.test/v1/studio?token=x")
-	if err != nil || good != "wss://live-1a2b.live.hubfly.test/v1/studio" {
+	good, err := validateStudioURL("wss://live-1a2b.live.aqs.test/v1/studio?token=x")
+	if err != nil || good != "wss://live-1a2b.live.aqs.test/v1/studio" {
 		t.Fatalf("wss URL = %q (%v)", good, err)
 	}
-	for _, bad := range []string{"ws://live.hubfly.test/v1/studio", "https://live.hubfly.test/v1/studio", "wss://live.hubfly.test/other", "::"} {
+	for _, bad := range []string{"ws://live.aqs.test/v1/studio", "https://live.aqs.test/v1/studio", "wss://live.aqs.test/other", "::"} {
 		if _, err := validateStudioURL(bad); err == nil {
 			t.Fatalf("validateStudioURL(%q) accepted", bad)
 		}
@@ -271,7 +271,7 @@ func TestStreamTailCommandMintsACLIStudioToken(t *testing.T) {
 		t.Fatalf("tail command returned %v", err)
 	}
 	tokens := env.dash.find("POST", tokenPath)
-	if len(tokens) != 1 || !reflect.DeepEqual(tokens[0].Body, map[string]any{"origin": "hubfly-cli"}) {
+	if len(tokens) != 1 || !reflect.DeepEqual(tokens[0].Body, map[string]any{"origin": "aqs-cli"}) {
 		t.Fatalf("studio token requests = %+v", tokens)
 	}
 	_, _, auths, watches := studio.snapshot()

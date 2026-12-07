@@ -96,7 +96,7 @@ func streamResourceByName(name string) *streamResource {
 	return def
 }
 
-// runStreamResource dispatches `hubfly stream <resource> [<sub>] …`. With no
+// runStreamResource dispatches `aqs stream <resource> [<sub>] …`. With no
 // known subcommand the arguments go to list.
 func runStreamResource(def *streamResource, args []string) error {
 	if len(args) == 0 || args[0] == "help" || args[0] == "--help" || args[0] == "-h" {
@@ -221,7 +221,7 @@ func (r *streamResolver) find(def *streamResource, ref string) (map[string]any, 
 	case 1:
 		return byName[0], nil
 	case 0:
-		return nil, fmt.Errorf("%s '%s' not found on stream server '%s' (list them with: hubfly stream %s list %s)", def.Noun, terminalSafe(ref), r.target.instance.Name, def.Name, r.target.instance.Name)
+		return nil, fmt.Errorf("%s '%s' not found on stream server '%s' (list them with: aqs stream %s list %s)", def.Noun, terminalSafe(ref), r.target.instance.Name, def.Name, r.target.instance.Name)
 	}
 	ids := []string{}
 	for _, item := range byName {
@@ -352,7 +352,7 @@ func streamListOf(item map[string]any, key string) string {
 // ---------------------------------------------------------------------------
 
 func streamResourceList(def *streamResource, args []string) error {
-	usage := fmt.Sprintf("hubfly stream %s [list] <server> [--project <id|name>] [--json]", def.Name)
+	usage := fmt.Sprintf("aqs stream %s [list] <server> [--project <id|name>] [--json]", def.Name)
 	fs := newRealtimeFlags("stream " + def.Name)
 	projectRef := fs.String("project", "", "")
 	asJSON := fs.Bool("json", false, "")
@@ -400,7 +400,7 @@ func writeStreamTable(def *streamResource, target streamTarget, items []map[stri
 }
 
 func streamResourceGet(def *streamResource, args []string) error {
-	usage := fmt.Sprintf("hubfly stream %s get <server> <%s> [--project <id|name>] [--json]", def.Name, def.Noun)
+	usage := fmt.Sprintf("aqs stream %s get <server> <%s> [--project <id|name>] [--json]", def.Name, def.Noun)
 	fs := newRealtimeFlags("stream " + def.Name + " get")
 	projectRef := fs.String("project", "", "")
 	asJSON := fs.Bool("json", false, "")
@@ -647,7 +647,7 @@ func writeStreamOnce(def *streamResource, target streamTarget, result map[string
 		if len(keys) == 0 {
 			return
 		}
-		_, _ = fmt.Fprintf(rtOut, "\nThe stream key is shown only now; reveal it later with:\n  hubfly stream inputs keys reveal %s %s\n\n", target.instance.Name, streamString(input, "id"))
+		_, _ = fmt.Fprintf(rtOut, "\nThe stream key is shown only now; reveal it later with:\n  aqs stream inputs keys reveal %s %s\n\n", target.instance.Name, streamString(input, "id"))
 		if backup := streamString(keys, "backup"); backup != "" {
 			_, _ = fmt.Fprintf(rtOut, "Backup key:\t%s\n", backup)
 		}
@@ -669,14 +669,14 @@ func writeStreamOnce(def *streamResource, target streamTarget, result map[string
 		}
 		_, _ = fmt.Fprintf(rtOut, "\nSecret (shown only now, store it safely):\n  %s\n", secret)
 		if def.Name == "webhooks" {
-			_, _ = fmt.Fprintln(rtOut, "Verify the HubFly-Signature header of every delivery with it.")
+			_, _ = fmt.Fprintln(rtOut, "Verify the AQS Cloud-Signature header of every delivery with it.")
 		} else {
 			_, _ = fmt.Fprintln(rtOut, "Sign viewer tokens on your backend with it (SDK signPlaybackToken).")
 		}
 	case "domains":
 		domain, _ := result["domain"].(map[string]any)
 		cname := streamString(result, "cnameTarget")
-		_, _ = fmt.Fprintf(rtOut, "\nAdd this DNS record, then run: hubfly stream domains verify %s %s\n  %s CNAME %s\n",
+		_, _ = fmt.Fprintf(rtOut, "\nAdd this DNS record, then run: aqs stream domains verify %s %s\n  %s CNAME %s\n",
 			target.instance.Name, streamString(domain, "id"), terminalSafe(streamString(domain, "hostname")), terminalSafe(cname))
 	}
 }
@@ -690,7 +690,7 @@ func streamHostOf(raw string) string {
 }
 
 func streamResourceDelete(def *streamResource, args []string) error {
-	usage := fmt.Sprintf("hubfly stream %s delete <server> <%s> [--project <id|name>] [--yes]", def.Name, def.Noun)
+	usage := fmt.Sprintf("aqs stream %s delete <server> <%s> [--project <id|name>] [--yes]", def.Name, def.Noun)
 	extra := ""
 	fs := newRealtimeFlags("stream " + def.Name + " delete")
 	projectRef := fs.String("project", "", "")
@@ -702,10 +702,10 @@ func streamResourceDelete(def *streamResource, args []string) error {
 	switch def.Name {
 	case "recordings":
 		fs.BoolVar(&deleteObject, "delete-object", false, "")
-		usage = "hubfly stream recordings delete <server> <recording> [--delete-object] [--project <id|name>] [--yes]"
+		usage = "aqs stream recordings delete <server> <recording> [--delete-object] [--project <id|name>] [--yes]"
 	case "bindings":
 		fs.BoolVar(&removeVariables, "remove-variables", false, "")
-		usage = "hubfly stream bindings delete <server> <binding> [--remove-variables] [--project <id|name>] [--yes]"
+		usage = "aqs stream bindings delete <server> <binding> [--remove-variables] [--project <id|name>] [--yes]"
 	}
 	positionals, err := parseRealtimeArgs(fs, args, usage)
 	if err != nil {

@@ -15,7 +15,7 @@ import (
 	"time"
 )
 
-// A small RTMP publisher for `hubfly stream push --protocol rtmps`: the
+// A small RTMP publisher for `aqs stream push --protocol rtmps`: the
 // handshake, connect, createStream and publish, then FLV tags (from ffmpeg's
 // stdout) as chunked audio, video and data messages. The stream key only
 // travels inside the (TLS) connection; it is never logged and never put in
@@ -353,7 +353,7 @@ func publishRTMP(conn net.Conn, app, tcURL, key string) (*rtmpPublisher, error) 
 		return nil, err
 	}
 	connect := map[string]any{
-		"app": app, "type": "nonprivate", "flashVer": "FMLE/3.0 (compatible; hubfly-cli)", "tcUrl": tcURL,
+		"app": app, "type": "nonprivate", "flashVer": "FMLE/3.0 (compatible; aqs-cli)", "tcUrl": tcURL,
 	}
 	if err := c.command(rtmpCSCommand, 0, "connect", 1.0, connect); err != nil {
 		return nil, err
