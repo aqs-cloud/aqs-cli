@@ -31,7 +31,7 @@ func TestDeployIgnoreMatcher(t *testing.T) {
 	}
 }
 
-func TestScanBuildContextHonoursHubflyIgnore(t *testing.T) {
+func TestScanBuildContextHonoursAqsIgnore(t *testing.T) {
 	dir := t.TempDir()
 	mustWrite := func(rel string, size int) {
 		path := filepath.Join(dir, rel)
@@ -46,14 +46,14 @@ func TestScanBuildContextHonoursHubflyIgnore(t *testing.T) {
 	mustWrite("node_modules/x/index.js", 10)
 	mustWrite("data/big.bin", largeContextFileBytes)
 	mustWrite("fixtures/huge.bin", largeContextFileBytes)
-	mustWrite(".hubflyignore", 0)
-	if err := os.WriteFile(filepath.Join(dir, ".hubflyignore"), []byte("fixtures\n"), 0o644); err != nil {
+	mustWrite(".aqsignore", 0)
+	if err := os.WriteFile(filepath.Join(dir, ".aqsignore"), []byte("fixtures\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
 
 	report := scanBuildContext(dir)
-	if !report.HubflyIgnore {
-		t.Fatal("expected .hubflyignore to be detected")
+	if !report.AqsIgnore {
+		t.Fatal("expected .aqsignore to be detected")
 	}
 	if len(report.LargeFiles) != 1 || report.LargeFiles[0].Path != "data/big.bin" {
 		t.Fatalf("large files = %+v, want only data/big.bin", report.LargeFiles)
@@ -67,14 +67,14 @@ func TestScanBuildContextHonoursHubflyIgnore(t *testing.T) {
 	}
 }
 
-func TestApplyHubflyIgnoreWritesAndRemovesDockerfileIgnore(t *testing.T) {
+func TestApplyAqsIgnoreWritesAndRemovesDockerfileIgnore(t *testing.T) {
 	dir := t.TempDir()
 	dockerfile := filepath.Join(dir, "Dockerfile")
 	_ = os.WriteFile(dockerfile, []byte("FROM scratch\n"), 0o644)
 	_ = os.WriteFile(filepath.Join(dir, ".dockerignore"), []byte(".git\n"), 0o644)
-	_ = os.WriteFile(filepath.Join(dir, ".hubflyignore"), []byte("fixtures\n"), 0o644)
+	_ = os.WriteFile(filepath.Join(dir, ".aqsignore"), []byte("fixtures\n"), 0o644)
 
-	cleanup, err := applyHubflyIgnore(dir, dockerfile)
+	cleanup, err := applyAqsIgnore(dir, dockerfile)
 	if err != nil {
 		t.Fatal(err)
 	}

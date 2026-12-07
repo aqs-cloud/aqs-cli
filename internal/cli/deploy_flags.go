@@ -29,7 +29,7 @@ type deployOptions struct {
 }
 
 func parseDeployOptions(args []string) (deployOptions, error) {
-	// The documented `hubfly deploy --yes` workflow has always used smart
+	// The documented `aqs deploy --yes` workflow has always used smart
 	// apply by default. Keep that workflow non-interactive without requiring
 	// users to learn the internal --mode flag.
 	opts := deployOptions{Mode: "smart", ModeExplicit: true}
@@ -53,10 +53,10 @@ func parseDeployOptions(args []string) (deployOptions, error) {
 	fs.StringVar(&opts.Project, "project", "", "target project id, name, 'new', or a global project id (gpj_…, with --region)")
 	fs.StringVar(&opts.Region, "region", "", "target region id or name")
 	fs.BoolVar(&opts.AutoApprove, "yes", false, "skip interactive confirmation prompts")
-	fs.StringVar(&opts.ConfigPath, "config", "", "path to hubfly.build.json or a project directory")
+	fs.StringVar(&opts.ConfigPath, "config", "", "path to aqs.build.json or a project directory")
 	fs.BoolVar(&opts.Detach, "detach", false, "return after upload without waiting for the deploy to finish")
 	fs.StringVar(&opts.DockerfilePath, "dockerfile", "", "override the Dockerfile path for this deploy")
-	fs.StringVar(&opts.BuilderVersion, "builder-version", "", "pin a specific hubfly-builder release tag, for example v1.7.1")
+	fs.StringVar(&opts.BuilderVersion, "builder-version", "", "pin a specific aqs-builder release tag, for example v1.7.1")
 	fs.StringVar(&opts.Org, "org", "", "filter projects by organization ID or slug")
 	fs.StringVar(&opts.Mode, "mode", "smart", "configuration apply mode: smart or replace")
 	fs.BoolVar(&opts.ForceNew, "force-new", false, "supersede an active deployment")
@@ -81,12 +81,12 @@ func parseDeployOptions(args []string) (deployOptions, error) {
 
 func deployUsage() string {
 	return strings.TrimSpace(`
-usage: hubfly deploy [advanced|plan|pull] [--advanced] [--project <id|name|new>] [--region <region>]
+usage: aqs deploy [advanced|plan|pull] [--advanced] [--project <id|name|new>] [--region <region>]
                      [--yes] [--config <path>] [--detach] [--dockerfile <path>]
                      [--builder-version <tag>] [--mode smart|replace] [--force-new] [--json]
 
 Uploads resume after network drops; Ctrl-C stops cleanly and says what is
-left on Hubfly. Files matched by .dockerignore or .hubflyignore stay out of
+left on AQS Cloud. Files matched by .dockerignore or .aqsignore stay out of
 the build context.
 `) + "\n\n" + deployExitCodesHelp()
 }

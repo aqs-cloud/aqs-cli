@@ -22,12 +22,12 @@ import (
 )
 
 // Deploy exit codes. 2-7 are shared with every command (see exitCodeForError);
-// the 10+ codes are specific to `hubfly deploy` and `hubfly stack up` so CI
+// the 10+ codes are specific to `aqs deploy` and `aqs stack up` so CI
 // can tell a broken Dockerfile from a network failure or a failed rollout.
 const (
 	exitDeployBuildFailed  = 10  // local docker build failed; nothing was uploaded
 	exitDeployUploadFailed = 11  // image upload failed after retries; nothing was deployed
-	exitDeployFailed       = 12  // Hubfly reported the rollout failed or was cancelled
+	exitDeployFailed       = 12  // AQS Cloud reported the rollout failed or was cancelled
 	exitDeployUnknown      = 13  // timed out / lost contact; the rollout may still be running
 	exitDeployConflict     = 14  // another deployment is active for the container
 	exitDeployInterrupted  = 130 // Ctrl-C / SIGTERM
@@ -40,12 +40,12 @@ exit codes:
   2    invalid usage or configuration
   3    not authenticated or not allowed
   5    other API error
-  6    network timeout talking to Hubfly
+  6    network timeout talking to AQS Cloud
   7    answered no at a confirmation prompt
   10   local docker build failed (nothing uploaded)
   11   image upload failed after retries (nothing deployed)
-  12   deployment failed or was stopped on Hubfly
-  13   outcome unknown: timed out or lost contact; check 'hubfly deploy status <buildId>'
+  12   deployment failed or was stopped on AQS Cloud
+  13   outcome unknown: timed out or lost contact; check 'aqs deploy status <buildId>'
   14   another deployment is already active for this container
   130  interrupted (Ctrl-C)
 `)
@@ -97,10 +97,10 @@ func reportDeployFailureDetached(token string, session deploySessionResponse, me
 // The server session is marked failed so it does not hold the container lease.
 // The state is printed here because Main prints only "Interrupted." for 130.
 func interruptedBeforeRollout(token string, session deploySessionResponse, stage string) error {
-	state := "Hubfly session " + session.BuildID + " was marked failed; nothing was deployed and the running container is unchanged."
+	state := "AQS Cloud session " + session.BuildID + " was marked failed; nothing was deployed and the running container is unchanged."
 	if err := reportDeployFailureDetached(token, session, "Cancelled by user during "+stage); err != nil {
 		state = fmt.Sprintf(
-			"Could not mark Hubfly session %s as failed (%v); it expires on its own. Nothing was deployed and the running container is unchanged.",
+			"Could not mark AQS Cloud session %s as failed (%v); it expires on its own. Nothing was deployed and the running container is unchanged.",
 			session.BuildID, err,
 		)
 	}
@@ -110,11 +110,11 @@ func interruptedBeforeRollout(token string, session deploySessionResponse, stage
 }
 
 // interruptedDuringRollout reports a Ctrl-C after the image was handed over.
-// The rollout belongs to Hubfly now, so it keeps going; tell the user how to
+// The rollout belongs to AQS Cloud now, so it keeps going; tell the user how to
 // follow or stop it instead of silently cancelling a half-applied rollout.
 func interruptedDuringRollout(buildID string) error {
 	err := fmt.Errorf(
-		"stopped watching; deployment %s continues on Hubfly.\n  follow:  hubfly deploy status %s\n  events:  hubfly deploy events %s\n  cancel:  hubfly deploy cancel %s",
+		"stopped watching; deployment %s continues on AQS Cloud.\n  follow:  aqs deploy status %s\n  events:  aqs deploy events %s\n  cancel:  aqs deploy cancel %s",
 		buildID, buildID, buildID, buildID,
 	)
 	fmt.Fprintln(os.Stderr, "\n"+err.Error())
@@ -123,7 +123,7 @@ func interruptedDuringRollout(buildID string) error {
 
 // interruptedBeforeSession reports a Ctrl-C before any session existed.
 func interruptedBeforeSession() error {
-	err := errors.New("deploy interrupted before a deployment session was created; nothing changed on Hubfly")
+	err := errors.New("deploy interrupted before a deployment session was created; nothing changed on AQS Cloud")
 	fmt.Fprintln(os.Stderr, "\n"+err.Error())
 	return &deployExitError{code: exitDeployInterrupted, err: err}
 }
@@ -202,12 +202,12 @@ type contextFile struct {
 }
 
 type buildContextReport struct {
-	TotalBytes   int64
-	Files        int
-	LargeFiles   []contextFile
-	HeavyDirs    []string
-	Truncated    bool
-	HubflyIgnore bool
+	TotalBytes int64
+	Files      int
+	LargeFiles []contextFile
+	HeavyDirs  []string
+	Truncated  bool
+	AqsIgnore  bool
 }
 
 type ignoreRule struct {
@@ -333,18 +333,18 @@ func ignoreRuleMatches(pattern *regexp.Regexp, rel string) bool {
 
 func buildContextIgnoreLines(contextDir string) ([]string, bool) {
 	lines := readIgnoreLines(filepath.Join(contextDir, ".dockerignore"))
-	hubfly := readIgnoreLines(filepath.Join(contextDir, ".hubflyignore"))
-	_, statErr := os.Stat(filepath.Join(contextDir, ".hubflyignore"))
-	return append(lines, hubfly...), statErr == nil
+	aqs := readIgnoreLines(filepath.Join(contextDir, ".aqsignore"))
+	_, statErr := os.Stat(filepath.Join(contextDir, ".aqsignore"))
+	return append(lines, aqs...), statErr == nil
 }
 
 // scanBuildContext walks the docker build context the way docker would send it
-// (honouring .dockerignore and .hubflyignore) and records what makes uploads
+// (honouring .dockerignore and .aqsignore) and records what makes uploads
 // slow. It is bounded in files and time so huge trees never stall a deploy.
 func scanBuildContext(contextDir string) buildContextReport {
-	lines, hasHubflyIgnore := buildContextIgnoreLines(contextDir)
+	lines, hasAqsIgnore := buildContextIgnoreLines(contextDir)
 	matcher := newIgnoreMatcher(lines)
-	report := buildContextReport{HubflyIgnore: hasHubflyIgnore}
+	report := buildContextReport{AqsIgnore: hasAqsIgnore}
 	started := time.Now()
 	heavyNames := map[string]bool{"node_modules": true, ".git": true, ".venv": true, "venv": true, "__pycache__": true, ".next": true, "target": true}
 
@@ -392,7 +392,7 @@ func scanBuildContext(contextDir string) buildContextReport {
 func buildContextWarnings(report buildContextReport) []string {
 	var warnings []string
 	for _, dir := range report.HeavyDirs {
-		warnings = append(warnings, fmt.Sprintf("%s/ is part of the build context; add it to .dockerignore or .hubflyignore unless the image really needs it", dir))
+		warnings = append(warnings, fmt.Sprintf("%s/ is part of the build context; add it to .dockerignore or .aqsignore unless the image really needs it", dir))
 	}
 	for idx, file := range report.LargeFiles {
 		if idx == 5 {
@@ -410,14 +410,14 @@ func buildContextWarnings(report buildContextReport) []string {
 	return warnings
 }
 
-// applyHubflyIgnore makes docker honour .hubflyignore. BuildKit reads
-// `<Dockerfile>.dockerignore` before `.dockerignore`, so when .hubflyignore
+// applyAqsIgnore makes docker honour .aqsignore. BuildKit reads
+// `<Dockerfile>.dockerignore` before `.dockerignore`, so when .aqsignore
 // exists and that file does not, write the merged rules there for the build
 // and remove it afterwards. The returned cleanup is always safe to call.
-func applyHubflyIgnore(contextDir, dockerfilePath string) (func(), error) {
+func applyAqsIgnore(contextDir, dockerfilePath string) (func(), error) {
 	noop := func() {}
-	hubflyIgnore := filepath.Join(contextDir, ".hubflyignore")
-	if _, err := os.Stat(hubflyIgnore); err != nil {
+	aqsIgnore := filepath.Join(contextDir, ".aqsignore")
+	if _, err := os.Stat(aqsIgnore); err != nil {
 		return noop, nil
 	}
 	target := dockerfilePath + ".dockerignore"
@@ -425,9 +425,9 @@ func applyHubflyIgnore(contextDir, dockerfilePath string) (func(), error) {
 		return noop, nil
 	}
 	lines, _ := buildContextIgnoreLines(contextDir)
-	content := "# Generated by hubfly deploy from .dockerignore + .hubflyignore; removed after the build.\n" + strings.Join(lines, "\n") + "\n"
+	content := "# Generated by aqs deploy from .dockerignore + .aqsignore; removed after the build.\n" + strings.Join(lines, "\n") + "\n"
 	if err := os.WriteFile(target, []byte(content), 0o644); err != nil {
-		return noop, fmt.Errorf("apply .hubflyignore: %w", err)
+		return noop, fmt.Errorf("apply .aqsignore: %w", err)
 	}
 	return func() { _ = os.Remove(target) }, nil
 }
@@ -510,11 +510,11 @@ func createDeploySessionResilient(ctx context.Context, token string, req createD
 // activeDeploymentMessage explains a concurrent deployment and what to do.
 func activeDeploymentMessage(buildID, status, phase string) string {
 	return fmt.Sprintf(
-		"Deployment %s is already running for this container (%s/%s), started by another `hubfly deploy`, the dashboard, or CI.\n"+
+		"Deployment %s is already running for this container (%s/%s), started by another `aqs deploy`, the dashboard, or CI.\n"+
 			"Only one deployment can run per container at a time.\n"+
-			"  watch it:      hubfly deploy status %s\n"+
-			"  supersede it:  hubfly deploy --force-new\n"+
-			"  cancel it:     hubfly deploy cancel %s",
+			"  watch it:      aqs deploy status %s\n"+
+			"  supersede it:  aqs deploy --force-new\n"+
+			"  cancel it:     aqs deploy cancel %s",
 		buildID, displayDeployValue(status, "active"), displayDeployValue(phase, "-"), buildID, buildID,
 	)
 }
@@ -528,7 +528,7 @@ func finishAttachedDeployment(status deploySessionStatusResponse, buildID string
 		outcome += ": " + deploySessionFailureMessage(status)
 	}
 	return &deployExitError{code: exitDeployConflict, err: fmt.Errorf(
-		"the other deployment %s finished (%s); your local changes were NOT deployed. Run `hubfly deploy` again to deploy them",
+		"the other deployment %s finished (%s); your local changes were NOT deployed. Run `aqs deploy` again to deploy them",
 		buildID, outcome,
 	)}
 }
@@ -539,14 +539,14 @@ func deployOutcomeError(status deploySessionStatusResponse, subject string) erro
 	case "success":
 		return nil
 	case "cancelled":
-		return &deployExitError{code: exitDeployFailed, err: fmt.Errorf("%s was cancelled on Hubfly (build %s)", subject, status.Build.ID)}
+		return &deployExitError{code: exitDeployFailed, err: fmt.Errorf("%s was cancelled on AQS Cloud (build %s)", subject, status.Build.ID)}
 	default:
 		return &deployExitError{code: exitDeployFailed, err: fmt.Errorf("%s failed: %s", subject, deploySessionFailureMessage(status))}
 	}
 }
 
-// errPlanNeedsNewProject stops `hubfly deploy plan` before it would create a
-// project: a dry run never mutates Hubfly or the local manifest.
+// errPlanNeedsNewProject stops `aqs deploy plan` before it would create a
+// project: a dry run never mutates AQS Cloud or the local manifest.
 var errPlanNeedsNewProject = errors.New("deploy plan: this deploy would create a new project")
 
 func printPlanForNewProject(opts deployOptions) error {
@@ -554,15 +554,15 @@ func printPlanForNewProject(opts deployOptions) error {
 		return json.NewEncoder(os.Stdout).Encode(map[string]any{
 			"newProject": true,
 			"operations": []any{},
-			"message":    "This deploy would create a new project and container. Nothing was created; run `hubfly deploy` to apply.",
+			"message":    "This deploy would create a new project and container. Nothing was created; run `aqs deploy` to apply.",
 		})
 	}
 	fmt.Println("Plan: this deploy would create a new project and a new container.")
-	fmt.Println("Nothing was created and hubfly.build.json was not changed. Run `hubfly deploy` (or pass --project <id|name>) to apply.")
+	fmt.Println("Nothing was created and aqs.build.json was not changed. Run `aqs deploy` (or pass --project <id|name>) to apply.")
 	return nil
 }
 
-// completeDeployUploadWithRetry hands the uploaded digest to Hubfly. The
+// completeDeployUploadWithRetry hands the uploaded digest to AQS Cloud. The
 // endpoint is idempotent on its key, so transient failures are retried.
 func completeDeployUploadWithRetry(ctx context.Context, token string, session deploySessionResponse, digest string) error {
 	const maxAttempts = 5

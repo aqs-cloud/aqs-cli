@@ -151,7 +151,7 @@ func deployCurrentImageSource(current *deployContainerSnapshotResponse) string {
 	if current == nil {
 		return "No existing container"
 	}
-	return displayDeployValue(current.Container.SourceImageDisplay, "Managed by Hubfly")
+	return displayDeployValue(current.Container.SourceImageDisplay, "Managed by AQS Cloud")
 }
 
 func deployCurrentResources(current *deployContainerSnapshotResponse) string {
@@ -450,7 +450,7 @@ func applyDeployModeToDiff(plan deployDiffPlan, mode string) deployDiffPlan {
 	warnings := make([]string, 0, len(plan.Warnings))
 	for _, warning := range plan.Warnings {
 		if port, ok := strings.CutPrefix(warning, deployPortRemovalWarning); ok {
-			warnings = append(warnings, "Published port "+port+" is not in hubfly.build.json; smart mode keeps it (use --mode replace to remove it)")
+			warnings = append(warnings, "Published port "+port+" is not in aqs.build.json; smart mode keeps it (use --mode replace to remove it)")
 			continue
 		}
 		warnings = append(warnings, warning)
