@@ -18,8 +18,8 @@ var rtStdin io.Reader = os.Stdin
 // (smaller) message limit and answers 413 above it.
 const realtimeMaxDataBytes = 1 << 20
 
-// realtimeE2EEvent is the outer event name of a HubFly v1 E2E envelope.
-const realtimeE2EEvent = "hubfly.e2e"
+// realtimeE2EEvent is the outer event name of an AQS Cloud v1 E2E envelope.
+const realtimeE2EEvent = "aqs.e2e"
 
 var realtimeSocketIDPattern = regexp.MustCompile(`^[1-9][0-9]{9}\.[1-9][0-9]{9}$`)
 
@@ -115,7 +115,7 @@ func readRealtimeEventData(data rtOptString, dataFile string) (string, error) {
 // ---------------------------------------------------------------------------
 
 func realtimePublishFlow(args []string) error {
-	const usage = "hubfly realtime publish <server> --channel <name>... --event <name> [--data <text>|--data-file <path|->] [--app <app>] [--exclude <socketId>] [--message-id <id>] [--project <id|name>] [--json]\n       hubfly realtime publish <server> <channel> <event> [<data>]"
+	const usage = "aqs realtime publish <server> --channel <name>... --event <name> [--data <text>|--data-file <path|->] [--app <app>] [--exclude <socketId>] [--message-id <id>] [--project <id|name>] [--json]\n       aqs realtime publish <server> <channel> <event> [<data>]"
 	fs := newRealtimeFlags("publish")
 	projectRef := fs.String("project", "", "")
 	appRef := fs.String("app", "", "")
@@ -209,12 +209,12 @@ func realtimePublishFlow(args []string) error {
 // send
 // ---------------------------------------------------------------------------
 
-const realtimeE2ERefusal = `End-to-end connection ids given: %d (<socket_id>~<key>). Their key never leaves this machine, and HubFly cannot deliver plaintext to them.
-End-to-end direct messages must be encrypted by your own server: use the HubFly server SDK, which reads the key from the id.
+const realtimeE2ERefusal = `End-to-end connection ids given: %d (<socket_id>~<key>). Their key never leaves this machine, and AQS Cloud cannot deliver plaintext to them.
+End-to-end direct messages must be encrypted by your own server: use the AQS Cloud server SDK, which reads the key from the id.
 To send this event unencrypted to the socket ids anyway, re-run with --strip-key.`
 
 func realtimeSendFlow(args []string) error {
-	const usage = "hubfly realtime send <server> (--connection <id>...|--user <id>) --event <name> [--data <text>|--data-file <path|->] [--app <app>] [--message-id <id>] [--strip-key] [--project <id|name>] [--json]"
+	const usage = "aqs realtime send <server> (--connection <id>...|--user <id>) --event <name> [--data <text>|--data-file <path|->] [--app <app>] [--message-id <id>] [--strip-key] [--project <id|name>] [--json]"
 	fs := newRealtimeFlags("send")
 	projectRef := fs.String("project", "", "")
 	appRef := fs.String("app", "", "")
@@ -312,7 +312,7 @@ func realtimeSendFlow(args []string) error {
 // ---------------------------------------------------------------------------
 
 func realtimeInsightsFlow(args []string) error {
-	const usage = "hubfly realtime insights <server> [--app <app>] [--window <duration>] [--project <id|name>] [--json]"
+	const usage = "aqs realtime insights <server> [--app <app>] [--window <duration>] [--project <id|name>] [--json]"
 	fs := newRealtimeFlags("insights")
 	projectRef := fs.String("project", "", "")
 	appRef := fs.String("app", "", "")

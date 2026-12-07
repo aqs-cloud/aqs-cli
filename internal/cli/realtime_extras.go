@@ -9,7 +9,7 @@ import (
 	"unicode/utf8"
 )
 
-// `hubfly realtime` webhooks, channels, history, connections, disconnect and
+// `aqs realtime` webhooks, channels, history, connections, disconnect and
 // usage. The commands live in realtime_extras_webhooks.go and
 // realtime_extras_inspect.go, the API calls in realtime_extras_api.go.
 
@@ -28,12 +28,12 @@ func runRealtimeExtrasCommand(command string, args []string) error {
 	case "usage":
 		return realtimeUsageFlow(args)
 	default:
-		return fmt.Errorf("unknown realtime command %q (run: hubfly realtime help)", command)
+		return fmt.Errorf("unknown realtime command %q (run: aqs realtime help)", command)
 	}
 }
 
 // printRealtimeUsageFor prints the usage lines of one command group, e.g.
-// "hubfly realtime webhooks".
+// "aqs realtime webhooks".
 func printRealtimeUsageFor(prefix string) {
 	for _, line := range strings.Split(realtimeUsageText, "\n") {
 		trimmed := strings.TrimSpace(line)

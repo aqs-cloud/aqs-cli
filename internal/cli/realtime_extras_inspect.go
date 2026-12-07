@@ -10,7 +10,7 @@ import (
 	"time"
 )
 
-// `hubfly realtime channels|history|connections|disconnect|usage`: the live
+// `aqs realtime channels|history|connections|disconnect|usage`: the live
 // state of a realtime server (occupied channels and presence, retained
 // history, connections), terminations, and daily usage. The Dashboard reads
 // them from the engine; nothing here is cached.
@@ -23,7 +23,7 @@ func runRealtimeChannelsGroup(args []string) error {
 	if len(args) > 0 {
 		switch args[0] {
 		case "help", "--help", "-h":
-			printRealtimeUsageFor("hubfly realtime channels")
+			printRealtimeUsageFor("aqs realtime channels")
 			return nil
 		case "list", "ls":
 			return realtimeChannelsListFlow(args[1:])
@@ -35,7 +35,7 @@ func runRealtimeChannelsGroup(args []string) error {
 }
 
 func realtimeChannelsListFlow(args []string) error {
-	const usage = "hubfly realtime channels <server> [--app <app>] [--prefix <prefix>] [--limit <n>] [--project <id|name>] [--json]"
+	const usage = "aqs realtime channels <server> [--app <app>] [--prefix <prefix>] [--limit <n>] [--project <id|name>] [--json]"
 	const maxChannels = 10000
 	fs := newRealtimeFlags("channels")
 	prefixText := fs.String("prefix", "", "")
@@ -137,7 +137,7 @@ func describeRealtimeChannelCache(cache rtChannelCacheState) string {
 }
 
 func realtimeChannelsInspectFlow(args []string) error {
-	const usage = "hubfly realtime channels inspect <server> <channel> [--app <app>] [--members <n>] [--project <id|name>] [--json]"
+	const usage = "aqs realtime channels inspect <server> <channel> [--app <app>] [--members <n>] [--project <id|name>] [--json]"
 	const maxMembers = 1000
 	fs := newRealtimeFlags("channels inspect")
 	members := fs.Int("members", 0, "")
@@ -225,7 +225,7 @@ func runRealtimeHistoryGroup(args []string) error {
 	if len(args) > 0 {
 		switch args[0] {
 		case "help", "--help", "-h":
-			printRealtimeUsageFor("hubfly realtime history")
+			printRealtimeUsageFor("aqs realtime history")
 			return nil
 		case "purge":
 			return realtimeHistoryPurgeFlow(args[1:])
@@ -234,8 +234,8 @@ func runRealtimeHistoryGroup(args []string) error {
 	return realtimeHistoryFlow(args)
 }
 
-// realtimeHistoryEncrypted reports a message HubFly cannot read: a HubFly v1
-// envelope (event hubfly.e2e) or any message of an encrypted channel, which
+// realtimeHistoryEncrypted reports a message AQS Cloud cannot read: an AQS Cloud v1
+// envelope (event aqs.e2e) or any message of an encrypted channel, which
 // carries a Pusher envelope (E2E.md "Envelopes").
 func realtimeHistoryEncrypted(channel string, message rtHistoryMessage) bool {
 	return message.Event == realtimeE2EEvent || message.Event == "client-"+realtimeE2EEvent ||
@@ -243,7 +243,7 @@ func realtimeHistoryEncrypted(channel string, message rtHistoryMessage) bool {
 }
 
 func realtimeHistoryFlow(args []string) error {
-	const usage = "hubfly realtime history <server> --channel <name> [--app <app>] [--limit <n>] [--project <id|name>] [--json]"
+	const usage = "aqs realtime history <server> --channel <name> [--app <app>] [--limit <n>] [--project <id|name>] [--json]"
 	const maxMessages = 1000
 	fs := newRealtimeFlags("history")
 	channelRef := fs.String("channel", "", "")
@@ -278,7 +278,7 @@ func realtimeHistoryFlow(args []string) error {
 		return rtPrintSafeJSON(history)
 	}
 	if (history.Mode == "" || history.Mode == "off") && len(history.Messages) == 0 {
-		_, _ = fmt.Fprintf(rtOut, "Channel '%s' keeps no history in app '%s'. Turn history on with: hubfly realtime apps update %s %s --history durable\n",
+		_, _ = fmt.Fprintf(rtOut, "Channel '%s' keeps no history in app '%s'. Turn history on with: aqs realtime apps update %s %s --history durable\n",
 			channel, parsed.app.Name, parsed.target.instance.Name, parsed.app.AppID)
 		return nil
 	}
@@ -304,7 +304,7 @@ func realtimeHistoryFlow(args []string) error {
 		return err
 	}
 	if encrypted > 0 {
-		_, _ = fmt.Fprintf(rtOut, "%s end-to-end encrypted: HubFly cannot read them. Decrypt them with your own keys (for example history() in the HubFly server SDK).\n",
+		_, _ = fmt.Fprintf(rtOut, "%s end-to-end encrypted: AQS Cloud cannot read them. Decrypt them with your own keys (for example history() in the AQS Cloud server SDK).\n",
 			rtPlural(int64(encrypted), "message is", "messages are"))
 	}
 	if history.Truncated {
@@ -317,7 +317,7 @@ func realtimeHistoryFlow(args []string) error {
 }
 
 func realtimeHistoryPurgeFlow(args []string) error {
-	const usage = "hubfly realtime history purge <server> [--channel <name>] [--app <app>] [--project <id|name>] [--yes]"
+	const usage = "aqs realtime history purge <server> [--channel <name>] [--app <app>] [--project <id|name>] [--yes]"
 	fs := newRealtimeFlags("history purge")
 	channelRef := fs.String("channel", "", "")
 	fs.StringVar(channelRef, "c", "", "")
@@ -374,7 +374,7 @@ func realtimeConnectionLibrary(connection rtConnection) string {
 }
 
 func realtimeConnectionsFlow(args []string) error {
-	const usage = "hubfly realtime connections <server> [--app <app>] [--user <id>] [--channel <name>] [--limit <n>] [--project <id|name>] [--json]"
+	const usage = "aqs realtime connections <server> [--app <app>] [--user <id>] [--channel <name>] [--limit <n>] [--project <id|name>] [--json]"
 	const maxConnections = 10000
 	fs := newRealtimeFlags("connections")
 	userRef := fs.String("user", "", "")
@@ -462,7 +462,7 @@ func realtimeConnectionsFlow(args []string) error {
 }
 
 func realtimeDisconnectFlow(args []string) error {
-	const usage = "hubfly realtime disconnect <server> (--connection <socketId>...|--user <id>) [--mode terminate|disconnect] [--app <app>] [--project <id|name>] [--yes]"
+	const usage = "aqs realtime disconnect <server> (--connection <socketId>...|--user <id>) [--mode terminate|disconnect] [--app <app>] [--project <id|name>] [--yes]"
 	fs := newRealtimeFlags("disconnect")
 	connections := &rtList{split: true}
 	fs.Var(connections, "connection", "")
@@ -480,7 +480,7 @@ func realtimeDisconnectFlow(args []string) error {
 	}
 	// terminate (the API default) closes with 4009: the client stops and its
 	// session is discarded. disconnect closes with 4200: the client
-	// reconnects at once and HubFly SDK clients resume their session.
+	// reconnects at once and AQS Cloud SDK clients resume their session.
 	mode := strings.ToLower(strings.TrimSpace(*modeText))
 	if mode != "" && mode != "terminate" && mode != "disconnect" {
 		return fmt.Errorf("invalid --mode %q (expected terminate or disconnect)", *modeText)
@@ -605,7 +605,7 @@ func realtimeUsageSince(value string, now time.Time) (string, error) {
 }
 
 func realtimeUsageFlow(args []string) error {
-	const usage = "hubfly realtime usage <server> [--app <app>] [--since <duration|YYYY-MM-DD>] [--project <id|name>] [--json]"
+	const usage = "aqs realtime usage <server> [--app <app>] [--since <duration|YYYY-MM-DD>] [--project <id|name>] [--json]"
 	fs := newRealtimeFlags("usage")
 	sinceText := fs.String("since", "", "")
 	asJSON := fs.Bool("json", false, "")

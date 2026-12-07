@@ -164,14 +164,14 @@ func installRealtimeFixtures(f *rtFakeDashboard) {
 	}})
 	detail := rtTestInstance("mi_chat", "chat", "realtime")
 	detail["realtime"] = map[string]any{
-		"host": "chat-1a2b.rt.hubfly.test", "wsUrl": "wss://chat-1a2b.rt.hubfly.test", "httpUrl": "https://chat-1a2b.rt.hubfly.test",
+		"host": "chat-1a2b.rt.aqs.test", "wsUrl": "wss://chat-1a2b.rt.aqs.test", "httpUrl": "https://chat-1a2b.rt.aqs.test",
 		"apps": 1, "profile": map[string]any{"maxConnections": 7500},
 		"sync": map[string]any{"generation": 4, "appliedGeneration": 4, "inSync": true},
 	}
 	f.ok("GET", rtTestBase, detail)
 	f.ok("GET", rtTestBase+"/realtime/apps", map[string]any{"items": []map[string]any{rtTestApp()}})
 	f.ok("GET", rtTestBase+"/realtime/connection", map[string]any{
-		"host": "chat-1a2b.rt.hubfly.test", "wsUrl": "wss://chat-1a2b.rt.hubfly.test", "httpUrl": "https://chat-1a2b.rt.hubfly.test",
+		"host": "chat-1a2b.rt.aqs.test", "wsUrl": "wss://chat-1a2b.rt.aqs.test", "httpUrl": "https://chat-1a2b.rt.aqs.test",
 		"port": 443, "ready": true,
 		"apps": []map[string]any{{"appId": "1000001", "name": "production", "enabled": true, "key": rtTestAppKey, "encryption": "optional"}},
 	})
@@ -185,8 +185,8 @@ type rtTestEnv struct {
 
 func setupRealtimeTest(t *testing.T) rtTestEnv {
 	t.Helper()
-	t.Setenv("HUBFLY_TOKEN", "hf_test_token")
-	t.Setenv("HUBFLY_SUBACCOUNT", "")
+	t.Setenv("AQS_TOKEN", "hf_test_token")
+	t.Setenv("AQS_SUBACCOUNT", "")
 	dash := newRTFakeDashboard(t)
 	installRealtimeFixtures(dash)
 	env := rtTestEnv{dash: dash, out: &rtSyncBuffer{}, errOut: &rtSyncBuffer{}}
@@ -239,7 +239,7 @@ func TestParseRealtimeArgsAllowsFlagsBetweenPositionals(t *testing.T) {
 	if *app != "production" || !*yes {
 		t.Fatalf("flags app=%q yes=%v", *app, *yes)
 	}
-	if _, err := parseRealtimeArgs(newRealtimeFlags("test"), []string{"--nope"}, "hubfly realtime x"); err == nil || !strings.Contains(err.Error(), "usage: hubfly realtime x") {
+	if _, err := parseRealtimeArgs(newRealtimeFlags("test"), []string{"--nope"}, "aqs realtime x"); err == nil || !strings.Contains(err.Error(), "usage: aqs realtime x") {
 		t.Fatalf("unknown flag error = %v", err)
 	}
 }
@@ -269,26 +269,26 @@ func TestRealtimeCommandValidationHappensBeforeAnyRequest(t *testing.T) {
 		wantErr string
 	}{
 		{[]string{"rt", "bogus"}, "unknown realtime command"},
-		{[]string{"realtime", "info"}, "usage: hubfly realtime info"},
-		{[]string{"rt", "create"}, "usage: hubfly realtime create"},
+		{[]string{"realtime", "info"}, "usage: aqs realtime info"},
+		{[]string{"rt", "create"}, "usage: aqs realtime create"},
 		{[]string{"rt", "create", "chat", "--cpu", "1"}, "pass --cpu and --memory together"},
 		{[]string{"rt", "create", "chat", "--size", "small", "--cpu", "1", "--memory", "512"}, "not both"},
-		{[]string{"rt", "delete"}, "usage: hubfly realtime delete"},
-		{[]string{"rt", "apps"}, "usage: hubfly realtime apps"},
-		{[]string{"rt", "apps", "create", "chat"}, "usage: hubfly realtime apps create"},
+		{[]string{"rt", "delete"}, "usage: aqs realtime delete"},
+		{[]string{"rt", "apps"}, "usage: aqs realtime apps"},
+		{[]string{"rt", "apps", "create", "chat"}, "usage: aqs realtime apps create"},
 		{[]string{"rt", "apps", "update", "chat", "production"}, "nothing to update"},
 		{[]string{"rt", "apps", "update", "chat", "production", "--enable", "--disable"}, "not both"},
 		{[]string{"rt", "apps", "create", "chat", "staging", "--encryption", "maybe"}, "invalid --encryption"},
 		{[]string{"rt", "apps", "create", "chat", "staging", "--history", "forever"}, "invalid --history"},
 		{[]string{"rt", "apps", "create", "chat", "staging", "--client-events=perhaps"}, "invalid arguments"},
 		{[]string{"rt", "keys", "rotate", "chat", "--grace", "soon"}, "invalid --grace"},
-		{[]string{"rt", "keys", "revoke", "chat"}, "usage: hubfly realtime keys revoke"},
-		{[]string{"rt", "bind", "chat"}, "usage: hubfly realtime bind"},
+		{[]string{"rt", "keys", "revoke", "chat"}, "usage: aqs realtime keys revoke"},
+		{[]string{"rt", "bind", "chat"}, "usage: aqs realtime bind"},
 		{[]string{"rt", "bind", "chat", "--to", "web", "--client-prefix", "NUXT_PUBLIC"}, "invalid --client-prefix"},
 		{[]string{"rt", "bind", "chat", "--to", "web", "--preset", "socketio"}, "invalid --preset"},
 		{[]string{"rt", "env", "chat", "--format", "yaml"}, "invalid --format"},
-		{[]string{"rt", "publish", "chat"}, "usage: hubfly realtime publish"},
-		{[]string{"rt", "publish", "chat", "orders"}, "usage: hubfly realtime publish"},
+		{[]string{"rt", "publish", "chat"}, "usage: aqs realtime publish"},
+		{[]string{"rt", "publish", "chat", "orders"}, "usage: aqs realtime publish"},
 		{[]string{"rt", "send", "chat", "--event", "ping"}, "not both or neither"},
 		{[]string{"rt", "send", "chat", "--event", "ping", "--user", "u1", "--connection", "1234567890.1234567890"}, "not both or neither"},
 		{[]string{"rt", "send", "chat", "--event", "ping", "--connection", "not-a-socket~secretpart"}, "invalid connection 1"},
@@ -317,7 +317,7 @@ func TestRealtimeCommandValidationHappensBeforeAnyRequest(t *testing.T) {
 func TestRealtimeHelpPrintsUsage(t *testing.T) {
 	env := setupRealtimeTest(t)
 	mustRun(t, "rt")
-	for _, want := range []string{"hubfly realtime create", "hubfly realtime tail", "hubfly realtime keygen", `"rt" is an alias`} {
+	for _, want := range []string{"aqs realtime create", "aqs realtime tail", "aqs realtime keygen", `"rt" is an alias`} {
 		if !strings.Contains(env.out.String(), want) {
 			t.Fatalf("usage missing %q:\n%s", want, env.out.String())
 		}
@@ -355,7 +355,7 @@ func TestRealtimeInfoPrintsEndpointAndApps(t *testing.T) {
 	env := setupRealtimeTest(t)
 	mustRun(t, "rt", "info", "CHAT")
 	text := env.out.String()
-	for _, want := range []string{"wss://chat-1a2b.rt.hubfly.test", "https://chat-1a2b.rt.hubfly.test", "7,500", "in sync", "1000001", rtTestAppKey} {
+	for _, want := range []string{"wss://chat-1a2b.rt.aqs.test", "https://chat-1a2b.rt.aqs.test", "7,500", "in sync", "1000001", rtTestAppKey} {
 		if !strings.Contains(text, want) {
 			t.Fatalf("info output missing %q:\n%s", want, text)
 		}
@@ -420,7 +420,7 @@ func installRealtimeCreateFixtures(env rtTestEnv) {
 	})
 	env.dash.ok("GET", "/api/v1/projects/p-man/managed/instances/mi_new", map[string]any{
 		"id": "mi_new", "name": "chat2", "service": "realtime", "status": "running",
-		"realtime": map[string]any{"wsUrl": "wss://chat2.rt.hubfly.test", "httpUrl": "https://chat2.rt.hubfly.test"},
+		"realtime": map[string]any{"wsUrl": "wss://chat2.rt.aqs.test", "httpUrl": "https://chat2.rt.aqs.test"},
 	})
 }
 
@@ -458,7 +458,7 @@ func TestRealtimeCreateQuotesPriceSendsQuoteAndPolls(t *testing.T) {
 		t.Fatalf("operation polls = %d, want 2", len(polls))
 	}
 	text := env.out.String()
-	for _, want := range []string{"$3.82/month", "$0.0052/hour", "up to 7,500 connections", "is ready", "wss://chat2.rt.hubfly.test", rtTestAppKey} {
+	for _, want := range []string{"$3.82/month", "$0.0052/hour", "up to 7,500 connections", "is ready", "wss://chat2.rt.aqs.test", rtTestAppKey} {
 		if !strings.Contains(text, want) {
 			t.Fatalf("create output missing %q:\n%s", want, text)
 		}
@@ -798,12 +798,12 @@ func TestRealtimeEnvVariablesMirrorDashboardPresets(t *testing.T) {
 		}
 		return names
 	}
-	hubfly := realtimeEnvVariables("hubfly", "NEXT_PUBLIC_", "h.example", "1", "k", "s")
-	if want := []string{"HUBFLY_REALTIME_URL", "HUBFLY_REALTIME_APP_ID", "HUBFLY_REALTIME_KEY", "HUBFLY_REALTIME_SECRET", "NEXT_PUBLIC_HUBFLY_REALTIME_URL", "NEXT_PUBLIC_HUBFLY_REALTIME_KEY"}; !reflect.DeepEqual(keys(hubfly), want) {
-		t.Fatalf("hubfly preset = %q", keys(hubfly))
+	aqs := realtimeEnvVariables("aqs", "NEXT_PUBLIC_", "h.example", "1", "k", "s")
+	if want := []string{"AQS_REALTIME_URL", "AQS_REALTIME_APP_ID", "AQS_REALTIME_KEY", "AQS_REALTIME_SECRET", "NEXT_PUBLIC_AQS_REALTIME_URL", "NEXT_PUBLIC_AQS_REALTIME_KEY"}; !reflect.DeepEqual(keys(aqs), want) {
+		t.Fatalf("aqs preset = %q", keys(aqs))
 	}
-	if hubfly[0].Value != "https://h.example" || !hubfly[3].Secret {
-		t.Fatalf("hubfly values = %+v", hubfly)
+	if aqs[0].Value != "https://h.example" || !aqs[3].Secret {
+		t.Fatalf("aqs values = %+v", aqs)
 	}
 	laravel := realtimeEnvVariables("laravel", "none", "h.example", "1", "k", "s")
 	if want := []string{"BROADCAST_CONNECTION", "PUSHER_APP_ID", "PUSHER_APP_KEY", "PUSHER_APP_SECRET", "PUSHER_HOST", "PUSHER_PORT", "PUSHER_SCHEME", "PUSHER_APP_CLUSTER", "VITE_PUSHER_APP_KEY", "VITE_PUSHER_HOST", "VITE_PUSHER_PORT", "VITE_PUSHER_SCHEME", "VITE_PUSHER_APP_CLUSTER"}; !reflect.DeepEqual(keys(laravel), want) {
@@ -818,7 +818,7 @@ func TestRealtimeEnvHidesSecretUnlessRevealed(t *testing.T) {
 
 	mustRun(t, "rt", "env", "chat")
 	text := env.out.String()
-	for _, want := range []string{"HUBFLY_REALTIME_URL=https://chat-1a2b.rt.hubfly.test", "HUBFLY_REALTIME_APP_ID=1000001", "HUBFLY_REALTIME_KEY=" + rtTestAppKey, "# HUBFLY_REALTIME_SECRET is hidden", "HUBFLY_REALTIME_E2E_KEYS"} {
+	for _, want := range []string{"AQS_REALTIME_URL=https://chat-1a2b.rt.aqs.test", "AQS_REALTIME_APP_ID=1000001", "AQS_REALTIME_KEY=" + rtTestAppKey, "# AQS_REALTIME_SECRET is hidden", "AQS_REALTIME_E2E_KEYS"} {
 		if !strings.Contains(text, want) {
 			t.Fatalf("env output missing %q:\n%s", want, text)
 		}
@@ -830,7 +830,7 @@ func TestRealtimeEnvHidesSecretUnlessRevealed(t *testing.T) {
 	env.out = &rtSyncBuffer{}
 	rtOut = env.out
 	mustRun(t, "rt", "env", "chat", "--reveal", "--client-prefix", "NEXT_PUBLIC_")
-	if !strings.Contains(env.out.String(), "HUBFLY_REALTIME_SECRET=env-secret+/=") || !strings.Contains(env.out.String(), "NEXT_PUBLIC_HUBFLY_REALTIME_KEY=") {
+	if !strings.Contains(env.out.String(), "AQS_REALTIME_SECRET=env-secret+/=") || !strings.Contains(env.out.String(), "NEXT_PUBLIC_AQS_REALTIME_KEY=") {
 		t.Fatalf("env --reveal output:\n%s", env.out.String())
 	}
 
@@ -841,7 +841,7 @@ func TestRealtimeEnvHidesSecretUnlessRevealed(t *testing.T) {
 	if err := json.Unmarshal([]byte(env.out.String()), &vars); err != nil {
 		t.Fatalf("env --format json: %v\n%s", err, env.out.String())
 	}
-	if _, ok := vars["PUSHER_APP_SECRET"]; ok || vars["PUSHER_HOST"] != "chat-1a2b.rt.hubfly.test" || vars["BROADCAST_CONNECTION"] != "pusher" {
+	if _, ok := vars["PUSHER_APP_SECRET"]; ok || vars["PUSHER_HOST"] != "chat-1a2b.rt.aqs.test" || vars["BROADCAST_CONNECTION"] != "pusher" {
 		t.Fatalf("env json = %v", vars)
 	}
 	if !strings.Contains(env.errOut.String(), "PUSHER_APP_SECRET") {
@@ -909,7 +909,7 @@ func TestRealtimePublishSurfacesE2ERequiredAndTooLarge(t *testing.T) {
 		return 403, map[string]any{"ok": false, "error": map[string]any{"code": "MANAGED_REALTIME_E2E_REQUIRED", "message": "This app requires end-to-end encryption"}}
 	})
 	err := run([]string{"rt", "publish", "chat", "orders", "e", "plain"})
-	if err == nil || !strings.Contains(err.Error(), "HubFly server SDK") || exitCodeForError(err) != 3 {
+	if err == nil || !strings.Contains(err.Error(), "AQS Cloud server SDK") || exitCodeForError(err) != 3 {
 		t.Fatalf("E2E required error = %v", err)
 	}
 	env.dash.on("POST", publishPath, func(rtRecorded) (int, any) {
@@ -983,7 +983,7 @@ func TestRealtimeSendNeverSendsE2EClientKeys(t *testing.T) {
 		t.Fatalf("socketIds = %v", got)
 	}
 	if got := requests[1].Body; got["event"] != realtimeE2EEvent || !reflect.DeepEqual(got["socketIds"], []any{"1234567890.1234567890"}) {
-		t.Fatalf("hubfly.e2e send body = %v", got)
+		t.Fatalf("aqs.e2e send body = %v", got)
 	}
 	for name, text := range map[string]string{"requests": env.dash.allRaw(), "debug": debugOutput, "stdout": env.out.String(), "stderr": env.errOut.String()} {
 		if strings.Contains(text, clientKey) {
@@ -1034,7 +1034,7 @@ func TestRealtimeInsightsQueryAndOutput(t *testing.T) {
 }
 
 // The insights view as the Dashboard builds it from a real engine's reply
-// (testdata/realtime-engine-views.json, captured by hubfly-dashboard's
+// (testdata/realtime-engine-views.json, captured by aqs-dashboard's
 // engine-integration.test.ts against rt-devserver).
 func TestRealtimeInsightsParsesEngineView(t *testing.T) {
 	raw, err := os.ReadFile("testdata/realtime-engine-views.json")
@@ -1112,7 +1112,7 @@ func TestRealtimeKeygenIsLocalOnly(t *testing.T) {
 	originalTransport := http.DefaultTransport
 	http.DefaultTransport = transport
 	t.Cleanup(func() { http.DefaultTransport = originalTransport })
-	t.Setenv("HUBFLY_TOKEN", "")
+	t.Setenv("AQS_TOKEN", "")
 
 	mustRun(t, "realtime", "keygen", "--kid", "k2")
 	mustRun(t, "rt", "keygen")
