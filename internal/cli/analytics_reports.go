@@ -12,9 +12,9 @@ import (
 	"time"
 )
 
-// Reports of `hubfly analytics`: stats (aggregate + breakdowns), realtime and
+// Reports of `aqs analytics`: stats (aggregate + breakdowns), realtime and
 // export. Queries go through the Dashboard's typed query endpoint
-// (hubfly-analytics/docs/API.md describes the semantics).
+// (aqs-analytics/docs/API.md describes the semantics).
 
 var analyticsStatsMetrics = []string{"visitors", "visits", "pageviews", "views_per_visit", "bounce_rate", "visit_duration"}
 
@@ -87,7 +87,7 @@ func analyticsFiltersFrom(values []string) ([]analyticsFilter, error) {
 	return filters, nil
 }
 
-// analyticsStatsResult is the --json output of `hubfly analytics stats`.
+// analyticsStatsResult is the --json output of `aqs analytics stats`.
 type analyticsStatsResult struct {
 	Site       string                        `json:"site"`
 	Aggregate  analyticsAggregate            `json:"aggregate"`
@@ -95,7 +95,7 @@ type analyticsStatsResult struct {
 }
 
 func analyticsStatsFlow(args []string) error {
-	const usage = "hubfly analytics stats <site> [--period today|7d|30d|month|6mo|12mo | --from <date> --to <date>] [--by <dimension>] [--limit <n>] [--filter <dim>=<value>]... [--compare] [--project <p>] [--json]"
+	const usage = "aqs analytics stats <site> [--period today|7d|30d|month|6mo|12mo | --from <date> --to <date>] [--by <dimension>] [--limit <n>] [--filter <dim>=<value>]... [--compare] [--project <p>] [--json]"
 	var period, from, to, by *string
 	var limit *int
 	var compare, asJSON *bool
@@ -281,7 +281,7 @@ func formatAnalyticsChange(metric string, change *float64) string {
 // ---------------------------------------------------------------------------
 
 func analyticsRealtimeFlow(args []string) error {
-	const usage = "hubfly analytics realtime <site> [--watch] [--project <p>] [--json]"
+	const usage = "aqs analytics realtime <site> [--watch] [--project <p>] [--json]"
 	var watch, asJSON *bool
 	token, site, _, rest, err := analyticsSiteTarget("realtime", usage, args, func(fs *flag.FlagSet) {
 		watch = fs.Bool("watch", false, "")
@@ -362,7 +362,7 @@ func printAnalyticsRealtime(site analyticsSite, live analyticsRealtime) {
 // ---------------------------------------------------------------------------
 
 func analyticsExportFlow(args []string) error {
-	const usage = "hubfly analytics export <site> --from <date> --to <date> [--kind events|sessions|summaries] [--format csv|ndjson] [--output <file>|-] [--force] [--project <p>]"
+	const usage = "aqs analytics export <site> --from <date> --to <date> [--kind events|sessions|summaries] [--format csv|ndjson] [--output <file>|-] [--force] [--project <p>]"
 	var from, to, kind, format, output *string
 	var force *bool
 	token, site, _, rest, err := analyticsSiteTarget("export", usage, args, func(fs *flag.FlagSet) {

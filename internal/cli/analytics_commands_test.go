@@ -19,13 +19,13 @@ func waTestSite(id, publicID, projectID, name, domain, source string) map[string
 		"id": id, "publicId": publicID, "projectId": projectID, "regionId": "r-kgl", "name": name,
 		"primaryDomain": domain, "domains": []string{domain}, "includeSubdomains": false,
 		"timezone": "Africa/Kigali", "currency": "USD", "retentionDays": 30, "identityMode": "cookieless",
-		"source": source, "route": nil, "injectEnabled": source == "hubfly_route", "injectExcludePaths": []string{},
+		"source": source, "route": nil, "injectEnabled": source == "aqs_route", "injectExcludePaths": []string{},
 		"proxy": map[string]any{"status": "none", "error": nil, "syncedAt": nil}, "state": "active",
 		"sync": map[string]any{"status": "synced", "error": nil, "syncedAt": "2026-10-29T08:00:00Z"},
 		"install": map[string]any{
-			"scriptUrl":    "https://hfa.kgl.hubfly.test/s/" + publicID + ".js",
-			"snippet":      `<script defer src="https://hfa.kgl.hubfly.test/s/` + publicID + `.js"></script>`,
-			"eventsApiUrl": "https://hfa.kgl.hubfly.test/api/v1/events", "autoInjected": source == "hubfly_route",
+			"scriptUrl":    "https://hfa.kgl.aqs.test/s/" + publicID + ".js",
+			"snippet":      `<script defer src="https://hfa.kgl.aqs.test/s/` + publicID + `.js"></script>`,
+			"eventsApiUrl": "https://hfa.kgl.aqs.test/api/v1/events", "autoInjected": source == "aqs_route",
 		},
 		"lastEventAt": nil, "dbBytes": 2048, "historyBytesOver30d": 0, "movedAt": nil, "previousRegionId": nil,
 		"createdAt": "2026-10-29T08:00:00Z", "updatedAt": "2026-10-29T08:00:00Z",
@@ -44,7 +44,7 @@ func waTestOverview(projectID, projectType string, sites ...map[string]any) map[
 }
 
 // setupAnalyticsTest is setupRealtimeTest with a Cell project ("web", p-web)
-// that has one HubFly site, a standalone Analytics project ("stats", p-an)
+// that has one AQS Cloud site, a standalone Analytics project ("stats", p-an)
 // with one external site, and a Storage project that must be ignored.
 func setupAnalyticsTest(t *testing.T) rtTestEnv {
 	t.Helper()
@@ -57,7 +57,7 @@ func setupAnalyticsTest(t *testing.T) rtTestEnv {
 		},
 		"page": 1, "pageCount": 1,
 	})
-	env.dash.ok("GET", waTestWeb, waTestOverview("p-web", "cell", waTestSite("as_app", "hfa_app0000000000000", "p-web", "App", "app.example.com", "hubfly_route")))
+	env.dash.ok("GET", waTestWeb, waTestOverview("p-web", "cell", waTestSite("as_app", "hfa_app0000000000000", "p-web", "App", "app.example.com", "aqs_route")))
 	env.dash.ok("GET", waTestStandard, waTestOverview("p-an", "analytics", waTestSite("as_docs", "hfa_docs000000000000", "p-an", "Docs", "docs.example.com", "external")))
 	return env
 }
@@ -65,7 +65,7 @@ func setupAnalyticsTest(t *testing.T) rtTestEnv {
 func TestAnalyticsHelpAndDispatch(t *testing.T) {
 	env := setupAnalyticsTest(t)
 	mustRun(t, "analytics", "help")
-	if !strings.Contains(env.out.String(), "hubfly analytics sites create <domain>") {
+	if !strings.Contains(env.out.String(), "aqs analytics sites create <domain>") {
 		t.Fatalf("help = %s", env.out.String())
 	}
 	if err := runErr("analytics", "nope"); err == nil || !strings.Contains(err.Error(), "unknown analytics command") {
@@ -148,7 +148,7 @@ func TestAnalyticsSitesCreateExternal(t *testing.T) {
 	if body["source"] != "external" || body["name"] != "Blog" || len(domains) != 2 || domains[0] != "blog.example.com" || domains[1] != "www.blog.example.com" || body["retentionDays"] != 90.0 {
 		t.Fatalf("create body = %v", body)
 	}
-	if out := env.out.String(); !strings.Contains(out, `<script defer src="https://hfa.kgl.hubfly.test/s/hfa_blog000000000000.js"></script>`) {
+	if out := env.out.String(); !strings.Contains(out, `<script defer src="https://hfa.kgl.aqs.test/s/hfa_blog000000000000.js"></script>`) {
 		t.Fatalf("create output = %s", out)
 	}
 
@@ -163,7 +163,7 @@ func TestAnalyticsSitesCreateExternal(t *testing.T) {
 		return http.StatusConflict, map[string]any{"ok": false, "error": map[string]any{"code": "ANALYTICS_DOMAIN_UNVERIFIED", "message": "blog.example.com is not a verified domain."}}
 	})
 	err := runErr("analytics", "sites", "create", "blog.example.com")
-	if err == nil || !strings.Contains(err.Error(), "hubfly analytics verify") || exitCodeForError(err) != 4 {
+	if err == nil || !strings.Contains(err.Error(), "aqs analytics verify") || exitCodeForError(err) != 4 {
 		t.Fatalf("unverified error = %v", err)
 	}
 }
@@ -197,13 +197,13 @@ func TestAnalyticsSitesCreateNewProject(t *testing.T) {
 	}
 }
 
-func TestAnalyticsSitesEnableOnHubflyRoute(t *testing.T) {
+func TestAnalyticsSitesEnableOnAqsRoute(t *testing.T) {
 	env := setupAnalyticsTest(t)
 	env.dash.ok("GET", waTestWeb+"/routes", []map[string]any{
-		{"routeType": "container_endpoint", "routeId": "ep_1", "hostname": "app.example.com", "label": "app", "source": "hubfly", "siteId": "as_app"},
+		{"routeType": "container_endpoint", "routeId": "ep_1", "hostname": "app.example.com", "label": "app", "source": "aqs", "siteId": "as_app"},
 		{"routeType": "custom_domain", "routeId": "cd_7", "hostname": "shop.example.com", "label": "shop", "source": "custom", "siteId": nil},
 	})
-	created := waTestSite("as_shop", "hfa_shop000000000000", "p-web", "shop.example.com", "shop.example.com", "hubfly_route")
+	created := waTestSite("as_shop", "hfa_shop000000000000", "p-web", "shop.example.com", "shop.example.com", "aqs_route")
 	env.dash.ok("POST", waTestWeb+"/sites/create", created)
 
 	mustRun(t, "analytics", "sites", "enable", "--domain", "shop.example.com")
@@ -212,7 +212,7 @@ func TestAnalyticsSitesEnableOnHubflyRoute(t *testing.T) {
 		t.Fatalf("create requests = %d", len(requests))
 	}
 	body := requests[0].Body
-	if body["source"] != "hubfly_route" || body["routeType"] != "custom_domain" || body["routeId"] != "cd_7" || body["injectEnabled"] != true || body["domain"] != "shop.example.com" {
+	if body["source"] != "aqs_route" || body["routeType"] != "custom_domain" || body["routeId"] != "cd_7" || body["injectEnabled"] != true || body["domain"] != "shop.example.com" {
 		t.Fatalf("enable body = %v", body)
 	}
 	if !strings.Contains(env.out.String(), "nothing to install") {
@@ -232,11 +232,11 @@ func TestAnalyticsSitesEnableOnHubflyRoute(t *testing.T) {
 func TestAnalyticsVerifyPrintsTXTRecord(t *testing.T) {
 	env := setupAnalyticsTest(t)
 	env.dash.ok("POST", waTestStandard+"/domains/verify", map[string]any{
-		"domain": "blog.example.com", "status": "pending", "txtHost": "_hubfly.blog.example.com", "txtValue": "hubfly-verify=abc123", "message": "DNS changes can take a few minutes.",
+		"domain": "blog.example.com", "status": "pending", "txtHost": "_aqs.blog.example.com", "txtValue": "aqs-verify=abc123", "message": "DNS changes can take a few minutes.",
 	})
 	mustRun(t, "analytics", "verify", "blog.example.com", "--project", "stats")
 	out := env.out.String()
-	if !strings.Contains(out, "_hubfly.blog.example.com") || !strings.Contains(out, "hubfly-verify=abc123") {
+	if !strings.Contains(out, "_aqs.blog.example.com") || !strings.Contains(out, "aqs-verify=abc123") {
 		t.Fatalf("verify output = %s", out)
 	}
 	if got := env.dash.find("POST", waTestStandard+"/domains/verify"); len(got) != 1 || got[0].Body["domain"] != "blog.example.com" {

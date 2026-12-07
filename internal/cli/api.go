@@ -885,7 +885,7 @@ func isDebugSecretKey(key string) bool {
 }
 
 // isSecretEnvName reports environment variable names that hold credentials,
-// e.g. HUBFLY_REALTIME_SECRET, PUSHER_APP_SECRET or HUBFLY_REALTIME_E2E_KEYS.
+// e.g. AQS_REALTIME_SECRET, PUSHER_APP_SECRET or AQS_REALTIME_E2E_KEYS.
 func isSecretEnvName(name string) bool {
 	upper := strings.ToUpper(name)
 	return strings.Contains(upper, "SECRET") || strings.Contains(upper, "PASSWORD") ||

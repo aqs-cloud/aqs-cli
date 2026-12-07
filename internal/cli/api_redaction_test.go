@@ -38,14 +38,14 @@ func TestRedactJSONForDebugHidesRealtimeSecrets(t *testing.T) {
 		"app":{"appId":"1000001","keys":[{"id":"rk_1","key":"publickey0123456789a","secretHint":"…wxyz","secretFingerprint":"fp-visible"}]},
 		"key":{"id":"rk_2","key":"publickey0123456789b"},
 		"secret":"rt-app-secret",
-		"inspector":{"token":"inspector-jwt","url":"wss://chat.rt.hubfly.app/hubfly/v1/inspect"},
+		"inspector":{"token":"inspector-jwt","url":"wss://chat.rt.aqs.app/aqs/v1/inspect"},
 		"terminal":{"connectToken":"terminal-connect-token"},
 		"webhook":{"signingSecret":"webhook-signing-secret"},
 		"variables":[
-			{"key":"HUBFLY_REALTIME_SECRET","value":"env-secret-1"},
+			{"key":"AQS_REALTIME_SECRET","value":"env-secret-1"},
 			{"key":"PUSHER_APP_SECRET","value":"env-secret-2","secret":true},
-			{"key":"HUBFLY_REALTIME_E2E_KEYS","value":"k1:e2e-master-key"},
-			{"key":"HUBFLY_REALTIME_URL","value":"https://chat.rt.hubfly.app","secret":false}
+			{"key":"AQS_REALTIME_E2E_KEYS","value":"k1:e2e-master-key"},
+			{"key":"AQS_REALTIME_URL","value":"https://chat.rt.aqs.app","secret":false}
 		]}}`)
 	redacted := redactJSONForDebug(payload)
 	for _, secret := range []string{"rt-app-secret", "inspector-jwt", "terminal-connect-token", "webhook-signing-secret", "env-secret-1", "env-secret-2", "e2e-master-key"} {
@@ -53,7 +53,7 @@ func TestRedactJSONForDebugHidesRealtimeSecrets(t *testing.T) {
 			t.Fatalf("debug output leaked %q: %s", secret, redacted)
 		}
 	}
-	for _, visible := range []string{"publickey0123456789a", "fp-visible", "…wxyz", "https://chat.rt.hubfly.app", `"secret":true`, `"secret":false`, "wss://chat.rt.hubfly.app/hubfly/v1/inspect"} {
+	for _, visible := range []string{"publickey0123456789a", "fp-visible", "…wxyz", "https://chat.rt.aqs.app", `"secret":true`, `"secret":false`, "wss://chat.rt.aqs.app/aqs/v1/inspect"} {
 		if !strings.Contains(redacted, visible) {
 			t.Fatalf("debug output lost non-secret %q: %s", visible, redacted)
 		}
