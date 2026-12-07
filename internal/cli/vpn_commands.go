@@ -18,52 +18,52 @@ import (
 	"time"
 )
 
-// `hubfly vpn`: Hubfly space VPN networks, nodes, enrollment keys, links,
+// `aqs vpn`: AQS Cloud VPN networks, nodes, enrollment keys, links,
 // checks, traffic and the local machine. Shares the flag parsing, JSON
-// output and prompts of `hubfly realtime` and `hubfly analytics`.
+// output and prompts of `aqs realtime` and `aqs analytics`.
 
-const vpnUsageText = `Hubfly space VPN (private networks between your machines, Boxes and code):
-  hubfly vpn networks [list] [--json]
-  hubfly vpn networks create <name> [--range <cidr>] [--description <text>] [--json]
-  hubfly vpn networks show <network> [--json]
-  hubfly vpn networks delete <network> [--yes]
+const vpnUsageText = `AQS Cloud VPN (private networks between your machines, Boxes and code):
+  aqs vpn networks [list] [--json]
+  aqs vpn networks create <name> [--range <cidr>] [--description <text>] [--json]
+  aqs vpn networks show <network> [--json]
+  aqs vpn networks delete <network> [--yes]
 
 Nodes:
-  hubfly vpn nodes <network> [--json]
-  hubfly vpn nodes show [<network>] <node> [--json]
-  hubfly vpn nodes rename [<network>] <node> <new-name>
-  hubfly vpn nodes tag [<network>] <node> [--add <tag>]... [--remove <tag>]... [--set <a,b>]
-  hubfly vpn nodes role [<network>] <node> [--router on|off] [--exit on|off] [--hop on|off] [--yes]
-  hubfly vpn nodes disable|enable [<network>] <node>
-  hubfly vpn nodes remove [<network>] <node> [--yes]
+  aqs vpn nodes <network> [--json]
+  aqs vpn nodes show [<network>] <node> [--json]
+  aqs vpn nodes rename [<network>] <node> <new-name>
+  aqs vpn nodes tag [<network>] <node> [--add <tag>]... [--remove <tag>]... [--set <a,b>]
+  aqs vpn nodes role [<network>] <node> [--router on|off] [--exit on|off] [--hop on|off] [--yes]
+  aqs vpn nodes disable|enable [<network>] <node>
+  aqs vpn nodes remove [<network>] <node> [--yes]
 
 Enrollment keys:
-  hubfly vpn keys <network> [--json]
-  hubfly vpn keys create <network> [--name <name>] [--reusable] [--expires 30m] [--kind device|box|sdk]
+  aqs vpn keys <network> [--json]
+  aqs vpn keys create <network> [--name <name>] [--reusable] [--expires 30m] [--kind device|box|sdk]
                          [--lifetime permanent|temporary|ephemeral] [--ttl 8h] [--tag <tag>]... [--json]
-  hubfly vpn keys revoke [<network>] <key> [--yes]
+  aqs vpn keys revoke [<network>] <key> [--yes]
 
 Links (who can reach what):
-  hubfly vpn links <network> [--json]
-  hubfly vpn links add <network> --from <a,tag:ci> --to <b> [--what node|internet|<cidr,...>] [--localhost]
+  aqs vpn links <network> [--json]
+  aqs vpn links add <network> --from <a,tag:ci> --to <b> [--what node|internet|<cidr,...>] [--localhost]
                        [--port tcp:22,udp:53,icmp] [--through <h1,h2>] [--path auto|direct|relay]
                        [--until 2h] [--name <name>] [--enable-roles] [--dry-run] [--json]
-  hubfly vpn links rm [<network>] <link> [--yes]
-  hubfly vpn links enable|disable [<network>] <link>
+  aqs vpn links rm [<network>] <link> [--yes]
+  aqs vpn links enable|disable [<network>] <link>
 
 Watch:
-  hubfly vpn check <network> <from> <to> [--tcp|--udp|--icmp] [--port <n>] [--json]
-  hubfly vpn top <network> [--by node|link|pair] [--range 1h] [--json]
-  hubfly vpn metrics <network> [--node <node>] [--peer <node>] [--link <link>] [--range 1h]
+  aqs vpn check <network> <from> <to> [--tcp|--udp|--icmp] [--port <n>] [--json]
+  aqs vpn top <network> [--by node|link|pair] [--range 1h] [--json]
+  aqs vpn metrics <network> [--node <node>] [--peer <node>] [--link <link>] [--range 1h]
                      [--metric <a,b>] [--json]
-  hubfly vpn events <network> [--follow] [--node <node>] [--limit <n>] [--json]
-  hubfly vpn activity <network> [--limit <n>] [--json]
+  aqs vpn events <network> [--follow] [--node <node>] [--limit <n>] [--json]
+  aqs vpn activity <network> [--limit <n>] [--json]
 
 This machine:
-  hubfly vpn up [<network>] [--name <name>] [--ephemeral] [--yes]
-  hubfly vpn down
-  hubfly vpn status [--json]
-  hubfly vpn doctor
+  aqs vpn up [<network>] [--name <name>] [--ephemeral] [--yes]
+  aqs vpn down
+  aqs vpn status [--json]
+  aqs vpn doctor
 
 <network> is a network id, slug or name; it may be left out when you have exactly one network.
 <node> is a node id, name or VPN address; <key> a key id, name or prefix (hfvk_…); <link> a link id or
@@ -108,7 +108,7 @@ func runVPNGroup(args []string) error {
 	case "doctor":
 		return vpnAgentFlow("doctor", rest)
 	default:
-		return fmt.Errorf("unknown vpn command %q (run: hubfly vpn help)", command)
+		return fmt.Errorf("unknown vpn command %q (run: aqs vpn help)", command)
 	}
 }
 
@@ -127,7 +127,7 @@ func runVPNNetworksGroup(args []string) error {
 	case "delete", "remove", "rm":
 		return vpnNetworksDeleteFlow(rest)
 	default:
-		return fmt.Errorf("unknown vpn networks command %q (run: hubfly vpn help)", command)
+		return fmt.Errorf("unknown vpn networks command %q (run: aqs vpn help)", command)
 	}
 }
 
@@ -278,7 +278,7 @@ func resolveVPNNetwork(token, orgID, ref string) (vpnNetwork, error) {
 	if ref == "" {
 		switch len(networks) {
 		case 0:
-			return vpnNetwork{}, errors.New("no VPN networks found; create one with: hubfly vpn networks create <name>")
+			return vpnNetwork{}, errors.New("no VPN networks found; create one with: aqs vpn networks create <name>")
 		case 1:
 			return networks[0], nil
 		}
@@ -315,7 +315,7 @@ func resolveVPNNetwork(token, orgID, ref string) (vpnNetwork, error) {
 				return direct, nil
 			}
 		}
-		return vpnNetwork{}, fmt.Errorf("network '%s' not found (list them with: hubfly vpn networks; use --org for an organization)", ref)
+		return vpnNetwork{}, fmt.Errorf("network '%s' not found (list them with: aqs vpn networks; use --org for an organization)", ref)
 	}
 	return vpnNetwork{}, fmt.Errorf("network '%s' is ambiguous (%s); use the network id", ref, vpnNetworkNames(matches))
 }
@@ -343,7 +343,7 @@ func resolveVPNNode(nodes []vpnNode, ref string) (vpnNode, error) {
 		names = append(names, node.Name)
 	}
 	if len(names) == 0 {
-		return vpnNode{}, fmt.Errorf("node '%s' not found: this network has no nodes yet (add this machine with: hubfly vpn up)", ref)
+		return vpnNode{}, fmt.Errorf("node '%s' not found: this network has no nodes yet (add this machine with: aqs vpn up)", ref)
 	}
 	return vpnNode{}, fmt.Errorf("node '%s' not found (nodes: %s)", ref, strings.Join(names, ", "))
 }
@@ -364,7 +364,7 @@ func resolveVPNKey(keys []vpnKey, ref string) (vpnKey, error) {
 	if len(matches) > 1 {
 		return vpnKey{}, fmt.Errorf("key '%s' is ambiguous; use the key id", ref)
 	}
-	return vpnKey{}, fmt.Errorf("key '%s' not found (list them with: hubfly vpn keys <network>)", ref)
+	return vpnKey{}, fmt.Errorf("key '%s' not found (list them with: aqs vpn keys <network>)", ref)
 }
 
 func resolveVPNLink(links []vpnLink, ref string) (vpnLink, error) {
@@ -387,7 +387,7 @@ func resolveVPNLink(links []vpnLink, ref string) (vpnLink, error) {
 		}
 		return vpnLink{}, fmt.Errorf("link '%s' is ambiguous; use one of the link ids: %s", ref, strings.Join(ids, ", "))
 	}
-	return vpnLink{}, fmt.Errorf("link '%s' not found (list them with: hubfly vpn links <network>)", ref)
+	return vpnLink{}, fmt.Errorf("link '%s' not found (list them with: aqs vpn links <network>)", ref)
 }
 
 // vpnNodeOf loads the network's nodes and resolves one.
@@ -450,7 +450,7 @@ func vpnCheckRange(value string) error {
 // ---------------------------------------------------------------------------
 
 func vpnNetworksListFlow(args []string) error {
-	const usage = "hubfly vpn networks [list] [--org <organization>] [--json]"
+	const usage = "aqs vpn networks [list] [--org <organization>] [--json]"
 	fs, org := newVPNFlags("networks list")
 	asJSON := fs.Bool("json", false, "")
 	token, orgID, positionals, err := vpnParse(fs, org, args, usage)
@@ -468,7 +468,7 @@ func vpnNetworksListFlow(args []string) error {
 		return vpnPrintRaw(raw)
 	}
 	if len(networks) == 0 {
-		_, _ = fmt.Fprintln(rtOut, "No VPN networks found. Create one with: hubfly vpn networks create <name>")
+		_, _ = fmt.Fprintln(rtOut, "No VPN networks found. Create one with: aqs vpn networks create <name>")
 		return nil
 	}
 	tw := vpnTable()
@@ -506,7 +506,7 @@ func printVPNNetwork(network vpnNetwork) error {
 }
 
 func vpnNetworksCreateFlow(args []string) error {
-	const usage = "hubfly vpn networks create <name> [--range <cidr>] [--description <text>] [--org <organization>] [--json]"
+	const usage = "aqs vpn networks create <name> [--range <cidr>] [--description <text>] [--org <organization>] [--json]"
 	fs, org := newVPNFlags("networks create")
 	cidr := fs.String("range", "", "")
 	description := fs.String("description", "", "")
@@ -544,13 +544,13 @@ func vpnNetworksCreateFlow(args []string) error {
 		return err
 	}
 	_, _ = fmt.Fprintln(rtOut, "\nNext steps:")
-	_, _ = fmt.Fprintf(rtOut, "  hubfly vpn up %s                 # add this machine\n", network.Slug)
-	_, _ = fmt.Fprintf(rtOut, "  hubfly vpn keys create %s        # a key for another machine\n", network.Slug)
+	_, _ = fmt.Fprintf(rtOut, "  aqs vpn up %s                 # add this machine\n", network.Slug)
+	_, _ = fmt.Fprintf(rtOut, "  aqs vpn keys create %s        # a key for another machine\n", network.Slug)
 	return nil
 }
 
 func vpnNetworksShowFlow(args []string) error {
-	const usage = "hubfly vpn networks show <network> [--json]"
+	const usage = "aqs vpn networks show <network> [--json]"
 	fs, org := newVPNFlags("networks show")
 	asJSON := fs.Bool("json", false, "")
 	call, err := vpnBegin(fs, org, args, usage, 0)
@@ -564,7 +564,7 @@ func vpnNetworksShowFlow(args []string) error {
 }
 
 func vpnNetworksDeleteFlow(args []string) error {
-	const usage = "hubfly vpn networks delete <network> [--yes]"
+	const usage = "aqs vpn networks delete <network> [--yes]"
 	fs, org := newVPNFlags("networks delete")
 	yes := fs.Bool("yes", false, "")
 	token, orgID, positionals, err := vpnParse(fs, org, args, usage)
@@ -617,7 +617,7 @@ func vpnNodeOnlineLabel(node vpnNode, live *vpnLiveNode, hubReachable bool) stri
 }
 
 func vpnNodesListFlow(args []string) error {
-	const usage = "hubfly vpn nodes <network> [--json]"
+	const usage = "aqs vpn nodes <network> [--json]"
 	fs, org := newVPNFlags("nodes")
 	asJSON := fs.Bool("json", false, "")
 	call, err := vpnBegin(fs, org, args, usage, 0)
@@ -647,7 +647,7 @@ func vpnNodesListFlow(args []string) error {
 		liveByID[live.Nodes[index].NodeID] = &live.Nodes[index]
 	}
 	if len(nodes) == 0 && len(live.Nodes) == 0 {
-		_, _ = fmt.Fprintf(rtOut, "Network '%s' has no nodes yet. Add this machine with: hubfly vpn up %s\n", call.network.Name, call.network.Slug)
+		_, _ = fmt.Fprintf(rtOut, "Network '%s' has no nodes yet. Add this machine with: aqs vpn up %s\n", call.network.Name, call.network.Slug)
 		return nil
 	}
 	if liveErr != nil || !live.HubReachable {
@@ -681,7 +681,7 @@ func vpnNodesListFlow(args []string) error {
 }
 
 func vpnNodesShowFlow(args []string) error {
-	const usage = "hubfly vpn nodes show [<network>] <node> [--json]"
+	const usage = "aqs vpn nodes show [<network>] <node> [--json]"
 	fs, org := newVPNFlags("nodes show")
 	asJSON := fs.Bool("json", false, "")
 	call, err := vpnBegin(fs, org, args, usage, 1)
@@ -762,7 +762,7 @@ func vpnPatchNode(call vpnCall, node vpnNode, body map[string]any) (vpnNode, err
 }
 
 func vpnNodesRenameFlow(args []string) error {
-	const usage = "hubfly vpn nodes rename [<network>] <node> <new-name>"
+	const usage = "aqs vpn nodes rename [<network>] <node> <new-name>"
 	fs, org := newVPNFlags("nodes rename")
 	call, err := vpnBegin(fs, org, args, usage, 2)
 	if err != nil {
@@ -785,7 +785,7 @@ func vpnCleanTag(tag string) string {
 }
 
 func vpnNodesTagFlow(args []string) error {
-	const usage = "hubfly vpn nodes tag [<network>] <node> [--add <tag>]... [--remove <tag>]... [--set <a,b>]"
+	const usage = "aqs vpn nodes tag [<network>] <node> [--add <tag>]... [--remove <tag>]... [--set <a,b>]"
 	fs, org := newVPNFlags("nodes tag")
 	add, remove := &rtList{split: true}, &rtList{split: true}
 	fs.Var(add, "add", "")
@@ -853,7 +853,7 @@ var vpnRoleWords = map[string]string{
 }
 
 func vpnNodesRoleFlow(args []string) error {
-	const usage = "hubfly vpn nodes role [<network>] <node> [--router on|off] [--exit on|off] [--hop on|off] [--yes]"
+	const usage = "aqs vpn nodes role [<network>] <node> [--router on|off] [--exit on|off] [--hop on|off] [--yes]"
 	fs, org := newVPNFlags("nodes role")
 	values := map[string]*string{}
 	for _, role := range []string{"router", "exit", "hop"} {
@@ -920,7 +920,7 @@ func vpnNodesEnabledFlow(enabled bool, args []string) error {
 	if enabled {
 		verb = "enable"
 	}
-	usage := "hubfly vpn nodes " + verb + " [<network>] <node>"
+	usage := "aqs vpn nodes " + verb + " [<network>] <node>"
 	fs, org := newVPNFlags("nodes " + verb)
 	call, err := vpnBegin(fs, org, args, usage, 1)
 	if err != nil {
@@ -936,13 +936,13 @@ func vpnNodesEnabledFlow(enabled bool, args []string) error {
 	if enabled {
 		_, _ = fmt.Fprintf(rtOut, "Node '%s' enabled: its peers accept it again.\n", node.Name)
 	} else {
-		_, _ = fmt.Fprintf(rtOut, "Node '%s' disabled: its peers drop it at once. Restore it with: hubfly vpn nodes enable %s %s\n", node.Name, call.network.Slug, node.Name)
+		_, _ = fmt.Fprintf(rtOut, "Node '%s' disabled: its peers drop it at once. Restore it with: aqs vpn nodes enable %s %s\n", node.Name, call.network.Slug, node.Name)
 	}
 	return nil
 }
 
 func vpnNodesRemoveFlow(args []string) error {
-	const usage = "hubfly vpn nodes remove [<network>] <node> [--yes]"
+	const usage = "aqs vpn nodes remove [<network>] <node> [--yes]"
 	fs, org := newVPNFlags("nodes remove")
 	yes := fs.Bool("yes", false, "")
 	call, err := vpnBegin(fs, org, args, usage, 1)
@@ -973,7 +973,7 @@ func vpnNodesRemoveFlow(args []string) error {
 // ---------------------------------------------------------------------------
 
 func vpnKeysListFlow(args []string) error {
-	const usage = "hubfly vpn keys <network> [--json]"
+	const usage = "aqs vpn keys <network> [--json]"
 	fs, org := newVPNFlags("keys")
 	asJSON := fs.Bool("json", false, "")
 	call, err := vpnBegin(fs, org, args, usage, 0)
@@ -988,7 +988,7 @@ func vpnKeysListFlow(args []string) error {
 		return vpnPrintRaw(raw)
 	}
 	if len(keys) == 0 {
-		_, _ = fmt.Fprintf(rtOut, "Network '%s' has no keys. Create one with: hubfly vpn keys create %s\n", call.network.Name, call.network.Slug)
+		_, _ = fmt.Fprintf(rtOut, "Network '%s' has no keys. Create one with: aqs vpn keys create %s\n", call.network.Name, call.network.Slug)
 		return nil
 	}
 	tw := vpnTable()
@@ -1067,7 +1067,7 @@ func buildVPNKeyInput(flags vpnKeyFlags) (vpnCreateKeyInput, error) {
 }
 
 func vpnKeysCreateFlow(args []string) error {
-	const usage = "hubfly vpn keys create <network> [--name <name>] [--reusable] [--expires 30m] [--kind device|box|sdk] [--lifetime permanent|temporary|ephemeral] [--ttl 8h] [--tag <tag>]... [--json]"
+	const usage = "aqs vpn keys create <network> [--name <name>] [--reusable] [--expires 30m] [--kind device|box|sdk] [--lifetime permanent|temporary|ephemeral] [--ttl 8h] [--tag <tag>]... [--json]"
 	fs, org := newVPNFlags("keys create")
 	var flags vpnKeyFlags
 	fs.StringVar(&flags.name, "name", "", "")
@@ -1097,7 +1097,7 @@ func vpnKeysCreateFlow(args []string) error {
 	}
 	_, _ = fmt.Fprintf(rtOut, "Key '%s' created for network '%s'. This is the only time the key is shown:\n\n  %s\n\n", created.Key.Name, call.network.Name, created.Secret)
 	if input.NodeKind == "sdk" && created.SDKSnippet != "" {
-		_, _ = fmt.Fprintf(rtOut, "Use it in code with @hubfly/vpn:\n\n%s\n", created.SDKSnippet)
+		_, _ = fmt.Fprintf(rtOut, "Use it in code with @aqs/vpn:\n\n%s\n", created.SDKSnippet)
 		return nil
 	}
 	_, _ = fmt.Fprintf(rtOut, "Run this on the machine that should join:\n\n  %s\n", created.InstallCommand)
@@ -1105,7 +1105,7 @@ func vpnKeysCreateFlow(args []string) error {
 }
 
 func vpnKeysRevokeFlow(args []string) error {
-	const usage = "hubfly vpn keys revoke [<network>] <key> [--yes]"
+	const usage = "aqs vpn keys revoke [<network>] <key> [--yes]"
 	fs, org := newVPNFlags("keys revoke")
 	yes := fs.Bool("yes", false, "")
 	call, err := vpnBegin(fs, org, args, usage, 1)
@@ -1144,7 +1144,7 @@ func vpnKeysRevokeFlow(args []string) error {
 // ---------------------------------------------------------------------------
 
 func vpnLinksListFlow(args []string) error {
-	const usage = "hubfly vpn links <network> [--json]"
+	const usage = "aqs vpn links <network> [--json]"
 	fs, org := newVPNFlags("links")
 	asJSON := fs.Bool("json", false, "")
 	call, err := vpnBegin(fs, org, args, usage, 0)
@@ -1159,7 +1159,7 @@ func vpnLinksListFlow(args []string) error {
 		return vpnPrintRaw(raw)
 	}
 	if len(links) == 0 {
-		_, _ = fmt.Fprintf(rtOut, "Network '%s' has no links: no node can reach another yet. Add one with: hubfly vpn links add %s --from <node> --to <node>\n", call.network.Name, call.network.Slug)
+		_, _ = fmt.Fprintf(rtOut, "Network '%s' has no links: no node can reach another yet. Add one with: aqs vpn links add %s --from <node> --to <node>\n", call.network.Name, call.network.Slug)
 		return nil
 	}
 	nodes, _, err := fetchVPNNodes(call.token, call.network.ID)
@@ -1368,7 +1368,7 @@ func buildVPNLinkInput(flags vpnLinkFlags, nodes []vpnNode) (vpnCreateLinkInput,
 }
 
 func vpnLinksAddFlow(args []string) error {
-	const usage = "hubfly vpn links add <network> --from <a,tag:ci> --to <b> [--what node|internet|<cidr,...>] [--localhost] [--port tcp:22,udp:53,icmp] [--through <h1,h2>] [--path auto|direct|relay] [--until 2h] [--name <name>] [--enable-roles] [--dry-run] [--json]"
+	const usage = "aqs vpn links add <network> --from <a,tag:ci> --to <b> [--what node|internet|<cidr,...>] [--localhost] [--port tcp:22,udp:53,icmp] [--through <h1,h2>] [--path auto|direct|relay] [--until 2h] [--name <name>] [--enable-roles] [--dry-run] [--json]"
 	fs, org := newVPNFlags("links add")
 	var flags vpnLinkFlags
 	from, through, ports := &rtList{split: true}, &rtList{split: true}, &rtList{split: true}
@@ -1465,7 +1465,7 @@ func vpnLinkOf(fs *flag.FlagSet, org *string, args []string, usage string) (vpnC
 }
 
 func vpnLinksRemoveFlow(args []string) error {
-	const usage = "hubfly vpn links rm [<network>] <link> [--yes]"
+	const usage = "aqs vpn links rm [<network>] <link> [--yes]"
 	fs, org := newVPNFlags("links rm")
 	yes := fs.Bool("yes", false, "")
 	call, link, err := vpnLinkOf(fs, org, args, usage)
@@ -1492,7 +1492,7 @@ func vpnLinksEnabledFlow(enabled bool, args []string) error {
 	if enabled {
 		verb = "enable"
 	}
-	usage := "hubfly vpn links " + verb + " [<network>] <link>"
+	usage := "aqs vpn links " + verb + " [<network>] <link>"
 	fs, org := newVPNFlags("links " + verb)
 	call, link, err := vpnLinkOf(fs, org, args, usage)
 	if err != nil {
@@ -1510,7 +1510,7 @@ func vpnLinksEnabledFlow(enabled bool, args []string) error {
 // ---------------------------------------------------------------------------
 
 func vpnCheckFlow(args []string) error {
-	const usage = "hubfly vpn check <network> <from> <to> [--tcp|--udp|--icmp] [--port <n>] [--json]"
+	const usage = "aqs vpn check <network> <from> <to> [--tcp|--udp|--icmp] [--port <n>] [--json]"
 	fs, org := newVPNFlags("check")
 	tcp := fs.Bool("tcp", false, "")
 	udp := fs.Bool("udp", false, "")
@@ -1627,7 +1627,7 @@ func vpnCheckFlow(args []string) error {
 // ---------------------------------------------------------------------------
 
 func vpnTopFlow(args []string) error {
-	const usage = "hubfly vpn top <network> [--by node|link|pair] [--range 1h] [--json]"
+	const usage = "aqs vpn top <network> [--by node|link|pair] [--range 1h] [--json]"
 	fs, org := newVPNFlags("top")
 	by := fs.String("by", "node", "")
 	timeRange := fs.String("range", "1h", "")
@@ -1699,7 +1699,7 @@ var vpnDefaultMetrics = map[string][]string{
 }
 
 func vpnMetricsFlow(args []string) error {
-	const usage = "hubfly vpn metrics <network> [--node <node>] [--peer <node>] [--link <link>] [--range 1h] [--metric <a,b>] [--json]"
+	const usage = "aqs vpn metrics <network> [--node <node>] [--peer <node>] [--link <link>] [--range 1h] [--metric <a,b>] [--json]"
 	fs, org := newVPNFlags("metrics")
 	nodeRef := fs.String("node", "", "")
 	peerRef := fs.String("peer", "", "")
@@ -1803,7 +1803,7 @@ var (
 )
 
 func vpnEventsFlow(args []string) error {
-	const usage = "hubfly vpn events <network> [--follow] [--node <node>] [--limit <n>] [--json]"
+	const usage = "aqs vpn events <network> [--follow] [--node <node>] [--limit <n>] [--json]"
 	fs, org := newVPNFlags("events")
 	follow := fs.Bool("follow", false, "")
 	fs.BoolVar(follow, "f", false, "")
@@ -1882,7 +1882,7 @@ func vpnEventsFlow(args []string) error {
 }
 
 func vpnActivityFlow(args []string) error {
-	const usage = "hubfly vpn activity <network> [--limit <n>] [--json]"
+	const usage = "aqs vpn activity <network> [--limit <n>] [--json]"
 	fs, org := newVPNFlags("activity")
 	limit := fs.Int("limit", 50, "")
 	asJSON := fs.Bool("json", false, "")

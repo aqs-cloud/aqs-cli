@@ -8,8 +8,8 @@ import (
 	"strings"
 )
 
-// Hubfly space VPN (Dashboard API under /api/v1/vpn). Shapes follow
-// hubfly-dashboard/shared/vpn.ts (camelCase); these types keep the fields the
+// AQS Cloud VPN (Dashboard API under /api/v1/vpn). Shapes follow
+// aqs-dashboard/shared/vpn.ts (camelCase); these types keep the fields the
 // CLI shows or sends. `--json` prints the API answer as it came.
 
 type vpnOwner struct {

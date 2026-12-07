@@ -37,7 +37,7 @@ func TestVPNAPIErrorPlainWords(t *testing.T) {
 	cases := map[string]string{
 		"VPN_NOT_ENABLED":        "not enabled",
 		"VPN_DEPOSIT_REQUIRED":   "first payment",
-		"VPN_CALLER_NOT_ALLOWED": "hubfly login",
+		"VPN_CALLER_NOT_ALLOWED": "aqs login",
 		"VPN_NODE_NOT_FOUND":     "removed",
 	}
 	for code, want := range cases {

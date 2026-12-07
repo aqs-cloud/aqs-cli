@@ -14,7 +14,7 @@ func vpnTestNetwork(id, name, slug string) map[string]any {
 	return map[string]any{
 		"id": id, "name": name, "slug": slug, "description": nil,
 		"owner": map[string]any{"kind": "user", "id": "u1"},
-		"cidr4": "10.90.0.0/22", "cidr6": "fd7a:90::/64", "domain": slug + ".hubfly.vpn",
+		"cidr4": "10.90.0.0/22", "cidr6": "fd7a:90::/64", "domain": slug + ".aqs.vpn",
 		"revision": 4, "hubRevision": 4, "hubSyncState": "synced", "hubSyncError": nil,
 		"hubUrl": "https://hub.vpn.test", "counts": map[string]any{"nodes": 4, "links": 2, "keys": 1},
 		"createdAt": "2026-12-01T08:00:00Z",
@@ -27,7 +27,7 @@ func vpnTestNode(id, name, ip string, roles map[string]bool, tags ...string) map
 	}
 	return map[string]any{
 		"id": id, "networkId": "vn_office", "name": name, "kind": "device", "lifetime": "permanent",
-		"state": "active", "tags": tags, "ip4": ip, "ip6": "", "dnsName": name + ".office.hubfly.vpn",
+		"state": "active", "tags": tags, "ip4": ip, "ip6": "", "dnsName": name + ".office.aqs.vpn",
 		"roles":     map[string]any{"router": roles["router"], "exit": roles["exit"], "hop": roles["hop"]},
 		"expiresAt": nil, "box": nil, "keys": nil, "info": nil, "lastSeenAt": nil, "createdAt": "2026-12-01T08:00:00Z",
 	}
@@ -76,7 +76,7 @@ func vpnTestNodes() []vpnNode {
 func TestVPNHelpAndUnknown(t *testing.T) {
 	env := setupVPNTest(t)
 	mustRun(t, "vpn", "help")
-	if !strings.Contains(env.out.String(), "hubfly vpn links add <network>") {
+	if !strings.Contains(env.out.String(), "aqs vpn links add <network>") {
 		t.Fatalf("help = %s", env.out.String())
 	}
 	if err := run([]string{"vpn", "nope"}); err == nil || !strings.Contains(err.Error(), "unknown vpn command") {
@@ -139,8 +139,8 @@ func TestResolveVPNNetwork(t *testing.T) {
 
 func TestResolveVPNNode(t *testing.T) {
 	nodes := vpnTestNodes()
-	nodes[1].DNSName = "db-1.office.hubfly.vpn"
-	for ref, want := range map[string]string{"nd_db": "nd_db", "DB-1": "nd_db", "10.90.0.3": "nd_db", "db-1.office.hubfly.vpn": "nd_db", "laptop": "nd_laptop"} {
+	nodes[1].DNSName = "db-1.office.aqs.vpn"
+	for ref, want := range map[string]string{"nd_db": "nd_db", "DB-1": "nd_db", "10.90.0.3": "nd_db", "db-1.office.aqs.vpn": "nd_db", "laptop": "nd_laptop"} {
 		node, err := resolveVPNNode(nodes, ref)
 		if err != nil || node.ID != want {
 			t.Fatalf("resolve(%q) = %+v, %v", ref, node, err)
