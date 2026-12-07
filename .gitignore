@@ -1,5 +1,5 @@
 # Go build artifacts
-hubfly
+aqs
 *.exe
 *.dll
 *.so
@@ -21,4 +21,4 @@ logs
 *.log
 
 Dockerfile
-hubfly.build.json
+aqs.build.json

@@ -51,9 +51,9 @@ jobs:
           VERSION="${GITHUB_REF_NAME}"
           DATE="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 
-          BIN_NAME="hubfly"
+          BIN_NAME="aqs"
           if [ "${{ matrix.goos }}" = "windows" ]; then
-            BIN_NAME="hubfly.exe"
+            BIN_NAME="aqs.exe"
           fi
 
           mkdir -p build dist
@@ -65,7 +65,7 @@ jobs:
               -o "build/${BIN_NAME}" \
               .
 
-          ASSET_NAME="hubfly_${{ matrix.goos }}_${{ matrix.goarch }}.${{ matrix.ext }}"
+          ASSET_NAME="aqs_${{ matrix.goos }}_${{ matrix.goarch }}.${{ matrix.ext }}"
 
           if [ "${{ matrix.ext }}" = "zip" ]; then
             (cd build && zip -q "../dist/${ASSET_NAME}" "${BIN_NAME}")
@@ -80,8 +80,8 @@ jobs:
         with:
           name: build-${{ matrix.goos }}-${{ matrix.goarch }}
           path: |
-            dist/hubfly_${{ matrix.goos }}_${{ matrix.goarch }}.${{ matrix.ext }}
-            dist/hubfly_${{ matrix.goos }}_${{ matrix.goarch }}.${{ matrix.ext }}.sha256
+            dist/aqs_${{ matrix.goos }}_${{ matrix.goarch }}.${{ matrix.ext }}
+            dist/aqs_${{ matrix.goos }}_${{ matrix.goarch }}.${{ matrix.ext }}.sha256
 
   release:
     runs-on: ubuntu-latest

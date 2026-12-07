@@ -24,7 +24,7 @@ jobs:
           path: cli
       - uses: actions/checkout@v4
         with:
-          repository: hubfly-space/hubfly-builder
+          repository: aqs-cloud/aqs-builder
           path: builder
       - uses: actions/setup-go@v5
         with:
@@ -33,25 +33,25 @@ jobs:
         working-directory: builder
         shell: bash
         run: |
-          binary="$RUNNER_TEMP/hubfly-builder"
+          binary="$RUNNER_TEMP/aqs-builder"
           if [ "$RUNNER_OS" = "Windows" ]; then binary="${binary}.exe"; fi
-          go build -o "$binary" ./cmd/hubfly-builder
-          echo "HUBFLY_TEST_BUILDER=$binary" >> "$GITHUB_ENV"
+          go build -o "$binary" ./cmd/aqs-builder
+          echo "AQS_TEST_BUILDER=$binary" >> "$GITHUB_ENV"
       - name: Test CLI and Builder interoperability
         working-directory: cli
         run: go test ./...
       - name: Build CLI
         working-directory: cli
-        run: go build -o hubfly.exe .
+        run: go build -o aqs.exe .
       - name: Test PowerShell installation
         if: runner.os == 'Windows'
         working-directory: cli
         shell: pwsh
-        run: ./scripts/test-install-windows.ps1 -BinaryPath ./hubfly.exe
+        run: ./scripts/test-install-windows.ps1 -BinaryPath ./aqs.exe
       - name: Cross-compile Windows ARM64
         working-directory: cli
         shell: bash
-        run: GOOS=windows GOARCH=arm64 go build -o "$RUNNER_TEMP/hubfly-arm64.exe" .
+        run: GOOS=windows GOARCH=arm64 go build -o "$RUNNER_TEMP/aqs-arm64.exe" .
 
   dependency-submission:
     name: Submit dependency graph
