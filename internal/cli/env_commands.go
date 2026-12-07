@@ -97,7 +97,7 @@ func envListFlow(args []string) error {
 
 	if len(envVars) == 0 {
 		fmt.Printf("No environment variables configured for project '%s'.\n", proj.Name)
-		fmt.Println("Use 'hubfly env set KEY=VALUE' to add variables.")
+		fmt.Println("Use 'aqs env set KEY=VALUE' to add variables.")
 		return nil
 	}
 
@@ -153,7 +153,7 @@ func envSetFlow(args []string) error {
 	}
 
 	if len(pairs) == 0 {
-		return errors.New("usage: hubfly env set KEY=VALUE [KEY2=VALUE2...] [--secret] [--project <id|name>]")
+		return errors.New("usage: aqs env set KEY=VALUE [KEY2=VALUE2...] [--secret] [--project <id|name>]")
 	}
 
 	proj, err := resolveProjectForEnv(token, projectFilter)
@@ -238,7 +238,7 @@ func envUnsetFlow(args []string) error {
 	}
 
 	if len(keysToRemove) == 0 {
-		return errors.New("usage: hubfly env unset KEY [KEY2...] [--project <id|name>]")
+		return errors.New("usage: aqs env unset KEY [KEY2...] [--project <id|name>]")
 	}
 
 	proj, err := resolveProjectForEnv(token, projectFilter)

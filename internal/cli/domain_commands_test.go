@@ -12,7 +12,7 @@ func domainTestList() []map[string]any {
 	return []map[string]any{
 		{
 			"id": "dom_1", "domainName": "app.example.com", "status": "pending",
-			"verificationFqdn": "_hubfly-verification.app.example.com", "verificationToken": "hubfly-verify=abc",
+			"verificationFqdn": "_aqs-verification.app.example.com", "verificationToken": "aqs-verify=abc",
 			"createdAt": "2026-11-11T08:00:00Z", "verifiedAt": nil, "lastError": nil,
 			"containerId": nil, "assignedContainerName": nil, "assignedLoadBalancerId": nil, "assignedLoadBalancerName": nil,
 		},
@@ -53,7 +53,7 @@ func TestDomainsAddPrintsTXTRecordAndWaits(t *testing.T) {
 	env := setupDomainTest(t)
 	env.dash.ok("POST", "/api/v1/domains/create", map[string]any{
 		"domainId": "dom_3", "domainName": "shop.example.com",
-		"verificationHost": "_hubfly-verification.shop.example.com", "verificationToken": "hubfly-verify=xyz",
+		"verificationHost": "_aqs-verification.shop.example.com", "verificationToken": "aqs-verify=xyz",
 	})
 	calls := 0
 	env.dash.on("POST", "/api/v1/domains/dom_3/verify", func(rtRecorded) (int, any) {
@@ -67,7 +67,7 @@ func TestDomainsAddPrintsTXTRecordAndWaits(t *testing.T) {
 	if got := env.dash.find("POST", "/api/v1/domains/create"); len(got) != 1 || got[0].Body["domainName"] != "shop.example.com" {
 		t.Fatalf("create body = %+v", got)
 	}
-	for _, part := range []string{"TXT", "_hubfly-verification.shop.example.com", "hubfly-verify=xyz"} {
+	for _, part := range []string{"TXT", "_aqs-verification.shop.example.com", "aqs-verify=xyz"} {
 		if !strings.Contains(env.out.String(), part) {
 			t.Fatalf("add output missing %q:\n%s", part, env.out.String())
 		}
@@ -92,7 +92,7 @@ func TestDomainsVerifyFailureShowsRecordAndHint(t *testing.T) {
 	if err == nil || !strings.Contains(err.Error(), "--wait") {
 		t.Fatalf("err = %v", err)
 	}
-	if !strings.Contains(env.errOut.String(), "hubfly-verify=abc") {
+	if !strings.Contains(env.errOut.String(), "aqs-verify=abc") {
 		t.Fatalf("stderr missing record:\n%s", env.errOut.String())
 	}
 }
@@ -114,13 +114,13 @@ func TestDomainsRemoveNeedsYesAndSuggestsTypos(t *testing.T) {
 
 func TestDomainUnknownCommandSuggestions(t *testing.T) {
 	setupDomainTest(t)
-	if err := runErr("domains", "lsit"); err == nil || !strings.Contains(err.Error(), "hubfly domains list") {
+	if err := runErr("domains", "lsit"); err == nil || !strings.Contains(err.Error(), "aqs domains list") {
 		t.Fatalf("err = %v", err)
 	}
-	if err := runErr("deplyo"); err == nil || !strings.Contains(err.Error(), "Did you mean: hubfly deploy?") {
+	if err := runErr("deplyo"); err == nil || !strings.Contains(err.Error(), "Did you mean: aqs deploy?") {
 		t.Fatalf("err = %v", err)
 	}
-	if exitCodeForError(errors.New("unknown command: hubfly x")) != 2 {
+	if exitCodeForError(errors.New("unknown command: aqs x")) != 2 {
 		t.Fatal("unknown command must exit 2")
 	}
 }

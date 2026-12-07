@@ -10,7 +10,7 @@ import (
 	"time"
 )
 
-// Custom domains on the Dashboard API (hubfly-dashboard/engine/src/api/v1/domains):
+// Custom domains on the Dashboard API (aqs-dashboard/engine/src/api/v1/domains):
 //   GET  /api/v1/domains                       list the caller's domains
 //   POST /api/v1/domains/create                {domainName}
 //   POST /api/v1/domains/{domainId}/verify     checks the TXT record
@@ -18,10 +18,10 @@ import (
 // Domains belong to a user; attaching one to a container or load balancer
 // stays in the web app.
 
-const domainsUsage = `usage: hubfly domains list [--json]
-       hubfly domains add <domain> [--wait] [--timeout 30m] [--json]
-       hubfly domains verify <domain|id> [--wait] [--timeout 30m] [--json]
-       hubfly domains remove <domain|id> [--yes] [--json]`
+const domainsUsage = `usage: aqs domains list [--json]
+       aqs domains add <domain> [--wait] [--timeout 30m] [--json]
+       aqs domains verify <domain|id> [--wait] [--timeout 30m] [--json]
+       aqs domains remove <domain|id> [--yes] [--json]`
 
 type customDomain struct {
 	ID                     string  `json:"id"`
@@ -121,7 +121,7 @@ func resolveCustomDomain(token, ref string) (customDomain, error) {
 	if s := closestMatch(want, names); s != "" {
 		msg += fmt.Sprintf(". Did you mean '%s'?", s)
 	} else if len(names) == 0 {
-		msg += ". Add one with: hubfly domains add <domain>"
+		msg += ". Add one with: aqs domains add <domain>"
 	}
 	return customDomain{}, errors.New(msg)
 }
@@ -138,7 +138,7 @@ func domainsList(token string, asJSON bool) error {
 		return rtPrintJSON(domains)
 	}
 	if len(domains) == 0 {
-		_, _ = fmt.Fprintln(rtOut, "No custom domains. Add one with: hubfly domains add <domain>")
+		_, _ = fmt.Fprintln(rtOut, "No custom domains. Add one with: aqs domains add <domain>")
 		return nil
 	}
 	_, _ = fmt.Fprintf(rtOut, "%-36s  %-12s  %s\n", "DOMAIN", "STATUS", "ATTACHED TO")
@@ -161,7 +161,7 @@ func printDomainDNS(w io.Writer, name string, host, value *string) {
 	}
 	_, _ = fmt.Fprintf(w, "Add this DNS record at your DNS provider to verify %s:\n\n", name)
 	_, _ = fmt.Fprintf(w, "  Type   TXT\n  Name   %s\n  Value  %s\n\n", *host, *value)
-	_, _ = fmt.Fprintf(w, "Then run: hubfly domains verify %s --wait\n", name)
+	_, _ = fmt.Fprintf(w, "Then run: aqs domains verify %s --wait\n", name)
 }
 
 func domainsAdd(token, name string, wait bool, timeout time.Duration, asJSON bool) error {
@@ -222,7 +222,7 @@ func domainNotVerifiedError(d customDomain, message string) error {
 	if message == "" {
 		message = "the TXT record was not found yet"
 	}
-	return fmt.Errorf("%s is not verified: %s. DNS changes can take a few minutes; retry with: hubfly domains verify %s --wait", d.DomainName, strings.TrimSuffix(message, "."), d.DomainName)
+	return fmt.Errorf("%s is not verified: %s. DNS changes can take a few minutes; retry with: aqs domains verify %s --wait", d.DomainName, strings.TrimSuffix(message, "."), d.DomainName)
 }
 
 // waitForDomainVerification retries verify until it succeeds or the timeout
@@ -348,7 +348,7 @@ func levenshtein(a, b string) int {
 
 // unknownCommandError reports an unknown subcommand with a suggestion.
 func unknownCommandError(group, action string, known []string) error {
-	prefix := "hubfly "
+	prefix := "aqs "
 	if group != "" {
 		prefix += group + " "
 	}
@@ -356,7 +356,7 @@ func unknownCommandError(group, action string, known []string) error {
 	if s := closestMatch(action, known); s != "" {
 		msg += fmt.Sprintf("\nDid you mean: %s%s?", prefix, s)
 	}
-	return errors.New(msg + "\nRun 'hubfly help' for usage.")
+	return errors.New(msg + "\nRun 'aqs help' for usage.")
 }
 
 // didYouMean is ", did you mean X?" for a likely typo, else "".
