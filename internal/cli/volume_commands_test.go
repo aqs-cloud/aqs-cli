@@ -61,10 +61,10 @@ func TestVolumeCommandRoutingValidation(t *testing.T) {
 		args    []string
 		wantErr string
 	}{
-		{name: "attach missing args", args: []string{"volume", "attach"}, wantErr: "usage: hubfly volume attach"},
-		{name: "detach missing arg", args: []string{"volume", "detach"}, wantErr: "usage: hubfly volume detach"},
-		{name: "resize missing arg", args: []string{"volume", "resize"}, wantErr: "usage: hubfly volume resize"},
-		{name: "delete missing arg", args: []string{"volume", "delete"}, wantErr: "usage: hubfly volume delete"},
+		{name: "attach missing args", args: []string{"volume", "attach"}, wantErr: "usage: aqs volume attach"},
+		{name: "detach missing arg", args: []string{"volume", "detach"}, wantErr: "usage: aqs volume detach"},
+		{name: "resize missing arg", args: []string{"volume", "resize"}, wantErr: "usage: aqs volume resize"},
+		{name: "delete missing arg", args: []string{"volume", "delete"}, wantErr: "usage: aqs volume delete"},
 		{name: "unknown subcommand", args: []string{"volume", "unknown-cmd"}, wantErr: "unknown volume command"},
 	}
 

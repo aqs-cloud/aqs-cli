@@ -24,22 +24,22 @@ func runVolumeGroup(args []string) error {
 		return volumeCreateFlow(rest)
 	case "attach":
 		if len(rest) < 2 {
-			return errors.New("usage: hubfly volume attach <volumeIdOrName> <boxIdOrName>")
+			return errors.New("usage: aqs volume attach <volumeIdOrName> <boxIdOrName>")
 		}
 		return volumeAttachFlow(rest[0], rest[1])
 	case "detach":
 		if len(rest) < 1 {
-			return errors.New("usage: hubfly volume detach <volumeIdOrName>")
+			return errors.New("usage: aqs volume detach <volumeIdOrName>")
 		}
 		return volumeDetachFlow(rest[0])
 	case "resize":
 		if len(rest) < 1 {
-			return errors.New("usage: hubfly volume resize <volumeIdOrName> --size <gb>")
+			return errors.New("usage: aqs volume resize <volumeIdOrName> --size <gb>")
 		}
 		return volumeResizeFlow(rest[0], rest[1:])
 	case "delete", "rm":
 		if len(rest) < 1 {
-			return errors.New("usage: hubfly volume delete <volumeIdOrName> [--yes|-y]")
+			return errors.New("usage: aqs volume delete <volumeIdOrName> [--yes|-y]")
 		}
 		autoConfirm := len(rest) > 1 && (rest[1] == "--yes" || rest[1] == "-y" || rest[1] == "-f")
 		return volumeDeleteFlow(rest[0], autoConfirm)
@@ -283,7 +283,7 @@ func volumeCreateFlow(args []string) error {
 	}
 
 	if name == "" {
-		return errors.New("usage: hubfly volume create --name <name> --size <gb> [--type box|cell] [--project <id>]")
+		return errors.New("usage: aqs volume create --name <name> --size <gb> [--type box|cell] [--project <id>]")
 	}
 	if sizeGiB <= 0 {
 		sizeGiB = 10
@@ -440,7 +440,7 @@ func volumeResizeFlow(volumeIDOrName string, args []string) error {
 	}
 
 	if sizeGiB <= 0 {
-		return errors.New("usage: hubfly volume resize <volumeIdOrName> --size <gb>")
+		return errors.New("usage: aqs volume resize <volumeIdOrName> --size <gb>")
 	}
 
 	vol, err := findVolume(token, volumeIDOrName)

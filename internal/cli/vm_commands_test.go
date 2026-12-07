@@ -70,17 +70,17 @@ func TestVMCommandRoutingValidation(t *testing.T) {
 		args    []string
 		wantErr string
 	}{
-		{name: "inspect missing arg", args: []string{"vm", "inspect"}, wantErr: "usage: hubfly vm inspect"},
-		{name: "start missing arg", args: []string{"vm", "start"}, wantErr: "usage: hubfly vm start"},
-		{name: "stop missing arg", args: []string{"vm", "stop"}, wantErr: "usage: hubfly vm stop"},
-		{name: "restart missing arg", args: []string{"vm", "restart"}, wantErr: "usage: hubfly vm restart"},
-		{name: "force-stop missing arg", args: []string{"vm", "force-stop"}, wantErr: "usage: hubfly vm force-stop"},
-		{name: "resize missing arg", args: []string{"vm", "resize"}, wantErr: "usage: hubfly vm resize"},
-		{name: "delete missing arg", args: []string{"vm", "delete"}, wantErr: "usage: hubfly vm delete"},
-		{name: "create missing name", args: []string{"vm", "create"}, wantErr: "usage: hubfly vm create"},
-		{name: "ports missing arg", args: []string{"vm", "ports"}, wantErr: "usage: hubfly vm ports"},
-		{name: "port-map missing args", args: []string{"vm", "port-map"}, wantErr: "usage: hubfly vm port-map"},
-		{name: "port-unmap missing arg", args: []string{"vm", "port-unmap"}, wantErr: "usage: hubfly vm port-unmap"},
+		{name: "inspect missing arg", args: []string{"vm", "inspect"}, wantErr: "usage: aqs vm inspect"},
+		{name: "start missing arg", args: []string{"vm", "start"}, wantErr: "usage: aqs vm start"},
+		{name: "stop missing arg", args: []string{"vm", "stop"}, wantErr: "usage: aqs vm stop"},
+		{name: "restart missing arg", args: []string{"vm", "restart"}, wantErr: "usage: aqs vm restart"},
+		{name: "force-stop missing arg", args: []string{"vm", "force-stop"}, wantErr: "usage: aqs vm force-stop"},
+		{name: "resize missing arg", args: []string{"vm", "resize"}, wantErr: "usage: aqs vm resize"},
+		{name: "delete missing arg", args: []string{"vm", "delete"}, wantErr: "usage: aqs vm delete"},
+		{name: "create missing name", args: []string{"vm", "create"}, wantErr: "usage: aqs vm create"},
+		{name: "ports missing arg", args: []string{"vm", "ports"}, wantErr: "usage: aqs vm ports"},
+		{name: "port-map missing args", args: []string{"vm", "port-map"}, wantErr: "usage: aqs vm port-map"},
+		{name: "port-unmap missing arg", args: []string{"vm", "port-unmap"}, wantErr: "usage: aqs vm port-unmap"},
 		{name: "unknown subcommand", args: []string{"vm", "unknown-cmd"}, wantErr: "unknown vm command"},
 	}
 

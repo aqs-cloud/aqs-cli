@@ -22,37 +22,37 @@ func runVMGroup(args []string) error {
 		return vmListFlow(rest)
 	case "inspect", "info", "status":
 		if len(rest) < 1 {
-			return errors.New("usage: hubfly vm inspect <vmIdOrName>")
+			return errors.New("usage: aqs vm inspect <vmIdOrName>")
 		}
 		return vmInspectFlow(rest[0])
 	case "start":
 		if len(rest) < 1 {
-			return errors.New("usage: hubfly vm start <vmIdOrName>")
+			return errors.New("usage: aqs vm start <vmIdOrName>")
 		}
 		return vmControlFlow(rest[0], "start")
 	case "stop", "shutdown":
 		if len(rest) < 1 {
-			return errors.New("usage: hubfly vm stop <vmIdOrName>")
+			return errors.New("usage: aqs vm stop <vmIdOrName>")
 		}
 		return vmControlFlow(rest[0], "shutdown")
 	case "restart", "reboot":
 		if len(rest) < 1 {
-			return errors.New("usage: hubfly vm restart <vmIdOrName>")
+			return errors.New("usage: aqs vm restart <vmIdOrName>")
 		}
 		return vmControlFlow(rest[0], "reboot")
 	case "force-stop":
 		if len(rest) < 1 {
-			return errors.New("usage: hubfly vm force-stop <vmIdOrName>")
+			return errors.New("usage: aqs vm force-stop <vmIdOrName>")
 		}
 		return vmControlFlow(rest[0], "force-stop")
 	case "resize":
 		if len(rest) < 1 {
-			return errors.New("usage: hubfly vm resize <vmIdOrName> [--vcpu <n>] [--ram <mb>] [--disk <gb>] [--mode <try_live_then_restart|restart_now|next_boot>]")
+			return errors.New("usage: aqs vm resize <vmIdOrName> [--vcpu <n>] [--ram <mb>] [--disk <gb>] [--mode <try_live_then_restart|restart_now|next_boot>]")
 		}
 		return vmResizeFlow(rest[0], rest[1:])
 	case "delete", "rm":
 		if len(rest) < 1 {
-			return errors.New("usage: hubfly vm delete <vmIdOrName> [--yes|-y]")
+			return errors.New("usage: aqs vm delete <vmIdOrName> [--yes|-y]")
 		}
 		autoConfirm := len(rest) > 1 && (rest[1] == "--yes" || rest[1] == "-y" || rest[1] == "-f" || rest[1] == "--force")
 		return vmDeleteFlow(rest[0], autoConfirm)
@@ -62,17 +62,17 @@ func runVMGroup(args []string) error {
 		return vmCreateFlow(rest)
 	case "ports":
 		if len(rest) < 1 {
-			return errors.New("usage: hubfly vm ports <vmIdOrName>")
+			return errors.New("usage: aqs vm ports <vmIdOrName>")
 		}
 		return vmPortsFlow(rest[0])
 	case "port-map":
 		if len(rest) < 2 {
-			return errors.New("usage: hubfly vm port-map <vmIdOrName> <guestPort> [--protocol tcp|udp]")
+			return errors.New("usage: aqs vm port-map <vmIdOrName> <guestPort> [--protocol tcp|udp]")
 		}
 		return vmPortMapFlow(rest[0], rest[1:])
 	case "port-unmap":
 		if len(rest) < 1 {
-			return errors.New("usage: hubfly vm port-unmap <mappingId>")
+			return errors.New("usage: aqs vm port-unmap <mappingId>")
 		}
 		return vmPortUnmapFlow(rest[0])
 	default:
@@ -488,12 +488,12 @@ func vmImagesFlow(args []string) error {
 
 func vmCreateFlow(args []string) error {
 	if len(args) < 1 {
-		return errors.New("usage: hubfly vm create <name> --image <imageId> [--vcpu <n>] [--ram <mb>] [--disk <gb>] [--project <id>]")
+		return errors.New("usage: aqs vm create <name> --image <imageId> [--vcpu <n>] [--ram <mb>] [--disk <gb>] [--project <id>]")
 	}
 
 	name := args[0]
 	if strings.HasPrefix(name, "-") {
-		return errors.New("usage: hubfly vm create <name> --image <imageId> [options]")
+		return errors.New("usage: aqs vm create <name> --image <imageId> [options]")
 	}
 
 	input := BoxCreateInput{
@@ -563,7 +563,7 @@ func vmCreateFlow(args []string) error {
 	}
 
 	if input.ImageID == "" {
-		return errors.New("missing required flag --image <imageId>. Run 'hubfly vm images' to view available images")
+		return errors.New("missing required flag --image <imageId>. Run 'aqs vm images' to view available images")
 	}
 
 	token, err := ensureAuth(true)
@@ -630,7 +630,7 @@ func vmPortsFlow(boxIDOrName string) error {
 
 	if len(boxMappings) == 0 {
 		fmt.Printf("No public port mappings configured for Box '%s'.\n", box.Name)
-		fmt.Printf("Run 'hubfly vm port-map %s <guestPort>' to map a port.\n", box.Name)
+		fmt.Printf("Run 'aqs vm port-map %s <guestPort>' to map a port.\n", box.Name)
 		return nil
 	}
 
@@ -687,7 +687,7 @@ func vmPortMapFlow(boxIDOrName string, args []string) error {
 	}
 
 	if guestPort == 0 {
-		return errors.New("usage: hubfly vm port-map <vmIdOrName> <guestPort> [--protocol tcp|udp]")
+		return errors.New("usage: aqs vm port-map <vmIdOrName> <guestPort> [--protocol tcp|udp]")
 	}
 
 	// Fetch box primary NIC
