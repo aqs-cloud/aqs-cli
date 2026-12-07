@@ -45,7 +45,7 @@ func TestManagedPowerCommandsForBothServices(t *testing.T) {
 		return http.StatusConflict, map[string]any{"ok": false, "error": map[string]any{"code": "MANAGED_INVALID_STATE", "message": "Instance is busy"}}
 	})
 	err := run([]string{"realtime", "stop", "chat", "--no-wait"})
-	if err == nil || !strings.Contains(err.Error(), "hubfly realtime info chat") || !strings.Contains(err.Error(), "is running") {
+	if err == nil || !strings.Contains(err.Error(), "aqs realtime info chat") || !strings.Contains(err.Error(), "is running") {
 		t.Fatalf("invalid state error = %v", err)
 	}
 }
@@ -87,7 +87,7 @@ func TestManagedResizeQuotesAndValidates(t *testing.T) {
 		t.Fatalf("restart sent without --restart: %v", body)
 	}
 	text := env.out.String()
-	for _, want := range []string{"$3.82/month", "$2.05/month", "hubfly db restart pg"} {
+	for _, want := range []string{"$3.82/month", "$2.05/month", "aqs db restart pg"} {
 		if !strings.Contains(text, want) {
 			t.Fatalf("resize output missing %q:\n%s", want, text)
 		}
@@ -143,7 +143,7 @@ func TestManagedUpgradeRenameProtect(t *testing.T) {
 	if len(calls) != 2 || calls[0].Body["enabled"] != true || calls[1].Body["enabled"] != false {
 		t.Fatalf("protect calls = %v", calls)
 	}
-	if !strings.Contains(env.out.String(), "hubfly realtime protect chat off") {
+	if !strings.Contains(env.out.String(), "aqs realtime protect chat off") {
 		t.Fatalf("protect output:\n%s", env.out.String())
 	}
 	if err := run([]string{"db", "protect", "pg", "maybe"}); err == nil || !strings.Contains(err.Error(), "expected on or off") {
@@ -154,11 +154,11 @@ func TestManagedUpgradeRenameProtect(t *testing.T) {
 func TestManagedNetworkShowBothScopes(t *testing.T) {
 	env := setupDBTest(t, "postgresql")
 	mustRun(t, "db", "network", "pg")
-	if !strings.Contains(env.out.String(), "open to all") || !strings.Contains(env.out.String(), "pg-1a2b.db.hubfly.test:31234") {
+	if !strings.Contains(env.out.String(), "open to all") || !strings.Contains(env.out.String(), "pg-1a2b.db.aqs.test:31234") {
 		t.Fatalf("db network:\n%s", env.out.String())
 	}
 	env.dash.ok("GET", rtTestBase+"/network", map[string]any{
-		"publicAccess": true, "endpoint": map[string]any{"host": "chat-1a2b.rt.hubfly.test", "port": 443},
+		"publicAccess": true, "endpoint": map[string]any{"host": "chat-1a2b.rt.aqs.test", "port": 443},
 		"allowlist": []map[string]any{{"cidr": "198.51.100.0/24", "label": "office", "createdAt": "2026-10-20"}},
 		"revision":  2, "tlsRequired": true, "allowlistSupported": true, "maxEntries": 64, "allowlistScope": "server_api", "publicAccessEditable": false,
 	})

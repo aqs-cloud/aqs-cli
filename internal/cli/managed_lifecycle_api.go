@@ -3,7 +3,7 @@ package cli
 import "net/http"
 
 // Dashboard API types and calls behind the shared managed lifecycle commands
-// (managed_lifecycle.go) and the core `hubfly db` commands (db_core.go).
+// (managed_lifecycle.go) and the core `aqs db` commands (db_core.go).
 
 // mlInstance is a managed instance as the list and detail endpoints return it,
 // with the fields the realtime-only rtInstanceDetail does not carry.

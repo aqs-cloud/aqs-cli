@@ -16,7 +16,7 @@ import (
 	"time"
 )
 
-// Observation commands shared by `hubfly db` and `hubfly realtime`: logs,
+// Observation commands shared by `aqs db` and `aqs realtime`: logs,
 // metrics and operations. service is managedServiceDatabase or
 // managedServiceRealtime.
 
@@ -226,7 +226,7 @@ func moParseBytes(value string) (int64, error) {
 
 func managedLogsFlow(service string, args []string) error {
 	group := managedGroupFor(service)
-	usage := fmt.Sprintf("hubfly %s logs %s [--tail <bytes>] [--follow] [--project <id|name>]", group.Command, group.Arg)
+	usage := fmt.Sprintf("aqs %s logs %s [--tail <bytes>] [--follow] [--project <id|name>]", group.Command, group.Arg)
 	fs := newRealtimeFlags(group.Command + " logs")
 	projectRef := fs.String("project", "", "")
 	tailText := fs.String("tail", "", "")
@@ -386,7 +386,7 @@ func moNewLogText(previous, current string) string {
 
 func managedMetricsFlow(service string, args []string) error {
 	group := managedGroupFor(service)
-	usage := fmt.Sprintf("hubfly %s metrics %s [--window <duration>] [--project <id|name>] [--json]", group.Command, group.Arg)
+	usage := fmt.Sprintf("aqs %s metrics %s [--window <duration>] [--project <id|name>] [--json]", group.Command, group.Arg)
 	fs := newRealtimeFlags(group.Command + " metrics")
 	projectRef := fs.String("project", "", "")
 	windowText := fs.String("window", "1h", "")
@@ -577,7 +577,7 @@ func moRealtimeRates(points []moRealtimePoint) (float64, float64, bool) {
 
 func managedOperationsFlow(service string, args []string) error {
 	group := managedGroupFor(service)
-	usage := fmt.Sprintf("hubfly %s operations %s [--limit <n>] [--project <id|name>] [--json]", group.Command, group.Arg)
+	usage := fmt.Sprintf("aqs %s operations %s [--limit <n>] [--project <id|name>] [--json]", group.Command, group.Arg)
 	fs := newRealtimeFlags(group.Command + " operations")
 	projectRef := fs.String("project", "", "")
 	limit := fs.Int("limit", 20, "")

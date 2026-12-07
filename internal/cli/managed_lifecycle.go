@@ -10,7 +10,7 @@ import (
 	"time"
 )
 
-// Lifecycle commands shared by `hubfly db`, `hubfly realtime` and `hubfly
+// Lifecycle commands shared by `aqs db`, `aqs realtime` and `aqs
 // stream`: start, stop, restart, resize, upgrade, rename, protect and network
 // (streams use start, stop, rename and protect). service is
 // managedServiceDatabase, managedServiceRealtime or managedServiceStream.
@@ -30,7 +30,7 @@ func runManagedLifecycleCommand(service, command string, args []string) error {
 	case "network":
 		return runManagedNetworkGroup(service, args)
 	}
-	return fmt.Errorf("unknown %s command %q (run: hubfly %s help)", managedGroupFor(service).Command, command, managedGroupFor(service).Command)
+	return fmt.Errorf("unknown %s command %q (run: aqs %s help)", managedGroupFor(service).Command, command, managedGroupFor(service).Command)
 }
 
 // Default waits per operation kind: the engine's own deadline plus a margin.
@@ -71,30 +71,30 @@ func managedAPIError(group managedGroup, name string, err error) error {
 	hint := ""
 	switch apiErr.Code {
 	case "MANAGED_INVALID_STATE":
-		hint = fmt.Sprintf("Check its status with: hubfly %s info %s (start works from stopped or failed; stop, restart, resize and upgrade need it running).", group.Command, name)
+		hint = fmt.Sprintf("Check its status with: aqs %s info %s (start works from stopped or failed; stop, restart, resize and upgrade need it running).", group.Command, name)
 	case "MANAGED_DELETION_PROTECTED":
-		hint = fmt.Sprintf("Turn deletion protection off first: hubfly %s protect %s off", group.Command, name)
+		hint = fmt.Sprintf("Turn deletion protection off first: aqs %s protect %s off", group.Command, name)
 	case "MANAGED_PRICE_CHANGED":
 		hint = "Run the command again to see the new price."
 	case "MANAGED_STORAGE_SHRINK_UNSUPPORTED":
 		hint = "Storage can be increased but never reduced."
 	case "MANAGED_INVALID_SIZE":
-		hint = "See the allowed sizes with: hubfly db engines"
+		hint = "See the allowed sizes with: aqs db engines"
 		if group.Service == managedServiceRealtime {
 			hint = "Realtime servers need at least 512 MiB of memory."
 		}
 	case "MANAGED_UP_TO_DATE":
 		hint = "Nothing to upgrade: it already runs the newest build."
 	case "MANAGED_OPERATION_IN_PROGRESS", "MANAGED_JOB_RUNNING":
-		hint = fmt.Sprintf("Wait for the running operation to finish (see: hubfly %s info %s).", group.Command, name)
+		hint = fmt.Sprintf("Wait for the running operation to finish (see: aqs %s info %s).", group.Command, name)
 	case "MANAGED_ALLOWLIST_CONFLICT":
 		hint = "The allowlist changed in the meantime. Run the command again."
 	case "MANAGED_ALLOWLIST_UNAVAILABLE":
 		hint = "IP allowlists are not available for this instance yet."
 	case "MANAGED_INSTANCE_NOT_RUNNING":
-		hint = fmt.Sprintf("Start it first: hubfly %s start %s", group.Command, name)
+		hint = fmt.Sprintf("Start it first: aqs %s start %s", group.Command, name)
 	case "MANAGED_ENDPOINT_NOT_READY":
-		hint = fmt.Sprintf("The endpoint is not ready. Check that public access is on: hubfly %s network %s", group.Command, name)
+		hint = fmt.Sprintf("The endpoint is not ready. Check that public access is on: aqs %s network %s", group.Command, name)
 	case "MANAGED_SERVICES_UNAVAILABLE":
 		hint = "Managed services are not available in any region for this account yet."
 	case "MANAGED_NAME_TAKEN":
@@ -122,7 +122,7 @@ func managedRestartNote(group managedGroup, command string) string {
 		if command == "upgrade" {
 			return "Upgrading drains connected clients: expect about 10-20 s without service. Clients reconnect automatically."
 		}
-		return "Restarting keeps connections: HubFly hands them over in place (about 1-3 s)."
+		return "Restarting keeps connections: AQS Cloud hands them over in place (about 1-3 s)."
 	}
 	return "Apps lose their connection briefly while the database restarts. Most clients reconnect on their own."
 }
@@ -133,7 +133,7 @@ func managedRestartNote(group managedGroup, command string) string {
 
 func managedPowerFlow(service, command string, args []string) error {
 	group := managedGroupFor(service)
-	usage := fmt.Sprintf("hubfly %s %s %s [--project <id|name>] [--no-wait] [--timeout <duration>] [--json]", group.Command, command, group.Arg)
+	usage := fmt.Sprintf("aqs %s %s %s [--project <id|name>] [--no-wait] [--timeout <duration>] [--json]", group.Command, command, group.Arg)
 	fs := newRealtimeFlags(command)
 	projectRef := fs.String("project", "", "")
 	noWait := fs.Bool("no-wait", false, "")
@@ -262,9 +262,9 @@ func managedTargetSize(service string, current rtSize, catalog mlCatalogSizes, s
 
 func managedResizeFlow(service string, args []string) error {
 	group := managedGroupFor(service)
-	usage := fmt.Sprintf("hubfly %s resize %s [--size <preset>|--cpu <n> --memory <mib>] [--storage <gib>] [--yes] [--no-wait] [--json]", group.Command, group.Arg)
+	usage := fmt.Sprintf("aqs %s resize %s [--size <preset>|--cpu <n> --memory <mib>] [--storage <gib>] [--yes] [--no-wait] [--json]", group.Command, group.Arg)
 	if service == managedServiceDatabase {
-		usage = "hubfly db resize <db> [--size <preset>|--cpu <n> --memory <mib>] [--storage <gib>] [--restart] [--yes] [--no-wait] [--json]"
+		usage = "aqs db resize <db> [--size <preset>|--cpu <n> --memory <mib>] [--storage <gib>] [--restart] [--yes] [--no-wait] [--json]"
 	}
 	fs := newRealtimeFlags("resize")
 	projectRef := fs.String("project", "", "")
@@ -313,7 +313,7 @@ func managedResizeFlow(service string, args []string) error {
 		return err
 	}
 	if instance.Status != "running" {
-		return fmt.Errorf("%s '%s' is %s; start it before resizing (hubfly %s start %s)", group.Noun, instance.Name, managedStatusLabel(instance), group.Command, instance.Name)
+		return fmt.Errorf("%s '%s' is %s; start it before resizing (aqs %s start %s)", group.Noun, instance.Name, managedStatusLabel(instance), group.Command, instance.Name)
 	}
 	var catalog mlCatalogSizes
 	if *sizeID != "" {
@@ -403,8 +403,8 @@ func managedResizeFlow(service string, args []string) error {
 	}
 	if service == managedServiceDatabase && result.RestartRecommended && !*restart {
 		if operation == nil || pendingRestart {
-			_, _ = fmt.Fprintf(rtOut, "The database may need a restart to use the new memory settings (shown as a pending restart in: hubfly db info %s).\n", instance.Name)
-			_, _ = fmt.Fprintf(rtOut, "Restart when convenient: hubfly db restart %s\n", instance.Name)
+			_, _ = fmt.Fprintf(rtOut, "The database may need a restart to use the new memory settings (shown as a pending restart in: aqs db info %s).\n", instance.Name)
+			_, _ = fmt.Fprintf(rtOut, "Restart when convenient: aqs db restart %s\n", instance.Name)
 		}
 	}
 	return nil
@@ -416,7 +416,7 @@ func managedResizeFlow(service string, args []string) error {
 
 func managedUpgradeFlow(service string, args []string) error {
 	group := managedGroupFor(service)
-	usage := fmt.Sprintf("hubfly %s upgrade %s [--yes] [--no-wait] [--json]", group.Command, group.Arg)
+	usage := fmt.Sprintf("aqs %s upgrade %s [--yes] [--no-wait] [--json]", group.Command, group.Arg)
 	fs := newRealtimeFlags("upgrade")
 	projectRef := fs.String("project", "", "")
 	yes := fs.Bool("yes", false, "")
@@ -455,7 +455,7 @@ func managedUpgradeFlow(service string, args []string) error {
 		return nil
 	}
 	if instance.Status != "running" {
-		return fmt.Errorf("%s '%s' is %s; start it before upgrading (hubfly %s start %s)", group.Noun, instance.Name, managedStatusLabel(instance), group.Command, instance.Name)
+		return fmt.Errorf("%s '%s' is %s; start it before upgrading (aqs %s start %s)", group.Noun, instance.Name, managedStatusLabel(instance), group.Command, instance.Name)
 	}
 	if !*yes {
 		if !rtInteractive() {
@@ -495,7 +495,7 @@ func managedUpgradeFlow(service string, args []string) error {
 
 func managedRenameFlow(service string, args []string) error {
 	group := managedGroupFor(service)
-	usage := fmt.Sprintf("hubfly %s rename %s <new-name> [--project <id|name>] [--json]", group.Command, group.Arg)
+	usage := fmt.Sprintf("aqs %s rename %s <new-name> [--project <id|name>] [--json]", group.Command, group.Arg)
 	fs := newRealtimeFlags("rename")
 	projectRef := fs.String("project", "", "")
 	asJSON := fs.Bool("json", false, "")
@@ -543,7 +543,7 @@ func parseOnOff(value string) (bool, error) {
 
 func managedProtectFlow(service string, args []string) error {
 	group := managedGroupFor(service)
-	usage := fmt.Sprintf("hubfly %s protect %s on|off [--project <id|name>] [--json]", group.Command, group.Arg)
+	usage := fmt.Sprintf("aqs %s protect %s on|off [--project <id|name>] [--json]", group.Command, group.Arg)
 	fs := newRealtimeFlags("protect")
 	projectRef := fs.String("project", "", "")
 	asJSON := fs.Bool("json", false, "")
@@ -574,7 +574,7 @@ func managedProtectFlow(service string, args []string) error {
 		return rtPrintJSON(map[string]any{"deletionProtection": protected})
 	}
 	if protected {
-		_, _ = fmt.Fprintf(rtOut, "Deletion protection is on for %s '%s'. It cannot be deleted until you run: hubfly %s protect %s off\n", group.Noun, instance.Name, group.Command, instance.Name)
+		_, _ = fmt.Fprintf(rtOut, "Deletion protection is on for %s '%s'. It cannot be deleted until you run: aqs %s protect %s off\n", group.Noun, instance.Name, group.Command, instance.Name)
 	} else {
 		_, _ = fmt.Fprintf(rtOut, "Deletion protection is off for %s '%s'.\n", group.Noun, instance.Name)
 	}
@@ -603,7 +603,7 @@ func runManagedNetworkGroup(service string, args []string) error {
 
 func managedNetworkShowFlow(service string, args []string) error {
 	group := managedGroupFor(service)
-	usage := fmt.Sprintf("hubfly %s network %s [--project <id|name>] [--json]", group.Command, group.Arg)
+	usage := fmt.Sprintf("aqs %s network %s [--project <id|name>] [--json]", group.Command, group.Arg)
 	fs := newRealtimeFlags("network")
 	projectRef := fs.String("project", "", "")
 	asJSON := fs.Bool("json", false, "")
@@ -685,7 +685,7 @@ func managedEndpointText(host string, port *int) string {
 
 func managedNetworkPublicFlow(service string, args []string) error {
 	group := managedGroupFor(service)
-	usage := fmt.Sprintf("hubfly %s network public %s on|off [--yes] [--no-wait] [--project <id|name>]", group.Command, group.Arg)
+	usage := fmt.Sprintf("aqs %s network public %s on|off [--yes] [--no-wait] [--project <id|name>]", group.Command, group.Arg)
 	fs := newRealtimeFlags("network public")
 	projectRef := fs.String("project", "", "")
 	yes := fs.Bool("yes", false, "")
@@ -733,7 +733,7 @@ func managedNetworkPublicFlow(service string, args []string) error {
 		if !rtInteractive() {
 			return errors.New("invalid arguments: confirmation required; re-run with --yes to turn public access off")
 		}
-		_, _ = fmt.Fprintf(rtOut, "Turning public access off removes the public endpoint of '%s'. External clients, and apps whose connection string uses the public host (including HubFly app bindings), lose access. The allowlist is kept for when you turn it back on.\n", instance.Name)
+		_, _ = fmt.Fprintf(rtOut, "Turning public access off removes the public endpoint of '%s'. External clients, and apps whose connection string uses the public host (including AQS Cloud app bindings), lose access. The allowlist is kept for when you turn it back on.\n", instance.Name)
 		confirmed, promptErr := promptYesNo("Turn public access off?", false)
 		if promptErr != nil {
 			return promptErr
@@ -800,7 +800,7 @@ func clientAllowlistCIDR(token string) (string, error) {
 		return "", err
 	}
 	if clientIP.IP == nil || strings.TrimSpace(*clientIP.IP) == "" {
-		return "", errors.New("HubFly could not detect your public IP address; pass it explicitly (for example 203.0.113.7)")
+		return "", errors.New("AQS Cloud could not detect your public IP address; pass it explicitly (for example 203.0.113.7)")
 	}
 	return normalizeAllowlistCIDR(*clientIP.IP)
 }
@@ -849,7 +849,7 @@ func applyAllowlistChange(token string, group managedGroup, instance rtInstance,
 
 func managedNetworkAllowFlow(service string, args []string) error {
 	group := managedGroupFor(service)
-	usage := fmt.Sprintf("hubfly %s network allow %s (<cidr>|--my-ip) [--label <text>] [--no-wait] [--project <id|name>]", group.Command, group.Arg)
+	usage := fmt.Sprintf("aqs %s network allow %s (<cidr>|--my-ip) [--label <text>] [--no-wait] [--project <id|name>]", group.Command, group.Arg)
 	fs := newRealtimeFlags("network allow")
 	projectRef := fs.String("project", "", "")
 	myIP := fs.Bool("my-ip", false, "")
@@ -888,7 +888,7 @@ func managedNetworkAllowFlow(service string, args []string) error {
 		if cidr, err = clientAllowlistCIDR(token); err != nil {
 			return err
 		}
-		_, _ = fmt.Fprintf(rtErr, "Your IP address as HubFly sees it: %s\n", cidr)
+		_, _ = fmt.Fprintf(rtErr, "Your IP address as AQS Cloud sees it: %s\n", cidr)
 	}
 	wasEmpty := false
 	network, result, message, err := applyAllowlistChange(token, group, instance, func(network mlNetwork) ([]mlAllowlistInput, string, error) {
@@ -905,7 +905,7 @@ func managedNetworkAllowFlow(service string, args []string) error {
 			return entries, fmt.Sprintf("Updated the label of %s on %s '%s'.", cidr, group.Noun, instance.Name), nil
 		}
 		if network.MaxEntries > 0 && len(entries) >= network.MaxEntries {
-			return nil, "", fmt.Errorf("the allowlist is full (%d entries); remove one first with: hubfly %s network remove %s <cidr>", network.MaxEntries, group.Command, instance.Name)
+			return nil, "", fmt.Errorf("the allowlist is full (%d entries); remove one first with: aqs %s network remove %s <cidr>", network.MaxEntries, group.Command, instance.Name)
 		}
 		entries = append(entries, mlAllowlistInput{CIDR: cidr, Label: *label})
 		return entries, fmt.Sprintf("Allowed %s on %s '%s' (%d entries).", cidr, group.Noun, instance.Name, len(entries)), nil
@@ -918,7 +918,7 @@ func managedNetworkAllowFlow(service string, args []string) error {
 
 func managedNetworkRemoveFlow(service string, args []string) error {
 	group := managedGroupFor(service)
-	usage := fmt.Sprintf("hubfly %s network remove %s <cidr> [--no-wait] [--project <id|name>]", group.Command, group.Arg)
+	usage := fmt.Sprintf("aqs %s network remove %s <cidr> [--no-wait] [--project <id|name>]", group.Command, group.Arg)
 	fs := newRealtimeFlags("network remove")
 	projectRef := fs.String("project", "", "")
 	noWait := fs.Bool("no-wait", false, "")
@@ -951,7 +951,7 @@ func managedNetworkRemoveFlow(service string, args []string) error {
 			}
 		}
 		if len(kept) == len(entries) {
-			return nil, "", fmt.Errorf("%s is not in the allowlist of %s '%s' (see: hubfly %s network %s)", cidr, group.Noun, instance.Name, group.Command, instance.Name)
+			return nil, "", fmt.Errorf("%s is not in the allowlist of %s '%s' (see: aqs %s network %s)", cidr, group.Noun, instance.Name, group.Command, instance.Name)
 		}
 		message := fmt.Sprintf("Removed %s from %s '%s' (%d entries left).", cidr, group.Noun, instance.Name, len(kept))
 		if len(kept) == 0 {
@@ -999,7 +999,7 @@ func finishAllowlistChange(token string, group managedGroup, instance rtInstance
 		}
 	}
 	if !network.PublicAccess && group.Service == managedServiceDatabase {
-		_, _ = fmt.Fprintf(rtOut, "Public access is off, so the allowlist applies once you turn it on: hubfly db network public %s on\n", instance.Name)
+		_, _ = fmt.Fprintf(rtOut, "Public access is off, so the allowlist applies once you turn it on: aqs db network public %s on\n", instance.Name)
 	}
 	return nil
 }
