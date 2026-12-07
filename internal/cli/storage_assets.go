@@ -8,12 +8,12 @@ import (
 	"time"
 )
 
-// `hubfly storage assets|publish|share|unpublish|encode|media`: managed
+// `aqs storage assets|publish|share|unpublish|encode|media`: managed
 // assets (public or protected delivery on the region's stream host) and HLS
 // video encoding.
 
 // storageAssetMediaURL is the direct file URL of an asset: asset_url itself
-// is a viewer page, "/media" serves the file (hubfly-storage stream routes).
+// is a viewer page, "/media" serves the file (aqs-storage stream routes).
 func storageAssetMediaURL(asset storageAsset) string {
 	if asset.AssetURL == "" {
 		return ""
@@ -34,14 +34,14 @@ func resolveStorageAsset(target storageTarget, ref string) (storageAsset, error)
 				return asset, nil
 			}
 		}
-		return storageAsset{}, fmt.Errorf("'%s' is not published; publish it with: hubfly storage publish %s --project %s", ref, ref, target.project.ID)
+		return storageAsset{}, fmt.Errorf("'%s' is not published; publish it with: aqs storage publish %s --project %s", ref, ref, target.project.ID)
 	}
 	for _, asset := range assets {
 		if asset.ID == ref || asset.URLID == ref {
 			return asset, nil
 		}
 	}
-	return storageAsset{}, fmt.Errorf("asset '%s' not found (list them with: hubfly storage assets --project %s)", ref, target.project.ID)
+	return storageAsset{}, fmt.Errorf("asset '%s' not found (list them with: aqs storage assets --project %s)", ref, target.project.ID)
 }
 
 func runStorageAssetsGroup(args []string) error {
@@ -55,12 +55,12 @@ func runStorageAssetsGroup(args []string) error {
 		printStorageUsage()
 		return nil
 	default:
-		return fmt.Errorf("unknown storage assets command %q (run: hubfly storage help)", args[0])
+		return fmt.Errorf("unknown storage assets command %q (run: aqs storage help)", args[0])
 	}
 }
 
 func storageAssetsListFlow(args []string) error {
-	const usage = "hubfly storage assets [list] [--bucket <bucket>] [--project <p>] [--json]"
+	const usage = "aqs storage assets [list] [--bucket <bucket>] [--project <p>] [--json]"
 	fs := newStorageFlags("assets list")
 	projectRef := storageProjectFlag(fs)
 	bucket := fs.String("bucket", "", "")
@@ -90,7 +90,7 @@ func storageAssetsListFlow(args []string) error {
 		return rtPrintJSON(assets)
 	}
 	if len(assets) == 0 {
-		_, _ = fmt.Fprintln(rtOut, "No published assets. Publish an object with: hubfly storage publish <bucket>/<key>")
+		_, _ = fmt.Fprintln(rtOut, "No published assets. Publish an object with: aqs storage publish <bucket>/<key>")
 		return nil
 	}
 	tw := tabwriter.NewWriter(rtOut, 0, 2, 2, ' ', 0)
@@ -107,7 +107,7 @@ func storageAssetsListFlow(args []string) error {
 }
 
 func storagePublishFlow(args []string) error {
-	const usage = "hubfly storage publish <bucket>/<key> [--protected] [--title <text>] [--project <p>] [--json]"
+	const usage = "aqs storage publish <bucket>/<key> [--protected] [--title <text>] [--project <p>] [--json]"
 	fs := newStorageFlags("publish")
 	projectRef := storageProjectFlag(fs)
 	protected := fs.Bool("protected", false, "")
@@ -143,7 +143,7 @@ func storagePublishFlow(args []string) error {
 	if !*protected {
 		updated, updateErr := updateStorageAsset(target.token, target.project.ID, asset.ID, map[string]any{"accessMode": "public"})
 		if updateErr != nil {
-			return fmt.Errorf("asset %s was published as protected, but making it public failed: %w\nRemove it with 'hubfly storage unpublish %s' (this also deletes the object) or change its access in the Dashboard",
+			return fmt.Errorf("asset %s was published as protected, but making it public failed: %w\nRemove it with 'aqs storage unpublish %s' (this also deletes the object) or change its access in the Dashboard",
 				asset.ID, storageAPIError(updateErr, ""), asset.ID)
 		}
 		if updated.AssetURL == "" {
@@ -171,16 +171,16 @@ func storagePublishFlow(args []string) error {
 	}
 	_ = tw.Flush()
 	if *protected {
-		_, _ = fmt.Fprintln(rtOut, "Protected: add ?key=<access key> to the URLs (or send it as the X-Asset-Key header), or create a temporary link with: hubfly storage share "+asset.ID)
+		_, _ = fmt.Fprintln(rtOut, "Protected: add ?key=<access key> to the URLs (or send it as the X-Asset-Key header), or create a temporary link with: aqs storage share "+asset.ID)
 	}
 	if asset.FileType == "video" && !asset.HLSReady {
-		_, _ = fmt.Fprintf(rtOut, "Encode it for streaming with: hubfly storage encode %s/%s\n", bucket, key)
+		_, _ = fmt.Fprintf(rtOut, "Encode it for streaming with: aqs storage encode %s/%s\n", bucket, key)
 	}
 	return nil
 }
 
 func storageShareFlow(args []string) error {
-	const usage = "hubfly storage share <bucket>/<key>|<assetId> [--expires <duration>] [--project <p>] [--json]"
+	const usage = "aqs storage share <bucket>/<key>|<assetId> [--expires <duration>] [--project <p>] [--json]"
 	fs := newStorageFlags("share")
 	projectRef := storageProjectFlag(fs)
 	expires := fs.String("expires", "1h", "")
@@ -229,7 +229,7 @@ func storageShareFlow(args []string) error {
 }
 
 func storageUnpublishFlow(args []string) error {
-	const usage = "hubfly storage unpublish <assetId|bucket/key> [--yes] [--project <p>]"
+	const usage = "aqs storage unpublish <assetId|bucket/key> [--yes] [--project <p>]"
 	fs := newStorageFlags("unpublish")
 	projectRef := storageProjectFlag(fs)
 	yes := storageYesFlag(fs)
@@ -248,11 +248,11 @@ func storageUnpublishFlow(args []string) error {
 	if err != nil {
 		return err
 	}
-	// Deleting an asset in HubFly Storage also deletes its source object,
+	// Deleting an asset in AQS Cloud Storage also deletes its source object,
 	// its HLS renditions and its cached image variants.
 	if !*yes {
 		_, _ = fmt.Fprintf(rtOut, "Unpublishing asset %s deletes the object %s/%s itself, its video renditions and image variants, and stops all its links.\n", asset.ID, asset.Bucket, asset.ObjectKey)
-		_, _ = fmt.Fprintf(rtOut, "Download it first if you want to keep it: hubfly storage get %s/%s\n", asset.Bucket, asset.ObjectKey)
+		_, _ = fmt.Fprintf(rtOut, "Download it first if you want to keep it: aqs storage get %s/%s\n", asset.Bucket, asset.ObjectKey)
 	}
 	confirmed, err := storageConfirm(*yes, "Unpublish and delete it?", "unpublish it (the object is deleted too)")
 	if err != nil || !confirmed {
@@ -270,7 +270,7 @@ func storageUnpublishFlow(args []string) error {
 // ---------------------------------------------------------------------------
 
 func storageEncodeFlow(args []string) error {
-	const usage = "hubfly storage encode <bucket>/<key> [--max-height 360|480|720|1080] [--wait] [--project <p>] [--json]"
+	const usage = "aqs storage encode <bucket>/<key> [--max-height 360|480|720|1080] [--wait] [--project <p>] [--json]"
 	fs := newStorageFlags("encode")
 	projectRef := storageProjectFlag(fs)
 	maxHeightText := fs.String("max-height", "720", "")
@@ -304,7 +304,7 @@ func storageEncodeFlow(args []string) error {
 			return rtPrintJSON(job)
 		}
 		_, _ = fmt.Fprintf(rtOut, "Encoding %s/%s up to %dp (job %s, %s).\n", bucket, key, maxHeight, job.ID, valueOrDash(job.State))
-		_, _ = fmt.Fprintf(rtOut, "Follow it with: hubfly storage media --project %s\n", target.project.ID)
+		_, _ = fmt.Fprintf(rtOut, "Follow it with: aqs storage media --project %s\n", target.project.ID)
 		return nil
 	}
 	finished, err := waitForStorageMediaJob(target, job.ID, 2*time.Hour, *asJSON)
@@ -356,7 +356,7 @@ func waitForStorageMediaJob(target storageTarget, jobID string, timeout time.Dur
 			spinner.update(fmt.Sprintf("Encoding (%s, %d%%)", job.State, job.Progress), quiet)
 		}
 		if time.Now().After(deadline) {
-			return storageMediaJob{}, fmt.Errorf("encoding job %s is still running; follow it with: hubfly storage media --project %s", jobID, target.project.ID)
+			return storageMediaJob{}, fmt.Errorf("encoding job %s is still running; follow it with: aqs storage media --project %s", jobID, target.project.ID)
 		}
 		time.Sleep(rtPollInterval)
 	}
@@ -373,12 +373,12 @@ func runStorageMediaGroup(args []string) error {
 		printStorageUsage()
 		return nil
 	default:
-		return fmt.Errorf("unknown storage media command %q (run: hubfly storage help)", args[0])
+		return fmt.Errorf("unknown storage media command %q (run: aqs storage help)", args[0])
 	}
 }
 
 func storageMediaListFlow(args []string) error {
-	const usage = "hubfly storage media [list] [--project <p>] [--json]"
+	const usage = "aqs storage media [list] [--project <p>] [--json]"
 	fs := newStorageFlags("media list")
 	projectRef := storageProjectFlag(fs)
 	asJSON := fs.Bool("json", false, "")
@@ -404,7 +404,7 @@ func storageMediaListFlow(args []string) error {
 		return rtPrintJSON(jobs)
 	}
 	if len(jobs) == 0 {
-		_, _ = fmt.Fprintln(rtOut, "No media jobs. Encode a video with: hubfly storage encode <bucket>/<key>")
+		_, _ = fmt.Fprintln(rtOut, "No media jobs. Encode a video with: aqs storage encode <bucket>/<key>")
 		return nil
 	}
 	tw := tabwriter.NewWriter(rtOut, 0, 2, 2, ' ', 0)

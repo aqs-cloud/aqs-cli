@@ -12,7 +12,7 @@ import (
 // DELETE routes take their input from the query string.
 
 // storageRegion is a region as GET /api/v1/regions describes it, with the
-// product flags `hubfly storage create` needs (types.go's region only knows
+// product flags `aqs storage create` needs (types.go's region only knows
 // about Cell).
 type storageRegion struct {
 	ID       string `json:"id"`

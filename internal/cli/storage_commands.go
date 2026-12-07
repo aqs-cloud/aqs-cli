@@ -13,57 +13,57 @@ import (
 	"time"
 )
 
-// `hubfly storage`: Object Storage projects, buckets, objects, S3 access
+// `aqs storage`: Object Storage projects, buckets, objects, S3 access
 // keys, managed assets and media. Shares the flag parsing, JSON output,
-// prompts and spinner of `hubfly realtime` (realtime_commands.go).
+// prompts and spinner of `aqs realtime` (realtime_commands.go).
 
 const storageUsageText = `Object Storage (S3-compatible buckets, objects, access keys, published assets and video):
-  hubfly storage list [--org <id|slug>] [--json]
-  hubfly storage create <name> [--region <id|name>] [--org <id|slug>] [--yes] [--json]
-  hubfly storage info [<project>] [--json]
-  hubfly storage usage [<project>] [--json]
-  hubfly storage delete <project> [--yes]
+  aqs storage list [--org <id|slug>] [--json]
+  aqs storage create <name> [--region <id|name>] [--org <id|slug>] [--yes] [--json]
+  aqs storage info [<project>] [--json]
+  aqs storage usage [<project>] [--json]
+  aqs storage delete <project> [--yes]
 
 Buckets and objects:
-  hubfly storage buckets [list] [--project <p>] [--json]
-  hubfly storage buckets create <bucket> [--versioning enabled|suspended|disabled] [--project <p>] [--json]
-  hubfly storage buckets update <bucket> [--versioning <mode>] [--image-retention <duration>] [--project <p>]
-  hubfly storage buckets delete <bucket> [--yes] [--project <p>]
-  hubfly storage ls [<bucket>[/<prefix>]] [--recursive] [--search <text>] [--limit <n>] [--project <p>] [--json]
-  hubfly storage put <file|dir> <bucket>[/<key>] [--recursive] [--jobs <n>] [--content-type <type>] [--project <p>]
-  hubfly storage get <bucket>/<key> [<file>|-] [--force] [--project <p>]
-  hubfly storage rm <bucket>/<key>... [--recursive] [--yes] [--project <p>]
-  hubfly storage url <bucket>/<key> [--project <p>] [--json]
+  aqs storage buckets [list] [--project <p>] [--json]
+  aqs storage buckets create <bucket> [--versioning enabled|suspended|disabled] [--project <p>] [--json]
+  aqs storage buckets update <bucket> [--versioning <mode>] [--image-retention <duration>] [--project <p>]
+  aqs storage buckets delete <bucket> [--yes] [--project <p>]
+  aqs storage ls [<bucket>[/<prefix>]] [--recursive] [--search <text>] [--limit <n>] [--project <p>] [--json]
+  aqs storage put <file|dir> <bucket>[/<key>] [--recursive] [--jobs <n>] [--content-type <type>] [--project <p>]
+  aqs storage get <bucket>/<key> [<file>|-] [--force] [--project <p>]
+  aqs storage rm <bucket>/<key>... [--recursive] [--yes] [--project <p>]
+  aqs storage url <bucket>/<key> [--project <p>] [--json]
 
 S3 access keys:
-  hubfly storage keys [list] [--project <p>] [--json]
-  hubfly storage keys create <name> [--read-only] [--bucket <bucket>] [--format text|dotenv|json]
+  aqs storage keys [list] [--project <p>] [--json]
+  aqs storage keys create <name> [--read-only] [--bucket <bucket>] [--format text|dotenv|json]
                                     [--to <cell-project>] [--project <p>]
-  hubfly storage keys revoke <accessKey> [--yes] [--project <p>]
+  aqs storage keys revoke <accessKey> [--yes] [--project <p>]
 
 Assets and media:
-  hubfly storage assets [list] [--bucket <bucket>] [--project <p>] [--json]
-  hubfly storage publish <bucket>/<key> [--protected] [--title <text>] [--project <p>] [--json]
-  hubfly storage share <bucket>/<key>|<assetId> [--expires <duration>] [--project <p>] [--json]
-  hubfly storage unpublish <assetId|bucket/key> [--yes] [--project <p>]
-  hubfly storage encode <bucket>/<key> [--max-height 360|480|720|1080] [--wait] [--project <p>] [--json]
-  hubfly storage media [list] [--project <p>] [--json]
+  aqs storage assets [list] [--bucket <bucket>] [--project <p>] [--json]
+  aqs storage publish <bucket>/<key> [--protected] [--title <text>] [--project <p>] [--json]
+  aqs storage share <bucket>/<key>|<assetId> [--expires <duration>] [--project <p>] [--json]
+  aqs storage unpublish <assetId|bucket/key> [--yes] [--project <p>]
+  aqs storage encode <bucket>/<key> [--max-height 360|480|720|1080] [--wait] [--project <p>] [--json]
+  aqs storage media [list] [--project <p>] [--json]
 
 <project> is a Storage project id or name. It may be omitted when you have exactly one Storage
-project, or set HUBFLY_STORAGE_PROJECT. Object paths are <bucket>/<key>. An S3 secret is printed
+project, or set AQS_STORAGE_PROJECT. Object paths are <bucket>/<key>. An S3 secret is printed
 once, when the key is created.
 
 Transfers retry failed attempts with backoff and verify what arrived (size, and the MD5 when the
-server reports one). An interrupted get keeps a hidden .<name>.hubfly-part file next to the
+server reports one). An interrupted get keeps a hidden .<name>.aqs-part file next to the
 destination: run the same command again to resume it. Uploads go in one request per file (up to
 20 GB); a failed upload is sent again whole.`
 
 // storageProjectEnv names the default Storage project for commands without
 // --project.
-const storageProjectEnv = "HUBFLY_STORAGE_PROJECT"
+const storageProjectEnv = "AQS_STORAGE_PROJECT"
 
 // storageSigningRegion is the SigV4 region the CLI writes into credentials:
-// HubFly Storage accepts any signing region and the Dashboard reports none.
+// AQS Cloud Storage accepts any signing region and the Dashboard reports none.
 const storageSigningRegion = "us-east-1"
 
 func printStorageUsage() {
@@ -114,7 +114,7 @@ func runStorageGroup(args []string) error {
 	case "media":
 		return runStorageMediaGroup(rest)
 	default:
-		return fmt.Errorf("unknown storage command %q (run: hubfly storage help)", command)
+		return fmt.Errorf("unknown storage command %q (run: aqs storage help)", command)
 	}
 }
 
@@ -182,7 +182,7 @@ func resolveStorageTarget(ref string, allowPrompt bool) (storageTarget, error) {
 }
 
 // resolveStorageProject finds a Storage project by id or case-insensitive
-// name; without a reference it uses HUBFLY_STORAGE_PROJECT, then the only
+// name; without a reference it uses AQS_STORAGE_PROJECT, then the only
 // Storage project, then an interactive pick.
 func resolveStorageProject(token, ref string, allowPrompt bool) (project, error) {
 	ref = strings.TrimSpace(ref)
@@ -224,14 +224,14 @@ func resolveStorageProject(token, ref string, allowPrompt bool) (project, error)
 				if kind == "" {
 					kind = "cell"
 				}
-				return project{}, fmt.Errorf("project '%s'%s is a %s project, not a Storage project (list Storage projects with: hubfly storage list)", item.Name, source, kind)
+				return project{}, fmt.Errorf("project '%s'%s is a %s project, not a Storage project (list Storage projects with: aqs storage list)", item.Name, source, kind)
 			}
 		}
-		return project{}, fmt.Errorf("Storage project '%s'%s not found (list them with: hubfly storage list)", ref, source)
+		return project{}, fmt.Errorf("Storage project '%s'%s not found (list them with: aqs storage list)", ref, source)
 	}
 	switch len(candidates) {
 	case 0:
-		return project{}, errors.New("no Storage projects found; create one with: hubfly storage create <name>")
+		return project{}, errors.New("no Storage projects found; create one with: aqs storage create <name>")
 	case 1:
 		return candidates[0], nil
 	}
@@ -270,7 +270,7 @@ func resolveStorageOrganization(token, ref string) (organization, error) {
 			return org, nil
 		}
 	}
-	return organization{}, fmt.Errorf("organization '%s' not found (list them with: hubfly orgs)", ref)
+	return organization{}, fmt.Errorf("organization '%s' not found (list them with: aqs orgs)", ref)
 }
 
 // ---------------------------------------------------------------------------
@@ -330,7 +330,7 @@ func storageAPIError(err error, notFound string) error {
 	case apiErr.Code == "REGIONAL_SERVICE_UNAVAILABLE":
 		hint = "The project's storage region cannot be reached right now; try again shortly."
 	case apiErr.Code == "STORAGE_PROJECT_NOT_FOUND":
-		hint = "That project is not a Storage project (list them with: hubfly storage list)."
+		hint = "That project is not a Storage project (list them with: aqs storage list)."
 	case apiErr.Code == "STORAGE_KEY_BUCKET_SCOPE":
 		hint = "Your API token is restricted to another bucket."
 	case apiErr.Status == 403:
@@ -401,7 +401,7 @@ func storageRetention(seconds int64) string {
 // list / create / info / usage / delete
 // ---------------------------------------------------------------------------
 
-// storageProjectSummary is one row of `hubfly storage list`.
+// storageProjectSummary is one row of `aqs storage list`.
 type storageProjectSummary struct {
 	ID          string `json:"id"`
 	Name        string `json:"name"`
@@ -416,7 +416,7 @@ type storageProjectSummary struct {
 }
 
 func storageListFlow(args []string) error {
-	const usage = "hubfly storage list [--org <id|slug>] [--json]"
+	const usage = "aqs storage list [--org <id|slug>] [--json]"
 	fs := newStorageFlags("list")
 	orgRef := fs.String("org", "", "")
 	asJSON := fs.Bool("json", false, "")
@@ -467,7 +467,7 @@ func storageListFlow(args []string) error {
 		return rtPrintJSON(summaries)
 	}
 	if len(summaries) == 0 {
-		_, _ = fmt.Fprintln(rtOut, "No Storage projects found. Create one with: hubfly storage create <name>")
+		_, _ = fmt.Fprintln(rtOut, "No Storage projects found. Create one with: aqs storage create <name>")
 		return nil
 	}
 	tw := tabwriter.NewWriter(rtOut, 0, 2, 2, ' ', 0)
@@ -535,7 +535,7 @@ func pickStorageRegion(regions []storageRegion, ref string, allowPrompt bool) (s
 }
 
 func storageCreateFlow(args []string) error {
-	const usage = "hubfly storage create <name> [--region <id|name>] [--org <id|slug>] [--yes] [--json]"
+	const usage = "aqs storage create <name> [--region <id|name>] [--org <id|slug>] [--yes] [--json]"
 	fs := newStorageFlags("create")
 	regionRef := fs.String("region", "", "")
 	orgRef := fs.String("org", "", "")
@@ -591,7 +591,7 @@ func storageCreateFlow(args []string) error {
 	if err != nil {
 		var apiErr *apiError
 		if errors.As(err, &apiErr) && apiErr.Code == "REGION_PRODUCT_UNAVAILABLE" {
-			return fmt.Errorf("%w\nPick another region (see: hubfly storage create --help).", err)
+			return fmt.Errorf("%w\nPick another region (see: aqs storage create --help).", err)
 		}
 		return fmt.Errorf("failed to create Storage project: %w", err)
 	}
@@ -613,8 +613,8 @@ func storageCreateFlow(args []string) error {
 	_, _ = fmt.Fprintf(tw, "  Quota:\t%s\n", formatBytes(overview.QuotaBytes))
 	_ = tw.Flush()
 	_, _ = fmt.Fprintln(rtOut, "\nNext steps:")
-	_, _ = fmt.Fprintf(rtOut, "  hubfly storage buckets create <bucket> --project %s\n", created.ID)
-	_, _ = fmt.Fprintf(rtOut, "  hubfly storage keys create <name> --project %s   # S3 credentials for your app\n", created.ID)
+	_, _ = fmt.Fprintf(rtOut, "  aqs storage buckets create <bucket> --project %s\n", created.ID)
+	_, _ = fmt.Fprintf(rtOut, "  aqs storage keys create <name> --project %s   # S3 credentials for your app\n", created.ID)
 	return nil
 }
 
@@ -639,7 +639,7 @@ func waitForStorageReady(token string, created project, timeout time.Duration, q
 			if err != nil {
 				reason = err.Error()
 			}
-			return overview, fmt.Errorf("Storage project '%s' (%s) was created but its storage is not ready yet (%s); check with: hubfly storage info %s", created.Name, created.ID, reason, created.ID)
+			return overview, fmt.Errorf("Storage project '%s' (%s) was created but its storage is not ready yet (%s); check with: aqs storage info %s", created.Name, created.ID, reason, created.ID)
 		}
 		spinner.update("Preparing storage ("+state+")", quiet)
 		time.Sleep(rtPollInterval)
@@ -665,7 +665,7 @@ func storageUsageTotals(usage storageUsageSummary) (egressBytes, encodeMinutes f
 }
 
 func storageInfoFlow(args []string) error {
-	const usage = "hubfly storage info [<project>] [--json]"
+	const usage = "aqs storage info [<project>] [--json]"
 	fs := newStorageFlags("info")
 	projectRef := storageProjectFlag(fs)
 	asJSON := fs.Bool("json", false, "")
@@ -727,7 +727,7 @@ func storageInfoFlow(args []string) error {
 }
 
 func storageUsageFlow(args []string) error {
-	const usage = "hubfly storage usage [<project>] [--json]"
+	const usage = "aqs storage usage [<project>] [--json]"
 	fs := newStorageFlags("usage")
 	projectRef := storageProjectFlag(fs)
 	asJSON := fs.Bool("json", false, "")
@@ -791,7 +791,7 @@ func storageUsageFlow(args []string) error {
 }
 
 func storageDeleteFlow(args []string) error {
-	const usage = "hubfly storage delete <project> [--yes]"
+	const usage = "aqs storage delete <project> [--yes]"
 	fs := newStorageFlags("delete")
 	yes := storageYesFlag(fs)
 	positionals, err := parseRealtimeArgs(fs, args, usage)

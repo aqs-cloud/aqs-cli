@@ -37,7 +37,7 @@ func setupStorageTest(t *testing.T) rtTestEnv {
 		"page": 1, "pageCount": 1,
 	})
 	env.dash.ok("GET", stTestBase, map[string]any{
-		"state": "active", "quotaBytes": 10 << 30, "bucketCount": 1, "s3Endpoint": "https://s3.kgl.hubfly.test",
+		"state": "active", "quotaBytes": 10 << 30, "bucketCount": 1, "s3Endpoint": "https://s3.kgl.aqs.test",
 		"buckets": []map[string]any{{"id": "b1", "name": "photos", "versioning": "disabled", "image_retention_seconds": 0, "created_at": "2026-10-20T08:00:00Z"}},
 	})
 	env.dash.ok("GET", stTestBase+"/buckets", []map[string]any{{"id": "b1", "name": "photos", "versioning": "disabled", "image_retention_seconds": 0, "created_at": "2026-10-20T08:00:00Z"}})
@@ -137,7 +137,7 @@ func TestStorageProjectResolution(t *testing.T) {
 		env := setupStorageTest(t)
 		mustRun(t, "storage", "info")
 		out := env.out.String()
-		for _, want := range []string{"media", "https://s3.kgl.hubfly.test", "1.0 GB of 10.0 GB", "photos"} {
+		for _, want := range []string{"media", "https://s3.kgl.aqs.test", "1.0 GB of 10.0 GB", "photos"} {
 			if !strings.Contains(out, want) {
 				t.Fatalf("info output missing %q:\n%s", want, out)
 			}
@@ -177,7 +177,7 @@ func TestStorageProjectResolution(t *testing.T) {
 		env := setupStorageTest(t)
 		env.dash.ok("GET", "/api/v1/projects", map[string]any{"items": []map[string]any{{"id": "p-web", "name": "web", "type": "cell"}}, "page": 1, "pageCount": 1})
 		err := runErr("storage", "ls")
-		if err == nil || !strings.Contains(err.Error(), "hubfly storage create") {
+		if err == nil || !strings.Contains(err.Error(), "aqs storage create") {
 			t.Fatalf("error = %v", err)
 		}
 	})
@@ -212,7 +212,7 @@ func TestStorageCreateFiltersRegionsAndWaits(t *testing.T) {
 		if polls > 1 {
 			state = "active"
 		}
-		return http.StatusOK, map[string]any{"state": state, "quotaBytes": 10 << 30, "s3Endpoint": "https://s3.kgl.hubfly.test", "buckets": []any{}}
+		return http.StatusOK, map[string]any{"state": state, "quotaBytes": 10 << 30, "s3Endpoint": "https://s3.kgl.aqs.test", "buckets": []any{}}
 	})
 
 	if err := runErr("storage", "create", "assets", "--region", "Lagos", "--yes"); err == nil || !strings.Contains(err.Error(), "does not offer Object Storage") {
@@ -478,8 +478,8 @@ func TestStorageKeysCreateFormats(t *testing.T) {
 	}
 	out := env.out.String()
 	for _, want := range []string{
-		"HUBFLY_STORAGE_ENDPOINT=https://s3.kgl.hubfly.test", "HUBFLY_STORAGE_REGION=us-east-1", "HUBFLY_STORAGE_ACCESS_KEY_ID=HFAKEXAMPLE",
-		"HUBFLY_STORAGE_SECRET_ACCESS_KEY=s3cr3t-value", "HUBFLY_STORAGE_BUCKET=photos", "AWS_ENDPOINT_URL_S3=https://s3.kgl.hubfly.test",
+		"AQS_STORAGE_ENDPOINT=https://s3.kgl.aqs.test", "AQS_STORAGE_REGION=us-east-1", "AQS_STORAGE_ACCESS_KEY_ID=HFAKEXAMPLE",
+		"AQS_STORAGE_SECRET_ACCESS_KEY=s3cr3t-value", "AQS_STORAGE_BUCKET=photos", "AWS_ENDPOINT_URL_S3=https://s3.kgl.aqs.test",
 		"AWS_REGION=us-east-1", "AWS_ACCESS_KEY_ID=HFAKEXAMPLE", "AWS_SECRET_ACCESS_KEY=s3cr3t-value",
 	} {
 		if !strings.Contains(out, want+"\n") {
@@ -496,7 +496,7 @@ func TestStorageKeysCreateFormats(t *testing.T) {
 	if err := json.Unmarshal([]byte(env.out.String()), &vars); err != nil {
 		t.Fatalf("stdout is not pure JSON: %v\n%s", err, env.out.String())
 	}
-	if vars["AWS_SECRET_ACCESS_KEY"] != "s3cr3t-value" || vars["HUBFLY_STORAGE_BUCKET"] != "" || len(vars) != 8 {
+	if vars["AWS_SECRET_ACCESS_KEY"] != "s3cr3t-value" || vars["AQS_STORAGE_BUCKET"] != "" || len(vars) != 8 {
 		t.Fatalf("json vars = %v", vars)
 	}
 	if body := env.dash.find("POST", stTestBase+"/access-keys/create")[1].Body; body["permission"] != "readwrite" || body["bucketScope"] != nil {
@@ -547,7 +547,7 @@ func TestStorageKeysCreateToWritesProjectEnv(t *testing.T) {
 	if items["PORT"]["value"] != "3000" || items["AWS_REGION"]["value"] != "us-east-1" || len(items) != 9 {
 		t.Fatalf("env update items = %v", items)
 	}
-	for _, name := range []string{"HUBFLY_STORAGE_SECRET_ACCESS_KEY", "AWS_SECRET_ACCESS_KEY"} {
+	for _, name := range []string{"AQS_STORAGE_SECRET_ACCESS_KEY", "AWS_SECRET_ACCESS_KEY"} {
 		if items[name]["isSecret"] != true || items[name]["value"] != "s3cr3t-value" {
 			t.Fatalf("%s = %v", name, items[name])
 		}
@@ -578,7 +578,7 @@ func TestStorageKeysCreateToRevokesOnEnvFailure(t *testing.T) {
 func TestStoragePublishPublicAndUnpublish(t *testing.T) {
 	env := setupStorageTest(t)
 	asset := map[string]any{"id": "as_1", "url_id": "u1", "bucket": "photos", "object_key": "cat.jpg", "file_type": "image", "access_mode": "protected",
-		"asset_url": "https://media.kgl.hubfly.test/photos/u1", "player_url": "https://media.kgl.hubfly.test/photos/u1/player"}
+		"asset_url": "https://media.kgl.aqs.test/photos/u1", "player_url": "https://media.kgl.aqs.test/photos/u1/player"}
 	assets := []map[string]any{}
 	env.dash.on("GET", stTestBase+"/assets", func(rtRecorded) (int, any) { return http.StatusOK, assets })
 	env.dash.ok("POST", stTestBase+"/assets/create", map[string]any{"asset": asset, "asset_url": asset["asset_url"], "player_url": asset["player_url"], "access_key": "asset-key-123"})
@@ -600,7 +600,7 @@ func TestStoragePublishPublicAndUnpublish(t *testing.T) {
 		t.Fatalf("update body = %v", body)
 	}
 	out := env.out.String()
-	if !strings.Contains(out, "public asset") || !strings.Contains(out, "https://media.kgl.hubfly.test/photos/u1/media") || strings.Contains(out, "asset-key-123") {
+	if !strings.Contains(out, "public asset") || !strings.Contains(out, "https://media.kgl.aqs.test/photos/u1/media") || strings.Contains(out, "asset-key-123") {
 		t.Fatalf("publish output:\n%s", out)
 	}
 
@@ -629,7 +629,7 @@ func TestStorageEncodeWaitsForJob(t *testing.T) {
 		}
 		return http.StatusOK, []map[string]any{{"id": "job_1", "bucket": "photos", "source_key": "clip.mp4", "max_height": 480, "state": state, "progress": progress}}
 	})
-	env.dash.ok("POST", stTestBase+"/media/playback", map[string]any{"player_url": "https://media.kgl.hubfly.test/player/tok", "manifest_url": "https://media.kgl.hubfly.test/signed/tok/master.m3u8", "expires_at": "2099-01-01T00:00:00Z"})
+	env.dash.ok("POST", stTestBase+"/media/playback", map[string]any{"player_url": "https://media.kgl.aqs.test/player/tok", "manifest_url": "https://media.kgl.aqs.test/signed/tok/master.m3u8", "expires_at": "2099-01-01T00:00:00Z"})
 
 	if err := runErr("storage", "encode", "photos/clip.mp4", "--max-height", "900"); err == nil {
 		t.Fatal("invalid --max-height accepted")
@@ -642,7 +642,7 @@ func TestStorageEncodeWaitsForJob(t *testing.T) {
 	if err := json.Unmarshal([]byte(env.out.String()), &out); err != nil {
 		t.Fatalf("stdout is not pure JSON: %v\n%s", err, env.out.String())
 	}
-	if out["playback"].(map[string]any)["player_url"] != "https://media.kgl.hubfly.test/player/tok" {
+	if out["playback"].(map[string]any)["player_url"] != "https://media.kgl.aqs.test/player/tok" {
 		t.Fatalf("out = %v", out)
 	}
 }
@@ -790,7 +790,7 @@ func TestTransferDownloadResumesAfterCut(t *testing.T) {
 
 func TestTransferDownloadResumesPartialFromEarlierRun(t *testing.T) {
 	setupTransferTest(t)
-	body := bytes.Repeat([]byte("hubfly"), 5000)
+	body := bytes.Repeat([]byte("aqs"), 5000)
 	server, ranges := flakyObjectServer(t, body, 0, true)
 	dest := filepath.Join(t.TempDir(), "object.bin")
 	partial := transferPartialPath(dest)
