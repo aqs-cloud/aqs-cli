@@ -11,7 +11,7 @@ import (
 	"text/tabwriter"
 )
 
-// Global projects (`gpj_<uuid>`): one project across every region. Hubfly
+// Global projects (`gpj_<uuid>`): one project across every region. AQS Cloud
 // space keeps a hidden regional "child" project per (region, type) and
 // creates it on demand (POST .../children/ensure); resources use the child's
 // id with the usual product endpoints. Children never appear in
@@ -176,7 +176,7 @@ func globalProjectAPIError(err error) error {
 	}
 	switch apiErr.Code {
 	case "GLOBAL_PROJECT_SCOPED_TOKEN":
-		return fmt.Errorf("%w\nGlobal projects need a full account token: run `hubfly login` instead of using a scoped or machine token", err)
+		return fmt.Errorf("%w\nGlobal projects need a full account token: run `aqs login` instead of using a scoped or machine token", err)
 	case "GLOBAL_PROJECTS_UNAVAILABLE":
 		return fmt.Errorf("%w\nGlobal projects are not available for this account yet", err)
 	}
@@ -318,12 +318,12 @@ func bindGlobalDeployProject(token string, cfg *deployConfigFile, opts deployOpt
 }
 
 // ---------------------------------------------------------------------------
-// hubfly project list / get
+// aqs project list / get
 // ---------------------------------------------------------------------------
 
-const projectListUsage = "hubfly project list [--org <id|slug>] [--json]"
+const projectListUsage = "aqs project list [--org <id|slug>] [--json]"
 
-// projectListEntry is one `hubfly project list --json` item: the classic
+// projectListEntry is one `aqs project list --json` item: the classic
 // project fields plus kind ("classic" or "global") and regions. Global
 // entries are the Dashboard's GlobalProjectSummary, which carries both.
 type projectListEntry struct {
@@ -415,7 +415,7 @@ func globalProjectRegionNames(g globalProjectSummary) string {
 	return strings.Join(names, ", ")
 }
 
-const projectGetUsage = "hubfly project get <project> [--json]"
+const projectGetUsage = "aqs project get <project> [--json]"
 
 func projectGetFlow(args []string) error {
 	fs := newProjectFlags("get")
@@ -509,7 +509,7 @@ func printGlobalProjectSummary(g globalProjectSummary) error {
 	if err := tw.Flush(); err != nil {
 		return err
 	}
-	_, _ = fmt.Fprintf(rtOut, "\nDeploy a Cell: hubfly deploy --project %s --region <region>\n", g.ID)
+	_, _ = fmt.Fprintf(rtOut, "\nDeploy a Cell: aqs deploy --project %s --region <region>\n", g.ID)
 	return nil
 }
 

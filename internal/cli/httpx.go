@@ -1,6 +1,6 @@
 package cli
 
-// Shared HTTP layer for every HubFly API call: per-request timeouts, retries
+// Shared HTTP layer for every AQS Cloud API call: per-request timeouts, retries
 // with jittered exponential backoff for idempotent requests, Ctrl-C
 // cancellation through one root context, proxy support and human error
 // messages (with a --json error shape for scripts).
@@ -80,19 +80,19 @@ func loadHTTPSettingsFromEnv() {
 	httpSettingsOnce.Do(func() {
 		httpSettingsMu.Lock()
 		defer httpSettingsMu.Unlock()
-		if raw := strings.TrimSpace(os.Getenv("HUBFLY_TIMEOUT")); raw != "" {
+		if raw := strings.TrimSpace(os.Getenv("AQS_TIMEOUT")); raw != "" {
 			if d, err := parseTimeoutValue(raw); err == nil {
 				timeoutOverride = d
 			} else {
-				fmt.Fprintf(os.Stderr, "Warning: ignoring HUBFLY_TIMEOUT=%q: %v\n", raw, err)
+				fmt.Fprintf(os.Stderr, "Warning: ignoring AQS_TIMEOUT=%q: %v\n", raw, err)
 			}
 		}
-		if raw := strings.TrimSpace(os.Getenv("HUBFLY_MAX_RETRIES")); raw != "" {
+		if raw := strings.TrimSpace(os.Getenv("AQS_MAX_RETRIES")); raw != "" {
 			if n, err := strconv.Atoi(raw); err == nil && n >= 0 && n <= 10 {
 				maxAttempts = n + 1
 			}
 		}
-		if isTruthy(os.Getenv("HUBFLY_JSON_ERRORS")) {
+		if isTruthy(os.Getenv("AQS_JSON_ERRORS")) {
 			jsonErrorOutput = true
 		}
 	})
@@ -127,7 +127,7 @@ func parseTimeoutValue(raw string) (time.Duration, error) {
 
 // RequestTimeout returns the timeout for one request attempt. def is the
 // call's built-in timeout (<= 0 means DefaultRequestTimeout). A --timeout /
-// HUBFLY_TIMEOUT override replaces the default and raises longer built-in
+// AQS_TIMEOUT override replaces the default and raises longer built-in
 // limits only when it is longer.
 func RequestTimeout(def time.Duration) time.Duration {
 	loadHTTPSettingsFromEnv()
@@ -459,7 +459,7 @@ func (e *requestError) Error() string {
 	case errors.Is(e.Err, context.Canceled):
 		return "request cancelled"
 	case errors.Is(e.Err, context.DeadlineExceeded) || (errors.As(e.Err, &netErr) && netErr.Timeout()):
-		return fmt.Sprintf("request to %s timed out after %s (raise it with --timeout or HUBFLY_TIMEOUT)", host, e.Timeout.Round(time.Second))
+		return fmt.Sprintf("request to %s timed out after %s (raise it with --timeout or AQS_TIMEOUT)", host, e.Timeout.Round(time.Second))
 	}
 	cause := e.Err.Error()
 	var urlErr *url.Error
@@ -547,7 +547,7 @@ type RequestOptions struct {
 	// Context is the parent context (default RootContext()).
 	Context context.Context
 	// Timeout is the per-attempt timeout (default DefaultRequestTimeout,
-	// adjusted by --timeout/HUBFLY_TIMEOUT through RequestTimeout).
+	// adjusted by --timeout/AQS_TIMEOUT through RequestTimeout).
 	Timeout time.Duration
 	// IdempotencyKey, when set, is sent as Idempotency-Key and makes a
 	// POST/PATCH retryable. Only for endpoints that dedupe on it.
@@ -558,7 +558,7 @@ type RequestOptions struct {
 	NoRetry bool
 }
 
-// DoJSON performs one HubFly API JSON request with the shared timeout,
+// DoJSON performs one AQS Cloud API JSON request with the shared timeout,
 // retry, auth and error handling; out receives the decoded payload (the
 // {ok,data} envelope is unwrapped). Non-2xx responses return *apiError.
 func DoJSON(method, rawURL, token string, body, out any, opts RequestOptions) error {
@@ -652,8 +652,8 @@ func doJSONAttempt(parent context.Context, method, rawURL, token string, request
 	if token != "" {
 		req.Header.Set("Authorization", "Bearer "+token)
 	}
-	if subaccount := strings.TrimSpace(os.Getenv("HUBFLY_SUBACCOUNT")); subaccount != "" {
-		req.Header.Set("X-HubFly-Subaccount", subaccount)
+	if subaccount := strings.TrimSpace(os.Getenv("AQS_SUBACCOUNT")); subaccount != "" {
+		req.Header.Set("X-AQS Cloud-Subaccount", subaccount)
 	}
 	if requestBytes != nil {
 		req.Header.Set("Content-Type", "application/json")
@@ -782,16 +782,16 @@ func ErrorHint(err error) string {
 		code := strings.ToUpper(apiErr.Code)
 		switch {
 		case apiErr.Status == http.StatusUnauthorized || code == "UNAUTHORIZED" || code == "TOKEN_EXPIRED" || code == "SESSION_EXPIRED":
-			if strings.TrimSpace(os.Getenv("HUBFLY_TOKEN")) != "" {
-				return "The token in HUBFLY_TOKEN is expired or revoked. Create a new one at " + cliAuthURL + " and update the variable."
+			if strings.TrimSpace(os.Getenv("AQS_TOKEN")) != "" {
+				return "The token in AQS_TOKEN is expired or revoked. Create a new one at " + cliAuthURL + " and update the variable."
 			}
-			return "Your session has expired or was revoked. Run `hubfly login` to sign in again."
+			return "Your session has expired or was revoked. Run `aqs login` to sign in again."
 		case apiErr.Status == http.StatusPaymentRequired || strings.Contains(code, "BALANCE") || strings.Contains(code, "PAYMENT"):
-			return "Your balance is too low for this. Add funds at https://dashboard.hubfly.space/billing, then retry."
+			return "Your balance is too low for this. Add funds at https://dashboard.aqscloud.online/billing, then retry."
 		case apiErr.Status == http.StatusForbidden:
 			return "You do not have permission for this. Check the organization (--org) and that your role allows the action."
 		case apiErr.Status == http.StatusNotFound:
-			return "Not found. Check the name or ID and the organization it belongs to (`hubfly projects`, --org)."
+			return "Not found. Check the name or ID and the organization it belongs to (`aqs projects`, --org)."
 		case apiErr.Status == http.StatusConflict:
 			return "This conflicts with the resource's current state, often another operation still running. Wait for it to finish, then retry."
 		case apiErr.Status == http.StatusTooManyRequests:
@@ -802,9 +802,9 @@ func ErrorHint(err error) string {
 				id = apiErr.RequestID
 			}
 			if id != "" {
-				return "HubFly had a server-side problem. Retry in a moment; if it keeps failing, contact support and quote request id " + id + "."
+				return "AQS Cloud had a server-side problem. Retry in a moment; if it keeps failing, contact support and quote request id " + id + "."
 			}
-			return "HubFly had a server-side problem. Retry in a moment; if it keeps failing, contact support."
+			return "AQS Cloud had a server-side problem. Retry in a moment; if it keeps failing, contact support."
 		}
 		return ""
 	}
@@ -817,7 +817,7 @@ func ErrorHint(err error) string {
 		if errors.As(reqErr.Err, &netErr) && netErr.Timeout() {
 			return ""
 		}
-		return "Check your internet connection and proxy settings (HTTPS_PROXY, NO_PROXY). Run `hubfly doctor` to diagnose."
+		return "Check your internet connection and proxy settings (HTTPS_PROXY, NO_PROXY). Run `aqs doctor` to diagnose."
 	}
 	return ""
 }
@@ -927,7 +927,7 @@ func configureGlobalFlags(args []string) ([]string, error) {
 		switch {
 		case arg == "--timeout":
 			if index+1 >= len(args) {
-				return nil, errors.New("usage: hubfly --timeout <duration> <command> (e.g. --timeout 90s)")
+				return nil, errors.New("usage: aqs --timeout <duration> <command> (e.g. --timeout 90s)")
 			}
 			d, err := parseTimeoutValue(args[index+1])
 			if err != nil {

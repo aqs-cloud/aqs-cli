@@ -321,7 +321,7 @@ func TestDeployGlobalProjectScopedTokenHint(t *testing.T) {
 	env.dash.on("GET", "/api/v1/global-projects/"+gpTestID, pmAPIError(http.StatusForbidden, "GLOBAL_PROJECT_SCOPED_TOKEN", "Scoped tokens can't use global projects."))
 	cfg := deployConfigFile{}
 	err := ensureDeployProjectBinding("hf_test_token", t.TempDir(), &cfg, deployOptions{Project: gpTestID, Region: "eu1"})
-	if err == nil || !strings.Contains(err.Error(), "hubfly login") {
+	if err == nil || !strings.Contains(err.Error(), "aqs login") {
 		t.Fatalf("err = %v", err)
 	}
 }

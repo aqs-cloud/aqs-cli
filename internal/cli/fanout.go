@@ -59,7 +59,7 @@ func runPool(count, workers int, fn func(index int) error) []error {
 
 // fanOut is runPool for read-only lookups: an item answered with 429 pauses
 // the whole pool for a short backoff and is retried once. Each request keeps
-// its own timeout (--timeout / HUBFLY_TIMEOUT through RequestTimeout).
+// its own timeout (--timeout / AQS_TIMEOUT through RequestTimeout).
 func fanOut(count int, fn func(index int) error) []error {
 	ctx := RootContext()
 	var mu sync.Mutex
