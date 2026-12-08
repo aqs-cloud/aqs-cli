@@ -653,7 +653,7 @@ func doJSONAttempt(parent context.Context, method, rawURL, token string, request
 		req.Header.Set("Authorization", "Bearer "+token)
 	}
 	if subaccount := strings.TrimSpace(os.Getenv("AQS_SUBACCOUNT")); subaccount != "" {
-		req.Header.Set("X-AQS Cloud-Subaccount", subaccount)
+		req.Header.Set("X-AQS-Subaccount", subaccount)
 	}
 	if requestBytes != nil {
 		req.Header.Set("Content-Type", "application/json")
