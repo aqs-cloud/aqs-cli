@@ -380,3 +380,47 @@ func streamPrintJSON(value any) error {
 	}
 	return rtPrintJSON(redactStreamSecrets(generic))
 }
+
+// productOffCodes are the API error codes the Dashboard answers when a
+// product is switched off (on AQS Cloud: streams, mail, VPN, Web Analytics).
+// MANAGED_SERVICES_UNAVAILABLE is the 503 of a Dashboard without the Managed
+// Streams schema.
+var productOffCodes = map[string]bool{
+	"VPN_UNAVAILABLE":              true,
+	"ANALYTICS_UNAVAILABLE":        true,
+	"REGION_PRODUCT_UNAVAILABLE":   true,
+	"MANAGED_SERVICES_UNAVAILABLE": true,
+}
+
+// productNotAvailable is the error shown when product is switched off.
+func productNotAvailable(product string) error {
+	return fmt.Errorf("%s is not available on AQS Cloud yet", product)
+}
+
+// asProductOff turns the API's "product is switched off" errors into one
+// plain message (without the generic 404/409/5xx hints); other errors pass.
+func asProductOff(product string, err error) error {
+	var apiErr *apiError
+	if err != nil && errors.As(err, &apiErr) && productOffCodes[strings.ToUpper(apiErr.Code)] {
+		return productNotAvailable(product)
+	}
+	return err
+}
+
+// regionsOfferProduct reports whether any region turns product on
+// (GET /api/v1/regions, products.<name>). It answers true when it cannot
+// tell, so a failed lookup never hides a working product.
+func regionsOfferProduct(token, product string) bool {
+	var regions []struct {
+		Products map[string]bool `json:"products"`
+	}
+	if err := doJSONRequest(http.MethodGet, apiHost+"/api/v1/regions", token, nil, &regions); err != nil || len(regions) == 0 {
+		return true
+	}
+	for _, region := range regions {
+		if on, known := region.Products[product]; !known || on {
+			return true
+		}
+	}
+	return false
+}
