@@ -20,8 +20,10 @@ import (
 )
 
 const (
-	builderRepoOwner = "aqs-cloud"
-	builderRepoName  = "aqs-builder"
+	// AQS uses the Hubfly Builder releases (the same binary the AQS Cells
+	// region runs with BUILDER_BRAND_SLUG=aqs); there is no aqs-builder repo.
+	builderRepoOwner = "hubfly-space"
+	builderRepoName  = "hubfly-builder"
 )
 
 type builderInstallState struct {
@@ -1586,17 +1588,17 @@ func localBuilderVersion(targetPath string) (string, error) {
 
 func builderBinaryCandidates() []string {
 	if runtime.GOOS == "windows" {
-		return []string{"aqs-builder.exe", "aqs-builder"}
+		return []string{"hubfly-builder.exe", "hubfly-builder", "aqs-builder.exe", "aqs-builder"}
 	}
-	return []string{"aqs-builder", "aqs-builder.exe"}
+	return []string{"hubfly-builder", "aqs-builder", "hubfly-builder.exe", "aqs-builder.exe"}
 }
 
 func expectedBuilderAssetName(goos, goarch string) (string, error) {
 	switch goos {
 	case "linux", "darwin":
-		return fmt.Sprintf("aqs-builder_%s_%s.tar.gz", goos, goarch), nil
+		return fmt.Sprintf("%s_%s_%s.tar.gz", builderRepoName, goos, goarch), nil
 	case "windows":
-		return fmt.Sprintf("aqs-builder_%s_%s.zip", goos, goarch), nil
+		return fmt.Sprintf("%s_%s_%s.zip", builderRepoName, goos, goarch), nil
 	default:
 		return "", fmt.Errorf(
 			"aqs-builder releases do not publish binaries for %s/%s. Supported OS families are linux, darwin, and windows",
