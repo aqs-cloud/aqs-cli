@@ -144,7 +144,7 @@ func init() {
 			Usage: `  aqs stream bindings [list] <server> [--json]
   aqs stream bindings create <server> --to <project> [--playback-key <key>] [--channel <channel>]
                                 [--client-prefix none|NEXT_PUBLIC_|VITE_|PUBLIC_]
-                                (writes AQS_STREAM_URL and the playback key into the project's variables)
+                                (writes HUBFLY_STREAM_URL and the playback key into the project's variables)
   aqs stream bindings delete <server> <binding> [--remove-variables] [--yes]`,
 		},
 	}
