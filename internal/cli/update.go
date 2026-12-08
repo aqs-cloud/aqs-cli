@@ -139,6 +139,9 @@ func fetchLatestReleaseForRepo(owner, repo string) (githubRelease, error) {
 		if resp.StatusCode == http.StatusForbidden && resp.Header.Get("X-RateLimit-Remaining") == "0" {
 			return rel, errors.New("GitHub API rate limit reached; try again later")
 		}
+		if resp.StatusCode == http.StatusNotFound {
+			return rel, fmt.Errorf("no published release of %s/%s on GitHub yet", owner, repo)
+		}
 		return rel, fmt.Errorf("github API returned %d: %s", resp.StatusCode, strings.TrimSpace(string(body)))
 	}
 
