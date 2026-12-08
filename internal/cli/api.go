@@ -198,11 +198,12 @@ func patchProjectContainerConfig(
 }
 
 func removeProjectContainer(token, projectID, containerID string) error {
+	// The engine serves this route on DELETE only (POST answers 405).
 	return doJSONRequest(
-		http.MethodPost,
+		http.MethodDelete,
 		apiHost+"/api/v1/projects/"+projectID+"/containers/"+containerID+"/remove",
 		token,
-		map[string]any{},
+		nil,
 		nil,
 	)
 }
@@ -357,10 +358,10 @@ func resizeProjectBox(token, projectID, boxID string, req BoxResizeInput) error 
 
 func removeProjectBox(token, projectID, boxID string) error {
 	return doJSONRequest(
-		http.MethodPost,
+		http.MethodDelete,
 		apiHost+"/api/v1/projects/"+projectID+"/boxes/"+boxID+"/delete",
 		token,
-		map[string]any{},
+		nil,
 		nil,
 	)
 }
@@ -641,10 +642,10 @@ func createBoxPortMapping(token, projectID string, req BoxPortMappingInput) (*Bo
 
 func deleteBoxPortMapping(token, projectID, mappingID string) error {
 	return doJSONRequest(
-		http.MethodPost,
+		http.MethodDelete,
 		apiHost+"/api/v1/projects/"+projectID+"/box-port-mappings/"+mappingID+"/delete",
 		token,
-		map[string]any{},
+		nil,
 		nil,
 	)
 }
