@@ -50,6 +50,10 @@ func printAnalyticsUsage() {
 }
 
 func runAnalyticsGroup(args []string) error {
+	return asProductOff("Web Analytics", runAnalyticsCommand(args))
+}
+
+func runAnalyticsCommand(args []string) error {
 	if len(args) == 0 || args[0] == "help" || args[0] == "--help" || args[0] == "-h" {
 		printAnalyticsUsage()
 		return nil
@@ -360,7 +364,7 @@ func analyticsSitesListFlow(args []string) error {
 }
 
 func analyticsSourceLabel(source string) string {
-	if source == "aqs_route" {
+	if source == "hubfly_route" {
 		return "aqs"
 	}
 	return valueOrDash(source)
@@ -415,7 +419,7 @@ func printAnalyticsSite(site analyticsSite) {
 		domains += " (and subdomains)"
 	}
 	row("Domains:", domains)
-	if site.Source == "aqs_route" {
+	if site.Source == "hubfly_route" {
 		inject := "no (add the snippet yourself)"
 		if site.InjectEnabled {
 			inject = "yes"
@@ -827,7 +831,7 @@ func analyticsSitesEnableFlow(args []string) error {
 		siteName = domain
 	}
 	body := map[string]any{
-		"name": siteName, "source": "aqs_route", "domain": domain,
+		"name": siteName, "source": "hubfly_route", "domain": domain,
 		"routeType": chosen.route.RouteType, "routeId": chosen.route.RouteID, "injectEnabled": !*noInject,
 	}
 	site, err := createAnalyticsSite(token, chosen.project.ID, body)
