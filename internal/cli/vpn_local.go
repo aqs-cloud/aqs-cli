@@ -12,10 +12,10 @@ import (
 )
 
 // `aqs vpn up|down|status|doctor`: this machine. The work is done by the
-// local agent (`aqs-vpn`); the CLI mints a short single-use key and hands
+// local agent (`hubfly-vpn`); the CLI mints a short single-use key and hands
 // it over, with sudo when not root.
 
-const vpnAgentBinary = "aqs-vpn"
+const vpnAgentBinary = "hubfly-vpn"
 
 // vpnUpKeySeconds is how long the key minted by `aqs vpn up` lives.
 const vpnUpKeySeconds = 300
@@ -135,7 +135,7 @@ func vpnInstallAgent(network vpnNetwork, created vpnCreatedKey, yes bool) error 
 	return nil
 }
 
-// vpnAgentFlow runs `aqs-vpn down|status|doctor`.
+// vpnAgentFlow runs `hubfly-vpn down|status|doctor`.
 func vpnAgentFlow(command string, args []string) error {
 	usage := "aqs vpn " + command
 	fs, _ := newVPNFlags(command)
@@ -167,7 +167,7 @@ func vpnAgentFlow(command string, args []string) error {
 		return nil
 	}
 	// status and doctor only read: try as this user first (members of the
-	// aqs-vpn group may), then through sudo.
+	// hubfly-vpn group may), then through sudo.
 	var out, errOut bytes.Buffer
 	runErr := vpnAgentRun(binary, agentArgs, &out, &errOut)
 	if runErr != nil && !vpnIsRoot() {
