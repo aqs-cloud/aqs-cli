@@ -34,6 +34,19 @@ func projectsFlow(orgFilter string) error {
 		}
 	}
 
+	if !isInteractiveShell() {
+		// No terminal (scripts, CI, pipes): print the list instead of the TUI.
+		projects, err := fetchProjectsWithOrg(token, orgID)
+		if err != nil {
+			return err
+		}
+		if len(projects) == 0 {
+			fmt.Println("No projects found.")
+			return nil
+		}
+		printProjectsTable(projects)
+		return nil
+	}
 	return runProjectsTUI(token, orgID)
 }
 
