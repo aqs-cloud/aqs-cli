@@ -5,6 +5,7 @@ import (
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"os"
 	"strings"
 	"testing"
 )
@@ -154,7 +155,7 @@ func TestVMAPIOperations(t *testing.T) {
 			w.WriteHeader(http.StatusOK)
 			_, _ = w.Write([]byte(`{"success": true}`))
 
-		case r.Method == "POST" && strings.HasSuffix(r.URL.Path, "/boxes/box-123/delete"):
+		case r.Method == "DELETE" && strings.HasSuffix(r.URL.Path, "/boxes/box-123/delete"):
 			w.WriteHeader(http.StatusOK)
 			_, _ = w.Write([]byte(`{"success": true}`))
 
@@ -204,7 +205,7 @@ func TestVMAPIOperations(t *testing.T) {
 				BindIP:    "198.51.100.1",
 			})
 
-		case r.Method == "POST" && strings.HasSuffix(r.URL.Path, "/box-port-mappings/map-1/delete"):
+		case r.Method == "DELETE" && strings.HasSuffix(r.URL.Path, "/box-port-mappings/map-1/delete"):
 			w.WriteHeader(http.StatusOK)
 			_, _ = w.Write([]byte(`{"success": true}`))
 
@@ -309,5 +310,28 @@ func TestVMAPIOperations(t *testing.T) {
 	err = deleteBoxPortMapping("test-token", "proj-1", "map-1")
 	if err != nil {
 		t.Fatalf("deleteBoxPortMapping failed: %v", err)
+	}
+}
+
+func TestReadVMSSHKey(t *testing.T) {
+	const pub = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIExample user@host"
+	if got, err := readVMSSHKey(" " + pub + " "); err != nil || got != pub {
+		t.Fatalf("inline key: %q %v", got, err)
+	}
+	dir := t.TempDir()
+	file := dir + "/id.pub"
+	if err := os.WriteFile(file, []byte(pub+"\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if got, err := readVMSSHKey(file); err != nil || got != pub {
+		t.Fatalf("file key: %q %v", got, err)
+	}
+	private := dir + "/id"
+	_ = os.WriteFile(private, []byte("-----BEGIN OPENSSH PRIVATE KEY-----\n"), 0o600)
+	if _, err := readVMSSHKey(private); err == nil || !strings.Contains(err.Error(), "private key") {
+		t.Fatalf("private key accepted: %v", err)
+	}
+	if err := runVMGroup([]string{"create", "box1", "--image", "img"}); err == nil || !strings.Contains(err.Error(), "--ssh-key") {
+		t.Fatalf("create without a key: %v", err)
 	}
 }
