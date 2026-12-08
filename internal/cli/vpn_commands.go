@@ -75,6 +75,10 @@ func printVPNUsage() {
 }
 
 func runVPNGroup(args []string) error {
+	return asProductOff("VPN", runVPNCommand(args))
+}
+
+func runVPNCommand(args []string) error {
 	if len(args) == 0 || args[0] == "help" || args[0] == "--help" || args[0] == "-h" {
 		printVPNUsage()
 		return nil
