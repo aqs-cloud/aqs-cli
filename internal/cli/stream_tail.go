@@ -18,14 +18,14 @@ import (
 )
 
 // `aqs stream tail`: the studio socket (aqs-stream docs/STUDIO.md).
-// The CLI mints a studio token with origin "aqs-cli", dials
+// The CLI mints a studio token with origin "hubfly-cli", dials
 // wss://<host>/v1/studio without an Origin header and sends the token in the
 // first frame (never in the URL). It prints events, live state changes and,
 // with --meters, audio levels; it reconnects with a fresh token.
 
 const (
 	streamStudioPath         = "/v1/studio"
-	streamStudioOrigin       = "aqs-cli"
+	streamStudioOrigin       = "hubfly-cli"
 	streamTailPingInterval   = 25 * time.Second
 	streamTailIdleTimeout    = 75 * time.Second
 	streamTailMaxAuthFails   = 3
@@ -177,7 +177,7 @@ func (t *streamTail) session(ctx context.Context, token streamStudioToken) (bool
 	if strings.TrimSpace(token.Token) == "" {
 		return false, realtimeTailFatal{errors.New("the Dashboard returned an empty studio token")}
 	}
-	// No Origin header: the token's orn is "aqs-cli" (STUDIO.md).
+	// No Origin header: the token's orn is "hubfly-cli" (STUDIO.md).
 	dialer := gws.Dialer{HandshakeTimeout: realtimeTailDialTimeout, Proxy: http.ProxyFromEnvironment}
 	dialCtx, cancelDial := context.WithTimeout(ctx, realtimeTailDialTimeout)
 	conn, response, err := dialer.DialContext(dialCtx, target, nil)
