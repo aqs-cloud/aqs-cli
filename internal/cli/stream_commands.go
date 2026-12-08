@@ -90,6 +90,10 @@ func printStreamUsage() {
 }
 
 func runStreamGroup(args []string) error {
+	return asProductOff("Managed Streams", runStreamCommand(args))
+}
+
+func runStreamCommand(args []string) error {
 	if len(args) == 0 || args[0] == "help" || args[0] == "--help" || args[0] == "-h" {
 		printStreamUsage()
 		return nil
