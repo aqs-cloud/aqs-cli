@@ -614,3 +614,19 @@ func TestStreamSchedulesCreateUsesTheServerTimeZone(t *testing.T) {
 		t.Fatalf("schedule body = %+v\nwant %v", requests, want)
 	}
 }
+
+func TestAsProductOff(t *testing.T) {
+	for _, code := range []string{"VPN_UNAVAILABLE", "ANALYTICS_UNAVAILABLE", "REGION_PRODUCT_UNAVAILABLE", "MANAGED_SERVICES_UNAVAILABLE"} {
+		err := asProductOff("Managed Streams", &apiError{Status: 503, Code: code, Message: "x"})
+		if err == nil || err.Error() != "Managed Streams is not available on AQS Cloud yet" {
+			t.Fatalf("%s: %v", code, err)
+		}
+	}
+	other := &apiError{Status: 404, Code: "NOT_FOUND", Message: "x"}
+	if err := asProductOff("Mail", other); err != other {
+		t.Fatalf("other errors must pass unchanged, got %v", err)
+	}
+	if asProductOff("Mail", nil) != nil {
+		t.Fatal("nil must stay nil")
+	}
+}
