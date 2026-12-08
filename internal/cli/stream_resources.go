@@ -669,7 +669,7 @@ func writeStreamOnce(def *streamResource, target streamTarget, result map[string
 		}
 		_, _ = fmt.Fprintf(rtOut, "\nSecret (shown only now, store it safely):\n  %s\n", secret)
 		if def.Name == "webhooks" {
-			_, _ = fmt.Fprintln(rtOut, "Verify the AQS Cloud-Signature header of every delivery with it.")
+			_, _ = fmt.Fprintln(rtOut, "Verify the HubFly-Signature header of every delivery with it.")
 		} else {
 			_, _ = fmt.Fprintln(rtOut, "Sign viewer tokens on your backend with it (SDK signPlaybackToken).")
 		}
