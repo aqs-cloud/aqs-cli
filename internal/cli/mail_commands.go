@@ -150,6 +150,10 @@ func submitMailTest(token, projectID string, body map[string]any, key string) (m
 // ---------------------------------------------------------------------------
 
 func runMailGroup(args []string) error {
+	return asProductOff("Mail", runMailCommand(args))
+}
+
+func runMailCommand(args []string) error {
 	if len(args) == 0 || isHelpArg(args[0]) {
 		_, _ = fmt.Fprintln(rtOut, mailUsageText)
 		return nil
@@ -221,6 +225,9 @@ func pickMailProject(token string, projects []project, ref string) (mailTarget, 
 	}
 	switch len(mail) {
 	case 0:
+		if !regionsOfferProduct(token, "mail") {
+			return mailTarget{}, productNotAvailable("Mail")
+		}
 		return mailTarget{}, errors.New("no Mail project found; create one in the Dashboard (Mail), then run this again")
 	case 1:
 		return mailTarget{token: token, project: mail[0]}, nil
