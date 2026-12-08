@@ -30,12 +30,15 @@ import (
 // token in the first frame (never in the URL).
 
 const (
-	realtimeInspectPath      = "/aqs/v1/inspect"
-	realtimeTailDialTimeout  = 10 * time.Second
-	realtimeTailReadyTimeout = 10 * time.Second
-	realtimeTailPingInterval = 25 * time.Second
-	realtimeTailIdleTimeout  = 75 * time.Second
-	realtimeTailMaxAuthFails = 3
+	realtimeInspectPath = "/aqs/v1/inspect"
+	// realtimeLegacyInspectPath is what the Dashboard returns for realtime
+	// images older than 1-p4 (before the /aqs/v1 aliases).
+	realtimeLegacyInspectPath = "/hubfly/v1/inspect"
+	realtimeTailDialTimeout   = 10 * time.Second
+	realtimeTailReadyTimeout  = 10 * time.Second
+	realtimeTailPingInterval  = 25 * time.Second
+	realtimeTailIdleTimeout   = 75 * time.Second
+	realtimeTailMaxAuthFails  = 3
 )
 
 // Inspector close codes (WIRE.md).
@@ -113,7 +116,8 @@ func isLoopbackHost(host string) bool {
 	return ip != nil && ip.IsLoopback()
 }
 
-// validateInspectorURL accepts wss://<host>/aqs/v1/inspect (ws:// only for
+// validateInspectorURL accepts wss://<host>/aqs/v1/inspect (or
+// /hubfly/v1/inspect on images before 1-p4; ws:// only for
 // loopback hosts) and drops any query: the token never goes in the URL.
 func validateInspectorURL(raw string) (string, error) {
 	parsed, err := url.Parse(strings.TrimSpace(raw))
@@ -129,7 +133,7 @@ func validateInspectorURL(raw string) (string, error) {
 	default:
 		return "", fmt.Errorf("the Dashboard returned an inspector URL with scheme %q", parsed.Scheme)
 	}
-	if parsed.Path != realtimeInspectPath {
+	if parsed.Path != realtimeInspectPath && parsed.Path != realtimeLegacyInspectPath {
 		return "", fmt.Errorf("unexpected inspector path %q", parsed.Path)
 	}
 	parsed.RawQuery = ""
