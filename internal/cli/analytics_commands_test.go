@@ -19,13 +19,13 @@ func waTestSite(id, publicID, projectID, name, domain, source string) map[string
 		"id": id, "publicId": publicID, "projectId": projectID, "regionId": "r-kgl", "name": name,
 		"primaryDomain": domain, "domains": []string{domain}, "includeSubdomains": false,
 		"timezone": "Africa/Kigali", "currency": "USD", "retentionDays": 30, "identityMode": "cookieless",
-		"source": source, "route": nil, "injectEnabled": source == "aqs_route", "injectExcludePaths": []string{},
+		"source": source, "route": nil, "injectEnabled": source == "hubfly_route", "injectExcludePaths": []string{},
 		"proxy": map[string]any{"status": "none", "error": nil, "syncedAt": nil}, "state": "active",
 		"sync": map[string]any{"status": "synced", "error": nil, "syncedAt": "2026-10-29T08:00:00Z"},
 		"install": map[string]any{
 			"scriptUrl":    "https://hfa.kgl.aqs.test/s/" + publicID + ".js",
 			"snippet":      `<script defer src="https://hfa.kgl.aqs.test/s/` + publicID + `.js"></script>`,
-			"eventsApiUrl": "https://hfa.kgl.aqs.test/api/v1/events", "autoInjected": source == "aqs_route",
+			"eventsApiUrl": "https://hfa.kgl.aqs.test/api/v1/events", "autoInjected": source == "hubfly_route",
 		},
 		"lastEventAt": nil, "dbBytes": 2048, "historyBytesOver30d": 0, "movedAt": nil, "previousRegionId": nil,
 		"createdAt": "2026-10-29T08:00:00Z", "updatedAt": "2026-10-29T08:00:00Z",
@@ -57,7 +57,7 @@ func setupAnalyticsTest(t *testing.T) rtTestEnv {
 		},
 		"page": 1, "pageCount": 1,
 	})
-	env.dash.ok("GET", waTestWeb, waTestOverview("p-web", "cell", waTestSite("as_app", "hfa_app0000000000000", "p-web", "App", "app.example.com", "aqs_route")))
+	env.dash.ok("GET", waTestWeb, waTestOverview("p-web", "cell", waTestSite("as_app", "hfa_app0000000000000", "p-web", "App", "app.example.com", "hubfly_route")))
 	env.dash.ok("GET", waTestStandard, waTestOverview("p-an", "analytics", waTestSite("as_docs", "hfa_docs000000000000", "p-an", "Docs", "docs.example.com", "external")))
 	return env
 }
@@ -200,10 +200,10 @@ func TestAnalyticsSitesCreateNewProject(t *testing.T) {
 func TestAnalyticsSitesEnableOnAqsRoute(t *testing.T) {
 	env := setupAnalyticsTest(t)
 	env.dash.ok("GET", waTestWeb+"/routes", []map[string]any{
-		{"routeType": "container_endpoint", "routeId": "ep_1", "hostname": "app.example.com", "label": "app", "source": "aqs", "siteId": "as_app"},
+		{"routeType": "container_endpoint", "routeId": "ep_1", "hostname": "app.example.com", "label": "app", "source": "hubfly", "siteId": "as_app"},
 		{"routeType": "custom_domain", "routeId": "cd_7", "hostname": "shop.example.com", "label": "shop", "source": "custom", "siteId": nil},
 	})
-	created := waTestSite("as_shop", "hfa_shop000000000000", "p-web", "shop.example.com", "shop.example.com", "aqs_route")
+	created := waTestSite("as_shop", "hfa_shop000000000000", "p-web", "shop.example.com", "shop.example.com", "hubfly_route")
 	env.dash.ok("POST", waTestWeb+"/sites/create", created)
 
 	mustRun(t, "analytics", "sites", "enable", "--domain", "shop.example.com")
@@ -212,7 +212,7 @@ func TestAnalyticsSitesEnableOnAqsRoute(t *testing.T) {
 		t.Fatalf("create requests = %d", len(requests))
 	}
 	body := requests[0].Body
-	if body["source"] != "aqs_route" || body["routeType"] != "custom_domain" || body["routeId"] != "cd_7" || body["injectEnabled"] != true || body["domain"] != "shop.example.com" {
+	if body["source"] != "hubfly_route" || body["routeType"] != "custom_domain" || body["routeId"] != "cd_7" || body["injectEnabled"] != true || body["domain"] != "shop.example.com" {
 		t.Fatalf("enable body = %v", body)
 	}
 	if !strings.Contains(env.out.String(), "nothing to install") {
