@@ -366,12 +366,13 @@ func TestValidateInspectorURL(t *testing.T) {
 	cases := []struct {
 		in, want, err string
 	}{
-		{in: "wss://chat.rt.aqs.app/aqs/v1/inspect", want: "wss://chat.rt.aqs.app/aqs/v1/inspect"},
-		{in: "wss://chat.rt.aqs.app/aqs/v1/inspect?token=x#frag", want: "wss://chat.rt.aqs.app/aqs/v1/inspect"},
+		{in: "wss://chat.rt.rw1.aqscloud.online/aqs/v1/inspect", want: "wss://chat.rt.rw1.aqscloud.online/aqs/v1/inspect"},
+		{in: "wss://chat.rt.rw1.aqscloud.online/aqs/v1/inspect?token=x#frag", want: "wss://chat.rt.rw1.aqscloud.online/aqs/v1/inspect"},
 		{in: "ws://127.0.0.1:9999/aqs/v1/inspect", want: "ws://127.0.0.1:9999/aqs/v1/inspect"},
-		{in: "ws://chat.rt.aqs.app/aqs/v1/inspect", err: "unencrypted"},
-		{in: "https://chat.rt.aqs.app/aqs/v1/inspect", err: "scheme"},
-		{in: "wss://chat.rt.aqs.app/app/key", err: "path"},
+		{in: "ws://chat.rt.rw1.aqscloud.online/aqs/v1/inspect", err: "unencrypted"},
+		{in: "https://chat.rt.rw1.aqscloud.online/aqs/v1/inspect", err: "scheme"},
+		{in: "wss://chat.rt.rw1.aqscloud.online/hubfly/v1/inspect", want: "wss://chat.rt.rw1.aqscloud.online/hubfly/v1/inspect"},
+		{in: "wss://chat.rt.rw1.aqscloud.online/app/key", err: "path"},
 		{in: "", err: "invalid"},
 	}
 	for _, tc := range cases {
