@@ -459,11 +459,8 @@ func vmImagesFlow(args []string) error {
 				break
 			}
 		}
-		if projectID == "" && len(allProjects) > 0 {
-			projectID = allProjects[0].ID
-		}
 		if projectID == "" {
-			return errors.New("no projects found; please create a project first")
+			return errors.New("no Box project found; create one in the Dashboard (Box) or pass --project <id>")
 		}
 	}
 
@@ -488,7 +485,7 @@ func vmImagesFlow(args []string) error {
 
 func vmCreateFlow(args []string) error {
 	if len(args) < 1 {
-		return errors.New("usage: aqs vm create <name> --image <imageId> [--vcpu <n>] [--ram <mb>] [--disk <gb>] [--project <id>]")
+		return errors.New("usage: aqs vm create <name> --image <imageId> [--vcpu <n>] [--ram <mb>] [--disk <gb>] [--user <name>] --ssh-key <key|file.pub> [--project <id>]")
 	}
 
 	name := args[0]
@@ -557,13 +554,20 @@ func vmCreateFlow(args []string) error {
 			if i+1 >= len(args) {
 				return errors.New("--ssh-key requires an argument")
 			}
-			input.SSHKeys = append(input.SSHKeys, args[i+1])
+			key, keyErr := readVMSSHKey(args[i+1])
+			if keyErr != nil {
+				return keyErr
+			}
+			input.SSHKeys = append(input.SSHKeys, key)
 			i++
 		}
 	}
 
 	if input.ImageID == "" {
 		return errors.New("missing required flag --image <imageId>. Run 'aqs vm images' to view available images")
+	}
+	if len(input.SSHKeys) == 0 {
+		return errors.New("missing required flag --ssh-key <public key|file.pub>: the VM needs an SSH key to let you log in (for example --ssh-key ~/.ssh/id_ed25519.pub)")
 	}
 
 	token, err := ensureAuth(true)
@@ -582,11 +586,8 @@ func vmCreateFlow(args []string) error {
 				break
 			}
 		}
-		if input.ProjectID == "" && len(allProjects) > 0 {
-			input.ProjectID = allProjects[0].ID
-		}
 		if input.ProjectID == "" {
-			return errors.New("no projects found; specify --project <id>")
+			return errors.New("no Box project found; create one in the Dashboard (Box) or pass --project <id>")
 		}
 	}
 
@@ -756,4 +757,31 @@ func vmPortUnmapFlow(mappingID string) error {
 
 	fmt.Printf("Port mapping '%s' removed successfully.\n", mappingID)
 	return nil
+}
+
+// readVMSSHKey accepts an SSH public key as text or as the path of a .pub
+// file (a leading ~/ is the home directory).
+func readVMSSHKey(value string) (string, error) {
+	value = strings.TrimSpace(value)
+	if strings.HasPrefix(value, "ssh-") || strings.HasPrefix(value, "ecdsa-") || strings.HasPrefix(value, "sk-") {
+		return value, nil
+	}
+	path := value
+	if strings.HasPrefix(path, "~/") {
+		if home, err := os.UserHomeDir(); err == nil {
+			path = home + path[1:]
+		}
+	}
+	data, err := os.ReadFile(path)
+	if err != nil {
+		return "", fmt.Errorf("--ssh-key: %q is neither a public key nor a readable file: %w", value, err)
+	}
+	key := strings.TrimSpace(string(data))
+	if strings.Contains(key, "PRIVATE KEY") {
+		return "", fmt.Errorf("--ssh-key: %s is a private key; pass the .pub file", value)
+	}
+	if key == "" {
+		return "", fmt.Errorf("--ssh-key: %s is empty", value)
+	}
+	return key, nil
 }
