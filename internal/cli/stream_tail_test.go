@@ -271,7 +271,7 @@ func TestStreamTailCommandMintsACLIStudioToken(t *testing.T) {
 		t.Fatalf("tail command returned %v", err)
 	}
 	tokens := env.dash.find("POST", tokenPath)
-	if len(tokens) != 1 || !reflect.DeepEqual(tokens[0].Body, map[string]any{"origin": "aqs-cli"}) {
+	if len(tokens) != 1 || !reflect.DeepEqual(tokens[0].Body, map[string]any{"origin": "hubfly-cli"}) {
 		t.Fatalf("studio token requests = %+v", tokens)
 	}
 	_, _, auths, watches := studio.snapshot()
