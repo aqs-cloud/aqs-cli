@@ -248,7 +248,7 @@
                             ><span class="text-[#8fd4bd]">$</span> aqs login --token hf_...
 Successfully logged in as Bonheur
 
-<span class="text-[#8fd4bd]">$</span> aqs deploy --project testing --region eu-1 --yes
+<span class="text-[#8fd4bd]">$</span> aqs deploy --project testing --region kgl-1 --yes
 AQS Cloud Deploy
 Project      testing
 Region       EUROPE
@@ -283,7 +283,7 @@ Deployment succeeded</pre>
                         <p class="mt-4 leading-7 text-ink/70">
                             Install the latest release on Linux, macOS, or
                             Windows. The Windows PowerShell installer verifies
-                            the release checksum and adds AQS Cloud to your path.
+                            the release checksum and adds aqs to your PATH.
                         </p>
                     </div>
 
@@ -421,7 +421,7 @@ aqs projects --org team-slug</code></pre>
                             class="mt-4 overflow-x-auto rounded bg-paper p-3 font-mono text-sm"
                         ><code>aqs deploy
 aqs deploy advanced
-aqs deploy --project api --region eu-1 --yes</code></pre>
+aqs deploy --project api --region kgl-1 --yes</code></pre>
                     </article>
 
                     <article
@@ -518,7 +518,7 @@ aqs rt tail chat</code></pre>
                         </p>
                         <pre
                             class="mt-4 overflow-x-auto rounded bg-paper p-3 font-mono text-sm"
-                        ><code>aqs storage create assets --region eu-1
+                        ><code>aqs storage create assets --region kgl-1
 aqs storage buckets create uploads
 aqs storage put ./logo.png uploads/images/
 aqs storage ls uploads
@@ -617,7 +617,7 @@ aqs storage keys create web --to web</code></pre>
                                 class="code-scroll overflow-x-auto rounded border border-line bg-[#1f2328] p-5 font-mono text-sm leading-7 text-white"
                             ><code>aqs deploy \
   --project testing \
-  --region eu-1 \
+  --region kgl-1 \
   --config ./aqs.build.json \
   --dockerfile ./Dockerfile \
   --yes</code></pre>
