@@ -20,7 +20,7 @@ func TestWindowsReleaseAssets(t *testing.T) {
 			t.Fatalf("unexpected CLI asset: %s", got)
 		}
 		got, err := expectedBuilderAssetName("windows", arch)
-		if err != nil || got != "aqs-builder_windows_"+arch+".zip" {
+		if err != nil || got != "hubfly-builder_windows_"+arch+".zip" {
 			t.Fatalf("unexpected builder asset: %s, %v", got, err)
 		}
 	}
