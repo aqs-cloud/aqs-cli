@@ -2,8 +2,12 @@ package cli
 
 import (
 	"errors"
+	"flag"
 	"fmt"
+	"io"
+	"net/http"
 	"os"
+	"strconv"
 	"strings"
 	"text/tabwriter"
 	"time"
@@ -69,10 +73,22 @@ func runContainerGroup(args []string) error {
 			return errors.New("usage: aqs container tunnel <containerIdOrName> <localPort> <targetPort>")
 		}
 		return runLegacyTunnel(rest)
+	case "expose":
+		return containerExposeFlow(rest)
+	case "endpoints":
+		if len(rest) != 1 {
+			return errors.New("usage: aqs container endpoints <containerIdOrName>")
+		}
+		return containerEndpointsFlow(rest[0])
+	case "unexpose":
+		if len(rest) != 2 {
+			return errors.New("usage: aqs container unexpose <containerIdOrName> <endpointId>")
+		}
+		return containerUnexposeFlow(rest[0], rest[1])
 	default:
 		// If the first argument is not a known subcommand but might be a container name,
 		// and there are 2 args, check if the second is logs/ssh/exec
-		return fmt.Errorf("unknown container command %q (available: list, inspect, start, stop, restart, delete, logs, ssh, exec, tunnel)%s", command, didYouMean(command, []string{"list", "inspect", "start", "stop", "restart", "delete", "logs", "ssh", "exec", "tunnel"}))
+		return fmt.Errorf("unknown container command %q (available: list, inspect, start, stop, restart, delete, logs, ssh, exec, tunnel, expose, endpoints, unexpose)%s", command, didYouMean(command, []string{"list", "inspect", "start", "stop", "restart", "delete", "logs", "ssh", "exec", "tunnel", "expose", "endpoints", "unexpose"}))
 	}
 }
 
@@ -213,17 +229,16 @@ func containerListFlow(args []string) error {
 	}
 
 	tw := tabwriter.NewWriter(os.Stdout, 0, 2, 2, ' ', 0)
-	_, _ = fmt.Fprintln(tw, "#\tNAME\tSTATUS\tTIER\tCPU\tRAM(MB)\tPORTS\tPROJECT\tID")
+	// The list endpoint carries no port data; `container inspect` shows ports.
+	_, _ = fmt.Fprintln(tw, "#\tNAME\tSTATUS\tTIER\tCPU\tRAM(MB)\tPROJECT\tID")
 	for i, row := range allContainers {
-		portCount := len(row.Networking.Ports)
-		_, _ = fmt.Fprintf(tw, "%d\t%s\t%s\t%s\t%.2f\t%.0f\t%d\t%s\t%s\n",
+		_, _ = fmt.Fprintf(tw, "%d\t%s\t%s\t%s\t%.2f\t%.0f\t%s\t%s\n",
 			i+1,
 			row.Name,
 			row.Status,
 			row.Tier,
 			row.Resources.CPU,
 			row.Resources.RAM,
-			portCount,
 			row.projectName,
 			row.ID,
 		)
@@ -530,4 +545,156 @@ func containerLogsFlow(containerIDOrName string, follow bool) error {
 			return nil
 		}
 	}
+}
+
+// --- public endpoints (HTTP hostnames and TCP ports) ---------------------
+
+const containerExposeUsage = "usage: aqs container expose <containerIdOrName> <port> [--tcp|--protocol http|tcp] [--subdomain <name>]"
+
+type containerPublicEndpoint struct {
+	ID         string `json:"id"`
+	Hostname   string `json:"hostname"`
+	Port       int    `json:"port"`
+	Protocol   string `json:"protocol"`
+	PublicPort *int   `json:"publicPort"`
+	RouteID    string `json:"routeId"`
+	SSLStatus  *struct {
+		State string `json:"state"`
+	} `json:"sslStatus"`
+}
+
+func containerEndpointsPath(projectID, containerID string) string {
+	return apiHost + "/api/v1/projects/" + projectID + "/containers/" + containerID + "/network"
+}
+
+func fetchContainerPublicEndpoints(token, projectID, containerID string) ([]containerPublicEndpoint, error) {
+	var payload struct {
+		PublicEndpoints []containerPublicEndpoint `json:"publicEndpoints"`
+	}
+	if err := doJSONRequest(http.MethodGet, containerEndpointsPath(projectID, containerID), token, nil, &payload); err != nil {
+		return nil, err
+	}
+	// Ports declared on the container without a public route have neither a
+	// proxy site nor (for TCP) a public port; list only real endpoints.
+	out := make([]containerPublicEndpoint, 0, len(payload.PublicEndpoints))
+	for _, endpoint := range payload.PublicEndpoints {
+		if strings.HasPrefix(endpoint.ID, "port_") && (endpoint.PublicPort == nil || *endpoint.PublicPort == 0) {
+			continue
+		}
+		out = append(out, endpoint)
+	}
+	return out, nil
+}
+
+func containerEndpointAddress(endpoint containerPublicEndpoint) string {
+	if strings.EqualFold(endpoint.Protocol, "http") {
+		return "https://" + endpoint.Hostname
+	}
+	if endpoint.PublicPort != nil && *endpoint.PublicPort > 0 {
+		return fmt.Sprintf("%s:%d", endpoint.Hostname, *endpoint.PublicPort)
+	}
+	return endpoint.Hostname
+}
+
+func containerExposeFlow(args []string) error {
+	if len(args) < 2 {
+		return errors.New(containerExposeUsage)
+	}
+	target := args[0]
+	port, err := strconv.Atoi(strings.TrimSpace(args[1]))
+	if err != nil || port < 1 || port > 65535 {
+		return fmt.Errorf("invalid port %q\n%s", args[1], containerExposeUsage)
+	}
+	fs := flag.NewFlagSet("container expose", flag.ContinueOnError)
+	fs.SetOutput(io.Discard)
+	protocol := fs.String("protocol", "http", "")
+	tcp := fs.Bool("tcp", false, "")
+	subdomain := fs.String("subdomain", "", "")
+	if err := fs.Parse(args[2:]); err != nil || fs.NArg() > 0 {
+		return errors.New(containerExposeUsage)
+	}
+	proto := strings.ToLower(strings.TrimSpace(*protocol))
+	if *tcp {
+		proto = "tcp"
+	}
+	if proto != "http" && proto != "tcp" {
+		return fmt.Errorf("invalid protocol %q: expected http or tcp", proto)
+	}
+
+	token, err := ensureAuth(true)
+	if err != nil {
+		return err
+	}
+	c, projectID, err := findContainer(token, target)
+	if err != nil {
+		return err
+	}
+	body := map[string]any{"port": port, "protocol": proto}
+	if name := strings.TrimSpace(*subdomain); name != "" {
+		if proto != "http" {
+			return errors.New("--subdomain applies to HTTP endpoints only")
+		}
+		body["subdomain"] = name
+	}
+	var created struct {
+		EndpointID string `json:"endpointId"`
+		Hostname   string `json:"hostname"`
+	}
+	if err := doJSONRequestWithTimeout(http.MethodPost, containerEndpointsPath(projectID, c.ID)+"/endpoints/create", token, body, &created, 90*time.Second); err != nil {
+		return fmt.Errorf("failed to expose port %d on %s: %w", port, c.Name, err)
+	}
+	address := created.Hostname
+	if proto == "http" {
+		address = "https://" + created.Hostname
+	} else if endpoints, err := fetchContainerPublicEndpoints(token, projectID, c.ID); err == nil {
+		for _, endpoint := range endpoints {
+			if endpoint.ID == created.EndpointID || endpoint.RouteID == created.EndpointID {
+				address = containerEndpointAddress(endpoint)
+			}
+		}
+	}
+	fmt.Printf("Exposed %s port %d of %s at %s (endpoint %s)\n", strings.ToUpper(proto), port, c.Name, address, created.EndpointID)
+	return nil
+}
+
+func containerEndpointsFlow(target string) error {
+	token, err := ensureAuth(true)
+	if err != nil {
+		return err
+	}
+	c, projectID, err := findContainer(token, target)
+	if err != nil {
+		return err
+	}
+	endpoints, err := fetchContainerPublicEndpoints(token, projectID, c.ID)
+	if err != nil {
+		return fmt.Errorf("failed to list endpoints of %s: %w", c.Name, err)
+	}
+	if len(endpoints) == 0 {
+		fmt.Printf("%s has no public endpoints. Add one with `aqs container expose %s <port>`.\n", c.Name, c.Name)
+		return nil
+	}
+	tw := tabwriter.NewWriter(os.Stdout, 0, 2, 2, ' ', 0)
+	_, _ = fmt.Fprintln(tw, "ID\tPROTOCOL\tPORT\tADDRESS")
+	for _, endpoint := range endpoints {
+		_, _ = fmt.Fprintf(tw, "%s\t%s\t%d\t%s\n", endpoint.ID, endpoint.Protocol, endpoint.Port, containerEndpointAddress(endpoint))
+	}
+	return tw.Flush()
+}
+
+func containerUnexposeFlow(target, endpointID string) error {
+	token, err := ensureAuth(true)
+	if err != nil {
+		return err
+	}
+	c, projectID, err := findContainer(token, target)
+	if err != nil {
+		return err
+	}
+	endpointID = strings.TrimSpace(endpointID)
+	if err := doJSONRequestWithTimeout(http.MethodPost, containerEndpointsPath(projectID, c.ID)+"/endpoints/"+endpointID+"/remove", token, map[string]any{}, nil, 90*time.Second); err != nil {
+		return fmt.Errorf("failed to remove endpoint %s from %s: %w", endpointID, c.Name, err)
+	}
+	fmt.Printf("Removed endpoint %s from %s.\n", endpointID, c.Name)
+	return nil
 }
