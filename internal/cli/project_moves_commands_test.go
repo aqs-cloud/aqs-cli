@@ -44,7 +44,7 @@ func pmOffer() map[string]any {
 		"projects": []map[string]any{
 			{
 				"transferId": "ptr_1", "projectName": "web", "projectType": "cell",
-				"hosting": map[string]any{"hostnames": []string{"web.aqs.app"}, "customDomains": []string{"acme.test"}, "mailDomains": []string{}, "buckets": 0, "containers": 2, "volumes": 1, "boxes": 0},
+				"hosting": map[string]any{"hostnames": []string{"web.cell.rw1.aqscloud.online"}, "customDomains": []string{"acme.test"}, "mailDomains": []string{}, "buckets": 0, "containers": 2, "volumes": 1, "boxes": 0},
 				"members": []map[string]any{
 					{"userId": "u-bob", "name": "Bob", "email": "bob@example.test", "permissions": []string{"project:read"}, "credentials": []string{}},
 					{"userId": "u-eve", "name": "Eve", "email": "eve@example.test", "permissions": []string{"project:edit"}, "credentials": []string{"Personal access token"}},
@@ -345,7 +345,7 @@ func TestProjectTransferShow(t *testing.T) {
 	env := setupProjectMovesTest(t)
 	mustRun(t, "project", "transfers", "show", "https://dashboard.aqscloud.online/projects/transfers/"+pmTestToken)
 	out := env.out.String()
-	for _, part := range []string{"Alice offers you 2 project(s)", "web.aqs.app", "acme.test", "Eve <eve@example.test> u-eve - credentials: Personal access token", "Acme (organization, --org org_1)", "not eligible: You are a viewer"} {
+	for _, part := range []string{"Alice offers you 2 project(s)", "web.cell.rw1.aqscloud.online", "acme.test", "Eve <eve@example.test> u-eve - credentials: Personal access token", "Acme (organization, --org org_1)", "not eligible: You are a viewer"} {
 		if !strings.Contains(out, part) {
 			t.Fatalf("show output missing %q:\n%s", part, out)
 		}
