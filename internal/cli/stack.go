@@ -6,6 +6,7 @@ import (
 	"flag"
 	"fmt"
 	"io"
+	"net/http"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -44,7 +45,7 @@ usage: aqs stack <plan|up|status|logs|exec|ssh|down> [options]
 
 examples:
   aqs stack plan --file docker-compose.yml
-  aqs stack up --project new --region eu-1 --yes
+  aqs stack up --project new --region kgl-1 --yes
   aqs stack logs api --follow
   aqs stack exec api -- printenv
   aqs stack down --volumes --yes
@@ -448,6 +449,11 @@ func stackDownFlow(args []string) error {
 		}
 		fmt.Printf("Removing service %s\n", name)
 		if err := removeProjectContainer(token, state.ProjectID, service.ContainerID); err != nil {
+			var apiErr *apiError
+			if errors.As(err, &apiErr) && apiErr.Status == http.StatusNotFound {
+				fmt.Printf("  %s was already removed\n", name)
+				continue
+			}
 			return err
 		}
 	}
@@ -608,7 +614,7 @@ func createImageStackService(
 	payload := map[string]any{
 		"projectId": projectID,
 		"name":      service.ContainerName,
-		"tier":      service.Tier,
+		"tier":      containerCreateTier(service.Tier, service.Runtime),
 		"source": map[string]any{
 			"type":        "docker",
 			"dockerImage": service.Image,
@@ -618,17 +624,8 @@ func createImageStackService(
 			"ram":     service.Resources.RAM,
 			"storage": service.Resources.Storage,
 		},
-		"runtime": map[string]any{
-			"autoSleep":     service.Runtime.AutoSleep,
-			"autoScale":     service.Runtime.AutoScale,
-			"is24x7":        service.Runtime.Is24x7,
-			"autoScaleMode": service.Runtime.AutoScaleMode,
-		},
-		"process": map[string]any{
-			"command":    service.Command,
-			"entrypoint": service.Entrypoint,
-			"workingDir": service.WorkingDir,
-		},
+		"runtime":              stackCreateRuntimePayload(service.Runtime),
+		"process":              stackCreateProcessPayload(service),
 		"labels":               service.Labels,
 		"networkAliases":       uniqueStrings(append([]string{service.Name}, service.NetworkAlias...)),
 		"environmentVariables": stackEnvironmentPayload(service.Environment),
@@ -654,6 +651,23 @@ func createImageStackService(
 		ContainerName: service.ContainerName,
 		LastImage:     service.Image,
 	}, nil
+}
+
+// containerCreateTier maps the manifest tier ("shared" or "dedicated") plus
+// its runtime flags to the tiers the container create API accepts.
+func containerCreateTier(tier string, runtime deployRuntime) string {
+	switch strings.ToLower(strings.TrimSpace(tier)) {
+	case "shared", "dedicated_sleepable", "dedicated_24x7", "auto_scaling", "docker-os":
+		return strings.ToLower(strings.TrimSpace(tier))
+	}
+	switch {
+	case runtime.AutoScale:
+		return "auto_scaling"
+	case runtime.AutoSleep && !runtime.Is24x7:
+		return "dedicated_sleepable"
+	default:
+		return "dedicated_24x7"
+	}
 }
 
 func buildStackDeploymentConfig(
@@ -825,11 +839,44 @@ func stackCreatePortsPayload(ports []deployPort) []map[string]any {
 		if protocol == "" {
 			protocol = "tcp"
 		}
-		out = append(out, map[string]any{
-			"protocol":   protocol,
-			"container":  item.Container,
-			"publicPort": item.Host,
-		})
+		port := map[string]any{
+			"protocol":  protocol,
+			"container": item.Container,
+		}
+		if item.Host > 0 {
+			port["publicPort"] = item.Host
+		}
+		out = append(out, port)
+	}
+	return out
+}
+
+// stackCreateRuntimePayload leaves out empty fields: the container create API
+// rejects an empty autoScaleMode.
+func stackCreateRuntimePayload(runtime deployRuntime) map[string]any {
+	out := map[string]any{
+		"autoSleep": runtime.AutoSleep,
+		"autoScale": runtime.AutoScale,
+		"is24x7":    runtime.Is24x7,
+	}
+	if mode := strings.TrimSpace(runtime.AutoScaleMode); mode != "" {
+		out["autoScaleMode"] = mode
+	}
+	return out
+}
+
+// stackCreateProcessPayload sends only the process fields the compose file set
+// (the API rejects null arrays).
+func stackCreateProcessPayload(service stackServiceSpec) map[string]any {
+	out := map[string]any{}
+	if len(service.Command) > 0 {
+		out["command"] = service.Command
+	}
+	if len(service.Entrypoint) > 0 {
+		out["entrypoint"] = service.Entrypoint
+	}
+	if dir := strings.TrimSpace(service.WorkingDir); dir != "" {
+		out["workingDir"] = dir
 	}
 	return out
 }
