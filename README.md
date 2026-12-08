@@ -100,11 +100,8 @@ image builds; installation and remote management commands can run without it.
 - Build config helpers: `aqs build init|validate|edit|explain`
 - Debug mode for API requests/responses (`--debug` or `AQS_DEBUG=1`)
 - Managed Realtime servers, apps, keys, bindings, webhooks, events, live inspector and E2E key generation (`realtime`, alias `rt`)
-- Managed Streams: stream servers, inputs and keys, channels, restream destinations, mixers and scenes, playlists, schedules, recordings and clips, playback keys, webhooks, live control, the studio socket, publishing with a local ffmpeg and playback (`stream`, alias `live`)
 - Managed Databases (PostgreSQL, MySQL, SQLite/libSQL): create, connect, query, users, network, app bindings, export/import (`db`)
 - Object Storage: storage projects, buckets, object upload/download, S3 access keys, published assets and video encoding (`storage`)
-- Web Analytics: sites for external websites or AQS Cloud domains, install snippets, stats, realtime visitors, exports, usage and ingest keys (`analytics`)
-- AQS Cloud VPN: private networks, nodes, enrollment keys, links, reachability checks, traffic and joining this machine (`vpn`)
 - Built-in version and self-update commands
 - Tunnel service mode (`service`)
 - GitHub Pages documentation page in `index.html`
@@ -140,11 +137,8 @@ aqs update --check
 aqs update
 aqs service [--port <port>]
 aqs realtime <list|info|create|delete|start|stop|restart|resize|apps|keys|bind|env|publish|send|tail|webhooks|channels|history|insights|keygen|...> [options]
-aqs stream <list|info|create|delete|speed|start|stop|settings|live|usage|inputs|channels|destinations|mixers|scene|playlists|schedules|recordings|clips|playback-keys|webhooks|control|tail|push|play|...> [options]
 aqs db <list|engines|info|create|delete|start|stop|restart|resize|url|env|connect|shell|query|users|databases|network|bind|export|import|...> [options]
 aqs storage <list|create|info|usage|buckets|ls|put|get|rm|url|keys|publish|share|encode|...> [options]
-aqs analytics <sites|verify|snippet|stats|realtime|export|usage|keys> [options]
-aqs vpn <networks|nodes|keys|links|check|top|metrics|events|activity|up|down|status|doctor> [options]
 ```
 
 Diagnose connection, auth, proxy, clock-skew and version problems:
@@ -307,8 +301,8 @@ Deliveries are batched POSTs signed with the secret of the webhook's key
 (`--key`, an app key id or public key; by default the app's newest active key):
 `X-Pusher-Key` and `X-Pusher-Signature` (HMAC-SHA256 hex of the body, so the
 `webhook()` validators of Pusher server libraries work), plus
-`X-AQS Cloud-Delivery-Id` (dedupe on it: delivery is at least once) and
-`X-AQS Cloud-Signature: t=<unix seconds>,v1=<HMAC-SHA256 hex of "<t>.<body>">`
+`X-AQS-Delivery-Id` (dedupe on it: delivery is at least once) and
+`X-AQS-Signature: t=<unix seconds>,v1=<HMAC-SHA256 hex of "<t>.<body>">`
 (reject old `t` values to stop replays). Failed deliveries are retried with
 backoff for up to 24 hours, then marked `dead`; the delivery log keeps 7 days
 and any delivery can be queued again with `redeliver`. `test` is not written to
@@ -348,120 +342,14 @@ AQS Cloud SDK clients resume their session. `--user` always terminates. Like
 connections, connection minutes, messages in and out, bytes in and out and
 webhook deliveries.
 
-## Managed Streams
+## Not available on AQS Cloud
 
-`aqs stream` (alias `live`) manages AQS Cloud Managed Streams: live video and
-audio servers that take RTMP(S), SRT, WHIP, Icecast or pulled sources, mix and
-transcode them, restream them to other platforms and play them back over
-LL-HLS, WebRTC (WHEP) and audio streams. `<server>` is a stream server id or
-name (add `--project <id|name>` when two projects use the same name); inputs,
-channels and the other resources take an id or a name. Every command accepts
-`--json`. `aqs stream help` prints the whole command tree and
-`aqs stream <resource> help` every flag of a resource.
-
-Servers are priced by **speed** (the Mbps cap, billed per hour while the
-server runs, with the owner's first 25 Mbps free), plus processing and
-bandwidth by use. `create` and `speed` show the quote and ask to confirm
-(`--yes` skips the question; scripts must pass it).
-
-```bash
-aqs stream create "Acme TV" --speed 100 --timezone Africa/Kigali   # prints the first stream key once, with OBS settings
-aqs stream list
-aqs stream info acme-tv
-aqs stream speed acme-tv 250 --yes       # applies live; publishers and viewers stay connected
-aqs stream stop acme-tv                  # no speed charge while stopped; players show the offline card
-aqs stream start acme-tv
-aqs stream live acme-tv                  # inputs, channels, destinations and mixers right now
-aqs stream usage acme-tv --month 2026-10 # speed, processing and bandwidth, free allowance, month estimate
-aqs stream settings acme-tv --offline-slate <graphic> --origins https://acme.example
-aqs stream delete acme-tv                # type the name to confirm, or --yes
-```
-
-Inputs, channels and destinations:
-
-```bash
-aqs stream inputs create acme-tv Camera --protocols rtmps,srt --backup-key   # keys print once
-aqs stream inputs get acme-tv Camera          # connection details per protocol, keys masked
-aqs stream inputs keys reveal acme-tv Camera  # stream admin only
-aqs stream inputs keys rotate acme-tv Camera --role primary --yes
-aqs stream channels create acme-tv Main --source input:Camera --latency low --dvr 60
-aqs stream channels update acme-tv Main --access token --no-webrtc
-aqs stream channels playback acme-tv Main     # HLS, WHEP, embed, thumbnail and audio URLs, embed code
-aqs stream channels token acme-tv Main --ttl 1h   # a test viewer token
-printf '%s\n' "$YOUTUBE_KEY" | aqs stream destinations create acme-tv YouTube --platform youtube --source channel:Main --stream-key-stdin
-aqs stream destinations start acme-tv YouTube
-```
-
-Secrets never come from arguments: destination keys and SRT passphrases are
-read from stdin (`--stream-key-stdin`, `--srt-passphrase-stdin`). Output masks
-stream keys, tokens, webhook secrets and URL credentials unless you run a
-`reveal`; new keys and secrets (input keys, playback key and webhook secrets)
-print once when they are created or rotated. Platform presets fill the
-destination URL; `custom` and `linkedin` need `--url`.
-
-Mixers, playlists, schedules, recordings and the rest take flags for common
-fields and `--file <spec.json|->` for the full Dashboard API body (camelCase,
-flags win over the file):
-
-```bash
-aqs stream mixers create acme-tv Show --preset 1080p30
-aqs stream mixers update acme-tv Show --file show.json
-aqs stream scene switch acme-tv Show Interview --fade 500ms
-aqs stream playlists create acme-tv Loop --item asset:<link>:<assetId> --item https://cdn.example/intro.m3u8 --loop
-aqs stream schedules create acme-tv "Evening news" --start 2026-11-02T18:00 --duration 60 --rrule "FREQ=WEEKLY;BYDAY=MO,WE,FR" \
-  --on-start '{"op":"channel.start","channel":"sch_…"}'
-aqs stream schedules preview acme-tv --start 2026-11-02T18:00 --duration 60 --rrule "FREQ=DAILY"
-aqs stream recordings acme-tv --channel Main
-aqs stream clips create acme-tv --channel Main --from -90s --to -0s --name "Goal"
-aqs stream playback-keys create acme-tv web       # the signing secret prints once
-aqs stream webhooks create acme-tv --url https://acme.example/hooks/stream --events channel.live,input.connected
-aqs stream graphics upload acme-tv lower-third.html
-aqs stream storage-links create acme-tv --storage-project media --bucket recordings --mode read_write
-aqs stream domains create acme-tv live.acme.example   # prints the CNAME to add, then: domains verify
-aqs stream bindings create acme-tv --to web --playback-key web --channel Main --client-prefix NEXT_PUBLIC_
-```
-
-Live control and the studio socket:
-
-```bash
-aqs stream control acme-tv --go-live Main --destination-start YouTube --record-start Main
-aqs stream control acme-tv --slate Main=on
-aqs stream control acme-tv --op '{"op":"playlist.next","channel":"sch_…"}'
-aqs stream tail acme-tv                 # events and live state changes; Ctrl-C stops
-aqs stream tail acme-tv --meters        # plus audio levels (every input and channel, at most 16)
-aqs stream tail acme-tv --watch in:Camera,mx:Show --json
-```
-
-`control` sends every op in one request and fails (exit code 5) when any op
-fails. `tail` gets a short-lived studio token from the Dashboard, connects to
-`wss://<host>/v1/studio` and sends the token in the first frame (never in the
-URL); it reconnects with a new token after network errors and stops with an
-error when the server refuses the session.
-
-Publishing and playback:
-
-```bash
-aqs stream push acme-tv show.mp4 --loop                 # SRT by default; the key comes from reveal
-aqs stream push acme-tv show.mp4 --protocol rtmps --input Camera
-aqs stream push acme-tv device                          # webcam: v4l2 (Linux), avfoundation (macOS)
-aqs stream push acme-tv 'device:video=Integrated Camera' # DirectShow on Windows
-printf '%s\n' "$KEY" | aqs stream push acme-tv show.mp4 --key-stdin   # without stream admin
-aqs stream push acme-tv show.mp4 --dry-run              # prints the ffmpeg command line
-aqs stream play acme-tv Main                            # mpv or ffplay, with a test token if needed
-aqs stream play acme-tv Main --url-only
-```
-
-`push` runs a local `ffmpeg` (it tells you how to install it when missing)
-with the recommended low-latency settings: H.264 without B-frames, 2 s
-keyframes, CBR at `--bitrate` (4,500 kbps by default), AAC 160 kbps 48 kHz.
-The stream key never reaches ffmpeg: ffmpeg encodes to its standard output
-(MPEG-TS for SRT, FLV for RTMPS) and the CLI itself carries the stream to the
-server (SRT with the `publish:<key>` stream id and the input's passphrase, or
-RTMPS with a built-in publisher). So the key is not in any process listing,
-environment, temporary file or log. `play` opens the channel's HLS URL; for
-token channels it asks the Dashboard for a test token (`--ttl`, at most 24 h)
-signed with the newest playback key, which then appears in the player's
-command line.
+AQS Cloud (region `kgl-1`, Kigali) offers Cells (deploy from source or an image,
+templates, terminal, files, TCP ports), Box, Managed Databases (PostgreSQL,
+MySQL, SQLite/libSQL), Managed Realtime and Object Storage (S3). Managed
+Streams, GPU, Mail, VPN and Web Analytics are not offered on AQS Cloud; the
+`stream`, `mail`, `vpn` and `analytics` commands exist in the CLI but the AQS
+Cloud API does not serve them.
 
 ## Managed Databases
 
@@ -705,89 +593,6 @@ renditions and image variants, so download the object first if you want to keep
 it. `encode` produces HLS renditions up to the chosen height (default 720);
 `--wait` follows the job and prints a signed player URL.
 
-## Web Analytics
-
-`aqs analytics` manages AQS Cloud Web Analytics: cookieless website analytics
-billed per event. A site lives in a Cell or Box project (for a domain the
-project serves on AQS Cloud) or in a standalone Analytics project (for a website
-hosted anywhere). `<site>` is a site id, public id (`hfa_…`), name or domain,
-and may be omitted when you have exactly one site; `--project` narrows the
-search.
-
-```bash
-aqs analytics sites                                  # every site, with its state and last event
-aqs analytics verify example.com --project stats     # prints the TXT record to add, then reports "verified"
-aqs analytics sites create example.com --project new --region <id|name>   # standalone Analytics project
-aqs analytics sites create docs.example.com --domain www.docs.example.com --retention 90 --project stats
-aqs analytics sites enable --domain app.example.com  # a domain your Cell project serves: AQS Cloud injects the script
-aqs analytics snippet docs.example.com              # the <script> tag for every page's <head>
-aqs analytics sites status docs.example.com         # has an event arrived yet?
-aqs analytics sites pause|resume|delete <site>      # delete asks to confirm unless --yes
-```
-
-A website hosted elsewhere must be covered by a verified custom domain of
-yours (`aqs analytics verify`; a verified `example.com` covers its
-subdomains). `sites enable` finds the Cell or Box project that serves the
-hostname and turns on script injection (`--no-inject` to add the snippet
-yourself).
-
-```bash
-aqs analytics stats docs.example.com                          # last 30 days, top pages and sources
-aqs analytics stats docs --period 7d --compare                # change against the previous 7 days
-aqs analytics stats docs --from 2026-10-01 --to 2026-10-28 --by country --limit 20
-aqs analytics stats docs --filter country=DE --filter page!=/admin --by page --json
-aqs analytics realtime docs --watch                           # visitors now; refreshes every 10 s
-aqs analytics export docs --from 2026-10-01 --to 2026-10-07 --kind sessions --format ndjson -o sessions.ndjson
-aqs analytics usage stats                                     # events this month, free allowance, cost
-aqs analytics keys create docs backend                        # ingest key for the server-side events API, shown once
-aqs analytics keys revoke docs backend --yes
-```
-
-`--filter` takes `<dimension>=<value>` (`*` globs), `<dimension>!=<value>` or
-`<dimension>~<text>`; dimensions are those of the analytics API (`page`,
-`source`, `country`, `device`, `utm_campaign`, `event`, …). Dates are in the
-site's time zone. Filtered reports read raw events, which are kept for the
-site's retention (30 to 365 days). An export returns at most 8 MB per call;
-split longer ranges. Goals, funnels, segments and shared dashboards are
-managed in the Dashboard or with the SDK (`client.analytics`).
-
-## VPN
-
-`aqs vpn` manages AQS Cloud VPN: private networks between your machines,
-Boxes and code. Nothing can talk until a link says so. `<network>` is an id,
-slug or name and may be left out when you have exactly one; `--org <id|slug>`
-selects an organization's networks; every list takes `--json`.
-
-AQS Cloud VPN is an invite-only beta (live since 2026-12-04); your account
-must be invited before these commands can create a network. The `vpn` commands
-are not in the published CLI release yet (v6.0.1 has none). Build the CLI from
-source (`go build -o aqs .`) until the next release. `aqs vpn up` joins
-Linux machines only, and the agent needs kernel WireGuard.
-
-```bash
-aqs vpn networks create office                        # a network; `aqs vpn networks` lists them
-aqs vpn up office                                     # join this machine (installs the agent when missing; uses sudo)
-aqs vpn keys create office --name ci --reusable --expires 24h --tag ci   # prints the key once, with the install command
-aqs vpn links add office --from tag:ci --to db-1 --port tcp:5432 --until 2h   # validated first; issues in plain words
-aqs vpn check office laptop db-1 --tcp --port 5432    # the answer, why, the route and the live path
-```
-
-`aqs vpn nodes <network>` shows every node with its live state (online,
-paths, traffic, roles, tags); `nodes role <node> --router|--exit|--hop on|off`
-asks to confirm and is recorded in `aqs vpn activity`. `links add` also
-takes `--what node|internet|<cidr,...>`, `--localhost`, `--through <h1,h2>`,
-`--path auto|direct|relay`, `--enable-roles` and `--dry-run`. Watch traffic
-with `aqs vpn top|metrics|events <network>` (`events --follow` tails), and
-this machine with `aqs vpn status|doctor|down`.
-
-`keys create --kind sdk` prints the SDK snippet for `@aqs/vpn`; `--json`
-adds `secret`, `installCommand` and `sdkSnippet`. Only `keys create` prints a
-secret; lists show the `hfvk_…` prefix. `keys revoke` on a key that is already
-revoked says so and changes nothing. When a link name matches more than one
-link, `links rm|enable|disable` lists the matching link ids; pass one of them.
-Removing, revoking and deleting ask to confirm; pass `--yes` when there is no
-terminal. Run `aqs vpn help` for every command and flag.
-
 ## Windows build and deploy
 
 Use PowerShell or Windows Terminal. Auth uses Windows Credential Manager when
@@ -826,7 +631,7 @@ AQS_API_URL=http://127.0.0.1:3000 aqs whoami
 For CI, set `AQS_TOKEN` instead of storing a local session:
 
 ```bash
-AQS_TOKEN=hf_... aqs deploy --project my-api --region eu-1 --yes
+AQS_TOKEN=hf_... aqs deploy --project my-api --region kgl-1 --yes
 ```
 
 API errors include the backend trace ID when the dashboard returns one, for example:
@@ -907,7 +712,7 @@ Before deploy, the CLI shows a diff for:
 Non-interactive deploys should provide enough information up front:
 
 ```bash
-aqs deploy --project my-api --region eu-1 --config ./aqs.build.json --yes
+aqs deploy --project my-api --region kgl-1 --config ./aqs.build.json --yes
 ```
 
 Use `--detach` when a script only needs to upload the image and let AQS Cloud finish deployment in the background.
@@ -1031,7 +836,7 @@ Examples:
 
 ```bash
 aqs stack plan --file docker-compose.yml
-aqs stack up --project new --region eu-1 --yes
+aqs stack up --project new --region kgl-1 --yes
 aqs stack status
 aqs stack logs web --follow
 aqs stack down --volumes --yes
@@ -1039,7 +844,7 @@ aqs stack down --volumes --yes
 
 ## SSH tunnel behavior
 
-For tunnel connections, the CLI now uses an AQS Cloud-managed known_hosts file to avoid interactive host-key failures:
+For tunnel connections, the CLI now uses a known_hosts file of its own to avoid interactive host-key failures:
 
 - `UserKnownHostsFile=~/.aqs/known_hosts`
 - `HostKeyAlias=aqs-<tunnelId>`
@@ -1109,7 +914,7 @@ Each release asset also has a `.sha256` checksum file.
 
 - Token: `~/.aqs/config.json`
 - Keys: `~/.aqs/keys`
-- Known hosts (AQS Cloud-managed): `~/.aqs/known_hosts`
+- Known hosts (managed by the CLI): `~/.aqs/known_hosts`
 - Debug logs: `~/.aqs/logs/debug.log`
 
 ## Development
