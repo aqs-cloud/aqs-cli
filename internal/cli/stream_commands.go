@@ -22,7 +22,8 @@ const streamUsageText = `Managed Streams (live video and audio: ingest, transcod
   aqs stream info <server> [--json]
   aqs stream create [<name>] [--speed <mbps>] [--processing <mbps>] [--timezone <tz>]
                        [--input <name>|--no-input] [--project <id|name|new>] [--yes] [--no-wait] [--json]
-                       (shows the first input's stream key once, with OBS settings)
+                       (shows the first input's stream key once, with OBS settings;
+                       a new project is a global project; --project gpj_… adds the server to one)
   aqs stream speed <server> <mbps> [--processing <mbps>] [--yes] [--no-wait] [--json]
   aqs stream start|stop <server> [--no-wait] [--json]
   aqs stream rename <server> <new-name>
@@ -361,6 +362,11 @@ func resolveStreamProject(token, ref string) (project, bool, error) {
 	if strings.EqualFold(ref, "new") {
 		return project{}, true, nil
 	}
+	if isGlobalProjectID(ref) {
+		// The managed child is ensured once the user confirmed.
+		chosen, err := resolveGlobalProjectRef(token, ref)
+		return chosen, false, err
+	}
 	if ref != "" {
 		projects, err := fetchManagedProjects(token, ref)
 		if err != nil {
@@ -386,7 +392,7 @@ func resolveStreamProject(token, ref string) (project, bool, error) {
 	for index, item := range managed {
 		_, _ = fmt.Fprintf(rtOut, "  %d) %s (%s)\n", index+1, item.Name, item.ID)
 	}
-	_, _ = fmt.Fprintf(rtOut, "  %d) New managed project\n", len(managed)+1)
+	_, _ = fmt.Fprintf(rtOut, "  %d) New project\n", len(managed)+1)
 	choice, err := promptNumber(fmt.Sprintf("Project [1-%d]: ", len(managed)+1), len(managed)+1)
 	if err != nil {
 		return project{}, false, err
@@ -436,7 +442,7 @@ func streamCreateFlow(args []string) error {
 	}
 	projectLabel := fmt.Sprintf("%s (%s)", target.Name, target.ID)
 	if createProject {
-		projectLabel = fmt.Sprintf("new managed project '%s' (AQS Cloud chooses the region)", projectName)
+		projectLabel = fmt.Sprintf("new global project '%s' (AQS Cloud places managed services)", projectName)
 	}
 	quoteOut := rtOut
 	if opts.JSON {
@@ -460,10 +466,14 @@ func streamCreateFlow(args []string) error {
 	if createProject {
 		created, createErr := createManagedProjectFor(token, projectName, managedServiceStream)
 		if createErr != nil {
-			return fmt.Errorf("failed to create managed project: %w", createErr)
+			return fmt.Errorf("failed to create project: %w", createErr)
 		}
 		target = created
-		_, _ = fmt.Fprintf(rtErr, "Created managed project '%s' (%s).\n", created.Name, created.ID)
+		reportCreatedProject(created)
+	}
+	target, err = ensureGlobalTarget(token, target, globalChildRequest{Type: "managed", ManagedService: managedServiceStream})
+	if err != nil {
+		return err
 	}
 	stream := map[string]any{"speedMbps": opts.SpeedMbps}
 	if opts.ProcessingMbps > 0 {
