@@ -139,6 +139,7 @@ aqs service [--port <port>]
 aqs realtime <list|info|create|delete|start|stop|restart|resize|apps|keys|bind|env|publish|send|tail|webhooks|channels|history|insights|keygen|...> [options]
 aqs db <list|engines|info|create|delete|start|stop|restart|resize|url|env|connect|shell|query|users|databases|network|bind|export|import|...> [options]
 aqs storage <list|create|info|usage|buckets|ls|put|get|rm|url|keys|publish|share|encode|...> [options]
+aqs edge <http|tcp|run|list|get|create|delete|pause|resume|logs|inspect|connectors> [options]   # details: aqs edge help
 ```
 
 Diagnose connection, auth, proxy, clock-skew and version problems:
@@ -592,6 +593,50 @@ Protected assets need `?key=<access key>` (or the `X-Asset-Key` header) or a
 renditions and image variants, so download the object first if you want to keep
 it. `encode` produces HLS renditions up to the chosen height (default 720);
 `--wait` follows the job and prints a signed player URL.
+
+## Edge
+
+Public URLs for services on your machine or any reachable address, through AQS Edge.
+Commands work in a project (`--project/-p <gpj_id|name>`, optional when you have one)
+and a region (`--region`, optional when there is one); `--json` prints API answers.
+
+```bash
+aqs edge http 3000                      # https://calm-orbit-7k2f.edge.rw1.aqscloud.online → 127.0.0.1:3000
+aqs edge http 192.168.1.20:8080 --expires 8h
+aqs edge http 8443 --https-origin       # the local service speaks HTTPS
+aqs edge tcp 22                         # tcp.rw1.aqscloud.online:<port> → 127.0.0.1:22
+```
+
+`http` and `tcp` create a quick proxy, print its public address, then run the agent
+in this terminal and print one line per connection (time, target, bytes, duration,
+error). Ctrl-C deletes the quick proxy. Browsers see a one-time warning page on
+managed `*.edge…` hosts; it cannot be turned off. Addresses are picked
+automatically and custom domains are not available yet. The agent only dials loopback unless you add `--allow
+<host:port|cidr|host>` (a non-loopback target given on the command line is allowed
+automatically).
+
+Long-lived connectors serve whatever the dashboard assigns to them:
+
+```bash
+aqs edge connectors create office-pc    # prints the token once and the run command
+aqs edge run --token hfec_…             # or AQS_EDGE_TOKEN; --connect-url / AQS_EDGE_CONNECT_URL
+aqs edge connectors list | rotate <connector> | delete <connector> [--yes]
+```
+
+`aqs edge run` needs no login. Managing proxies:
+
+```bash
+aqs edge list
+aqs edge get <proxy>                     # id or label
+aqs edge create --origin http://1.2.3.4:8080
+aqs edge create --protocol tcp --connector office-pc --target 127.0.0.1:5432
+aqs edge pause|resume <proxy>
+aqs edge delete <proxy> [--yes]
+aqs edge logs <proxy> [--follow] [--limit 100]
+aqs edge inspect <proxy> --on [--bodies]  # then: aqs edge inspect <proxy> [--follow]
+aqs edge inspect <proxy> --replay <requestId>
+aqs edge inspect <proxy> --off
+```
 
 ## Windows build and deploy
 
