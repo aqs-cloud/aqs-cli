@@ -231,7 +231,7 @@ func selectProjectIndex(projects []project) (int, error) {
 	if canUseTUI() {
 		options := []listOption{{
 			Title: "Create new project",
-			Desc:  "Provision a new AQS Cloud project and choose its region",
+			Desc:  "Provision a new global AQS Cloud project and choose its first region",
 		}}
 		for _, project := range projects {
 			desc := strings.TrimSpace(project.Region.Name)
