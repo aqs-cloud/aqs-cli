@@ -121,6 +121,8 @@ func run(args []string) error {
 		return runMailGroup(args[1:])
 	case "analytics":
 		return runAnalyticsGroup(args[1:])
+	case "edge":
+		return runEdgeGroup(args[1:])
 	case "vpn":
 		return runVPNGroup(args[1:])
 	case "domains", "domain":
@@ -171,7 +173,7 @@ func run(args []string) error {
 var topLevelCommands = []string{
 	"auth", "login", "logout", "whoami", "projects", "orgs", "project", "container", "vm",
 	"start", "stop", "restart", "stats", "env", "volume", "stream", "realtime", "db",
-	"storage", "analytics", "vpn", "mail", "domains", "logs", "ssh", "exec", "tunnel", "stack", "build",
+	"storage", "analytics", "edge", "vpn", "mail", "domains", "logs", "ssh", "exec", "tunnel", "stack", "build",
 	"deploy", "compose", "config", "update", "version", "help",
 }
 
@@ -402,6 +404,13 @@ func printUsage() {
 	fmt.Println("  aqs domains list [--json]")
 	fmt.Println("  aqs domains add <domain> [--wait]        (prints the TXT record to set)")
 	fmt.Println("  aqs domains verify <domain> [--wait] | remove <domain> [--yes]")
+	fmt.Println("")
+	fmt.Println("Edge (public URLs for local or remote services; details: aqs edge help):")
+	fmt.Println("  aqs edge http <port|host:port> [--label <name>] [--expires 1h|8h|24h|7d|never]")
+	fmt.Println("  aqs edge tcp <port|host:port>")
+	fmt.Println("  aqs edge run --token <hfec_...> [--allow <host:port|cidr|host>]...")
+	fmt.Println("  aqs edge list|get|create|delete|pause|resume|logs|inspect ...")
+	fmt.Println("  aqs edge connectors list|create|rotate|delete ...")
 	fmt.Println("")
 	fmt.Println("Shortcuts:")
 	fmt.Println("  aqs start <containerOrVmIdOrName>")
